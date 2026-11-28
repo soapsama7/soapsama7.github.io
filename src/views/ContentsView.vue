@@ -1,23 +1,21 @@
 <script setup>
 import PageShell from '../components/PageShell.vue'
+import { contents } from '../../data/structure.js'
 
-const items = [
-  { no: '第一帖', title: '記事', desc: '技术笔记、学习记录与随笔。', to: '/articles' },
-  { no: '第二帖', title: '奥付', desc: '关于我、联系方式与站点信息。', to: '/colophon' }
-]
+const next = contents[0] ? contents[0].path : ''
 </script>
 
 <template>
   <PageShell
-    chapter="目次"
-    no="―"
-    title="目次"
+    chapter="目录"
+    title="目录"
     lead="点按条目进入；也可以不点，从右缘继续往后翻。"
-    next="/articles"
+    prev="/"
+    :next="next"
   >
     <ul class="toc">
-      <li v-for="item in items" :key="item.to">
-        <RouterLink class="toc__row" :to="item.to">
+      <li v-for="item in contents" :key="item.path">
+        <RouterLink class="toc__row" :to="item.path">
           <span class="toc__no">{{ item.no }}</span>
           <span class="toc__name">{{ item.title }}</span>
           <span class="toc__desc">{{ item.desc }}</span>

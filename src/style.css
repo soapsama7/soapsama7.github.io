@@ -12,6 +12,10 @@
   --serif: "Shippori Mincho", "Noto Serif JP", "Yu Mincho", "MS Mincho",
     "LXGW WenKai", "Songti SC", "SimSun", serif;
 
+  /* 等宽：只给行内代码和代码块用，别处一律明朝体 */
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono",
+    Menlo, monospace;
+
   --turn-dur: 0.62s;
   --turn-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
 }
@@ -426,7 +430,7 @@ a {
 }
 
 /* ============================================================
-   目次
+   目录
    ============================================================ */
 .toc {
   margin: 30px 0 0;
@@ -466,7 +470,407 @@ a {
 }
 
 /* ============================================================
-   占位块 & 奥付信息表
+   文章列表（沿用目录的"虚线分隔 + 整行可点"语言，多一列日期）
+   ============================================================ */
+.list {
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list__row {
+  display: grid;
+  grid-template-columns: 2.6em 1fr auto;
+  align-items: baseline;
+  gap: 4px 18px;
+  padding: 20px 4px;
+  border-bottom: 1px dashed var(--ink);
+  transition: background 0.3s;
+}
+
+.list__row:hover {
+  background: rgba(74, 169, 164, 0.1);
+}
+
+.list__no {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--red);
+}
+
+.list__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0; /* 长标题换行，不撑破格子 */
+}
+
+.list__title {
+  font-size: 19px;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+}
+
+.list__summary {
+  font-size: 13px;
+  line-height: 1.9;
+  opacity: 0.7;
+}
+
+.list__date {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .list__row {
+    grid-template-columns: 2.2em 1fr;
+  }
+
+  .list__date {
+    grid-column: 2;
+  }
+}
+
+/* ============================================================
+   书架：几册书立在架子上
+   书脊高度跟着篇数走，写得越多那本越厚
+   ============================================================ */
+.shelf {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 30px;
+  margin-top: 46px;
+  /* 底部这段空出来，是给书脊下面的说明文字留的位置 */
+  padding: 0 4px 86px;
+}
+
+/* 架板：一条实线，正好托在书脊底下 */
+.shelf::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 86px;
+  border-top: 2px solid var(--ink);
+}
+
+.book {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.book__spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 58px;
+  padding: 16px 0 10px;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+  transition: transform 0.28s var(--turn-ease), box-shadow 0.28s;
+}
+
+.book__spine-title {
+  writing-mode: vertical-rl;
+  font-size: 17px;
+  letter-spacing: 0.3em;
+  line-height: 1;
+}
+
+.book__spine-count {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* 五色书脊，一册一色 */
+.book--ink .book__spine {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.book--red .book__spine {
+  background: var(--red);
+  color: var(--paper);
+  border-color: var(--red);
+}
+
+.book--leaf .book__spine {
+  background: var(--leaf);
+  color: var(--ink);
+}
+
+.book--teal .book__spine {
+  background: var(--teal);
+  color: var(--paper);
+  border-color: var(--teal);
+}
+
+.book--paper .book__spine {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* 抽出来看一眼 */
+.book:hover .book__spine {
+  transform: translateY(-12px);
+  box-shadow: 0 12px 22px rgba(40, 60, 95, 0.24);
+}
+
+/* 还没写过东西的册：虚线，表示还没装订 */
+.book--blank .book__spine {
+  background: transparent;
+  color: var(--ink);
+  border-style: dashed;
+}
+
+.book__meta {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  width: 146px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.book__name {
+  font-size: 14px;
+  letter-spacing: 0.16em;
+}
+
+.book__desc {
+  font-size: 11px;
+  line-height: 1.75;
+  opacity: 0.62;
+}
+
+.book__years {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  opacity: 0.5;
+}
+
+@media (max-width: 760px) {
+  .shelf {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .shelf::after {
+    display: none;
+  }
+
+  .book {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 2px;
+    border-bottom: 1px dashed var(--ink);
+  }
+
+  .book__spine {
+    display: none;
+  }
+
+  .book__meta {
+    position: static;
+    width: auto;
+    transform: none;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ============================================================
+   文章正文（Markdown 渲染出来的内容）
+   ============================================================ */
+.prose {
+  margin-top: 30px;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 0 0 1.5em;
+}
+
+.prose h2,
+.prose h3 {
+  margin: 2.2em 0 0.9em;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+}
+
+.prose h2 {
+  font-size: 20px;
+  padding-bottom: 0.35em;
+  border-bottom: 1px dashed var(--ink);
+}
+
+.prose h3 {
+  font-size: 17px;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.5em;
+  padding-left: 1.5em;
+}
+
+.prose li {
+  margin-bottom: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--red);
+}
+
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 0.1em 0 0.1em 18px;
+  border-left: 3px solid var(--red);
+  opacity: 0.85;
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose a {
+  border-bottom: 1px dashed var(--teal);
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.prose a:hover {
+  color: var(--teal);
+}
+
+.prose code {
+  padding: 0.12em 0.4em;
+  background: rgba(40, 60, 95, 0.07);
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.prose pre {
+  margin: 0 0 1.5em;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: rgba(40, 60, 95, 0.06);
+  border: 1px solid rgba(40, 60, 95, 0.18);
+  line-height: 1.8;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  margin: 1.8em auto;
+  border: 1px solid var(--ink);
+}
+
+.prose hr {
+  margin: 2.2em 0;
+  border: 0;
+  border-top: 1px dashed var(--ink);
+}
+
+.prose table {
+  width: 100%;
+  margin: 0 0 1.5em;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 12px;
+  border-top: 1px dashed var(--ink);
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.9;
+}
+
+.prose th {
+  background: rgba(196, 92, 102, 0.14);
+  letter-spacing: 0.14em;
+}
+
+/* 文章读完的退路：回本册目录 */
+.prose-back {
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--ink);
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.prose-back a {
+  border-bottom: 1px dashed transparent;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.prose-back a:hover {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+/* ============================================================
+   页眉面包屑：书架 / 旧稿 / 篇名
+   ============================================================ */
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  letter-spacing: 0.1em;
+}
+
+.crumb__link {
+  border-bottom: 1px dashed transparent;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.crumb__link:hover {
+  color: var(--teal);
+  border-bottom-color: var(--teal);
+}
+
+.crumb__sep {
+  opacity: 0.4;
+}
+
+.crumb__here {
+  max-width: 46vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   占位块 & 关于页信息表
    ============================================================ */
 .stub {
   margin-top: 26px;

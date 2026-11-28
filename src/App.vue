@@ -5,17 +5,17 @@ import { direction } from './nav'
 
 const router = useRouter()
 
-// 线性的页序，用于键盘翻页
-const ORDER = ['/', '/contents', '/articles', '/colophon']
-
-function onKeydown (e) {
+// 「上一页 / 下一页是谁」只由 order.js 回答，键盘和页脚按钮问的是同一个函数。
+// 这里用动态引入：order.js 依赖全部文章，静态引入会让封面页背下十几万字正文。
+// 真要按方向键了才去取，模块第一次下载后就被缓存，之后没有额外开销。
+async function onKeydown (e) {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-  const i = ORDER.indexOf(router.currentRoute.value.path)
-  if (e.key === 'ArrowRight') {
-    if (i >= 0 && i < ORDER.length - 1) router.push(ORDER[i + 1])
-  } else if (e.key === 'ArrowLeft') {
-    if (i > 0) router.back()
-  }
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+
+  const { nextOf, prevOf } = await import('./order')
+  const route = router.currentRoute.value
+  const target = e.key === 'ArrowRight' ? nextOf(route) : prevOf(route)
+  if (target) router.push(target)
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))

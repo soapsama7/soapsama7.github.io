@@ -1,40 +1,53 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from "vue-router";
 
 const routes = [
   {
-    path: '/',
-    name: 'cover',
-    component: () => import('../views/CoverView.vue'),
-    meta: { chapter: '表紙' }
+    path: "/",
+    name: "cover",
+    component: () => import("../views/CoverView.vue"),
+    meta: { chapter: "封面" },
   },
   {
-    path: '/contents',
-    name: 'contents',
-    component: () => import('../views/ContentsView.vue'),
-    meta: { chapter: '目次' }
+    path: "/contents",
+    name: "contents",
+    component: () => import("../views/ContentsView.vue"),
+    meta: { chapter: "目录" },
   },
   {
-    path: '/articles',
-    name: 'articles',
-    component: () => import('../views/ArticlesView.vue'),
-    meta: { chapter: '第一帖・記事' }
+    path: "/shelf",
+    name: "shelf",
+    component: () => import("../views/ShelfView.vue"),
+    meta: { chapter: "书架" },
   },
   {
-    path: '/colophon',
-    name: 'colophon',
-    component: () => import('../views/ColophonView.vue'),
-    meta: { chapter: '奥付' }
+    path: "/shelf/:volume",
+    name: "volume",
+    component: () => import("../views/VolumeView.vue"),
+    meta: { chapter: "册" },
   },
-  { path: '/:pathMatch(.*)*', redirect: '/' }
-]
+  {
+    path: "/article/:volume/:slug",
+    name: "article",
+    component: () => import("../views/ArticleView.vue"),
+    meta: { chapter: "文章" },
+  },
+  {
+    path: "/colophon",
+    name: "colophon",
+    component: () => import("../views/ColophonView.vue"),
+    meta: { chapter: "关于" },
+  },
+  // 旧地址，别让老链接 404
+  { path: "/articles", redirect: "/shelf" },
+  { path: "/:pathMatch(.*)*", redirect: "/" },
+];
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior () {
-    // 每页是独立的内部滚动容器，路由切换时不接管滚动
+  scrollBehavior() {
     return false
-  }
-})
+  },
+});
 
-export default router
+export default router;

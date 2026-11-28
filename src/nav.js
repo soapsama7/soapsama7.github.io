@@ -1,18 +1,15 @@
-import { ref } from 'vue'
-import router from './router'
+import { ref } from "vue";
+import router from "./router";
+import { moveOf } from "./utils/teams";
 
-// 自己维护一个访问栈，用来判断"往前翻"还是"往回翻"
-const stack = ref(['/'])
-export const direction = ref('forward')
+// 方向看两页在队伍里的关系：走到下一站就是前进，回上一站就是后退。
+// 不记历史，所以刷新、直接输网址、从面包屑跳，方向都不会错。
+export const direction = ref("forward");
 
-router.afterEach((to) => {
-  const idx = stack.value.lastIndexOf(to.path)
-  if (idx >= 0) {
-    // 回到了栈里已有的页面：往回翻，并把栈截断
-    direction.value = 'back'
-    stack.value = stack.value.slice(0, idx + 1)
-  } else {
-    direction.value = 'forward'
-    stack.value.push(to.path)
-  }
-})
+router.afterEach((to, from) => {
+  // 首次进入没有"从哪来"，保持默认方向
+  if (!from.matched.length) return;
+
+  const move = moveOf(from.path, to.path);
+  if (move) direction.value = move;
+});

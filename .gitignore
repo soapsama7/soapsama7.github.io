@@ -1,8 +1,11 @@
 node_modules
 dist
 dist-ssr
-需求文档/
 *.local
 *.log
 .DS_Store
 .vite
+
+文档/
+博客数据/
+.workbuddy/
