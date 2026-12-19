@@ -10,7 +10,10 @@ const tabs = contents.filter(item => item.tab)
 const router = useRouter()
 const readingArticle = computed(() => router.currentRoute.value.name === 'article')
 
-const poster = computed(() => router.currentRoute.value.name === 'cover' && cover.layout === 'poster')
+const poster = computed(() => {
+  const {name} = router.currentRoute.value
+  return (name === 'cover' && cover.layout === 'poster') || ['shelf','volume','archive'].includes(name)
+})
 
 // 双页内部的翻页由 Folio 处理。
 async function onKeydown (e) {

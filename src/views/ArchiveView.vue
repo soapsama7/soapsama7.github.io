@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Folio from '../components/Folio.vue'
+import PrintPage from '../components/PrintPage.vue'
+import ArticleIndex from '../components/ArticleIndex.vue'
 import { posts, formatDate } from '../utils/posts'
 
 const route = useRoute()
@@ -28,27 +29,25 @@ function choose(t){
 }
 </script>
 <template>
-  <Folio label="归档" :total="Math.max(1,Math.ceil(matches.length/5))">
-    <template #left>
-    <h1 class="folio-title">检索 <small>共 {{matches.length}} 篇</small></h1>
-    <div class="catalog">
-    <input type="search" aria-label="搜索文章" v-model="q" @input="sync" placeholder="查找标题、正文、年份…">
-    <div class="tags">
-      <button v-for="t in ['',...tags]" :key="t" :aria-pressed="tag===t" @click="choose(t)">{{t || '全部'}}</button>
-    </div>
-    </div>
+  <PrintPage title="归档" subtitle="記事の検索" :total="Math.ceil(matches.length/5)">
+    <template #tools>
+      <input type="search" aria-label="搜索文章" v-model="q" @input="sync" placeholder="查找标题、正文、年份…">
+      <div class="filter">
+        <button v-for="t in ['',...tags]" :key="t" :aria-pressed="tag===t" @click="choose(t)">{{t || '全部'}}</button>
+      </div>
+      <RouterLink to="/shelf" class="print-action">← 文集</RouterLink>
     </template>
-    <template #right="{page}">
-      <h2 class="folio-title">归档</h2>
-      <ol class="chapters">
-        <li v-for="p in matches.slice((page-1)*5,page*5)" :key="p.slug">
-          <RouterLink :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
-            <i>{{year(p)}}</i><span>{{p.title}}</span><time>{{formatDate(p.date).slice(5)}}</time>
-          </RouterLink>
-        </li>
-        <li v-if="!matches.length"><button @click="q='';choose('')">没有找到文章，清除筛选</button></li>
-      </ol>
+    <template #default="{page}">
+      <div class="print-caption" aria-live="polite">文章索引 <small>共 {{matches.length}} 篇</small></div>
+      <ArticleIndex :list="matches" :page="page" archive/>
+      <button v-if="!matches.length" class="print-empty" @click="q='';choose('')">没有找到文章，清除筛选</button>
     </template>
-    <template #actions><RouterLink to="/shelf" class="ink-link">文集</RouterLink></template>
-  </Folio>
+  </PrintPage>
 </template>
+<style scoped>
+input {width:100%;font:inherit;padding:10px 0;color:inherit;background:none;border:none;border-bottom:1px solid var(--mint)}
+input::placeholder {color:#fff2ccc4}
+.filter {display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0;font-size:14px}
+.filter button {padding:3px 0}
+.filter [aria-pressed=true] {color:var(--mint);border-bottom:1px solid var(--rose)}
+</style>

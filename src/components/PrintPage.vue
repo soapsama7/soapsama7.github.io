@@ -1,0 +1,57 @@
+<script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { contents } from '../../data/structure'
+
+const props = defineProps({title:String, subtitle:String, total:{type:Number, default:1}})
+const route = useRoute()
+const router = useRouter()
+const sheet = ref(null)
+const links = contents.filter(item => item.tab)
+const activePath = route.name === 'volume' || route.name === 'archive' ? '/shelf' : route.path
+const page = computed(()=>Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
+function flip(step) {
+  const p = page.value + step
+  if(p >= 1 && p <= props.total) router.push({query:{...route.query,p}})
+}
+function keys(e) {
+  if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    flip(e.key === 'ArrowRight' ? 1 : -1)
+  }
+}
+watch(page,()=>{ sheet.value.scrollTop = 0 })
+onMounted(()=>document.addEventListener('keydown',keys))
+onUnmounted(()=>document.removeEventListener('keydown',keys))
+</script>
+<template>
+  <main class="print-page" :aria-label="title">
+    <header>
+      <RouterLink to="/">封面</RouterLink>
+      <RouterLink v-for="item in links" :key="item.path" :to="item.path" :class="{chosen:item.path===activePath}">{{item.title}}</RouterLink>
+      <RouterLink to="/contents" :class="{chosen:route.path==='/contents'}">目次 ☰</RouterLink>
+    </header>
+    <div class="print-scroll" ref="sheet">
+      <div class="print-layout">
+        <aside>
+          <div class="mast">
+            <div class="seal" aria-hidden="true"><i/>✦</div>
+            <h1>{{ title }}</h1>
+            <small>{{ subtitle }}</small>
+          </div>
+          <slot name="tools"/>
+        </aside>
+        <section class="print-main">
+          <div :key="page" class="print-content"><slot :page="page"/></div>
+          <nav v-if="total>1" class="pager" aria-label="翻页">
+            <button :disabled="page===1" @click="flip(-1)" aria-label="上一页">←</button>
+            <span aria-live="polite">{{String(page).padStart(2,'0')}}　/　{{String(total).padStart(2,'0')}}</span>
+            <button :disabled="page===total" @click="flip(1)" aria-label="下一页">→</button>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </main>
+</template>
+<style src="../print.css"></style>
