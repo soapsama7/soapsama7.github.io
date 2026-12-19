@@ -4,7 +4,8 @@ import { contents } from '../../data/structure'
 const routes = [
   ...contents.filter(item => item.type).map(section => ({
     path: section.path,
-    component: () => import('../views/SectionView.vue'),
+    component: section.type === 'gallery' ? () => import('../views/GalleryView.vue') : () => import('../views/SectionView.vue'),
+    name: section.type === 'gallery' ? 'gallery:' + section.path : undefined,
     props: { section },
     meta: { chapter: section.title, folio: ['links','gallery'].includes(section.type) }
   })),

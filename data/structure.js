@@ -2,8 +2,9 @@
 // 新栏目支持 markdown、gallery、links 三种通用模板，复杂页面可另写 Vue 路由。
 export const contents = [
   { title: '文章', path: '/shelf', tab: '#cf8a78', desc: '本編与旧稿', children: 'volumes' },
-  { title: '相册', path: '/gallery', tab: '#96acae', desc: '装进手帐的风景', type: 'gallery', album: '手帐',
-    items: [
+  { title: '相册', path: '/gallery', tab: '#96acae', desc: '沿途的风景', type: 'gallery', album: '手帐',
+    items: [],
+    examples: [
       { image: 'cover/station.webp', title: '暮色中的站台' },
       { image: 'journal/coast.webp', title: '海边道口' },
       { image: 'journal/cafe.webp', title: '雨巷书店' },
