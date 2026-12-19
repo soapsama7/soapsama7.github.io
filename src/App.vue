@@ -11,8 +11,8 @@ const router = useRouter()
 const readingArticle = computed(() => router.currentRoute.value.name === 'article')
 
 const poster = computed(() => {
-  const {name} = router.currentRoute.value
-  return (name === 'cover' && cover.layout === 'poster') || name?.startsWith('gallery:') || ['shelf','volume','archive'].includes(name)
+  const {name,meta} = router.currentRoute.value
+  return (name === 'cover' && cover.layout === 'poster') || meta.print || ['shelf','volume','archive'].includes(name)
 })
 
 // 双页内部的翻页由 Folio 处理。
