@@ -30,16 +30,6 @@
 .reading .page__title:before,.reading .page__title:after {display:none}
 .reading .page__title span {padding:0;border:0}
 .reading .page__lead {margin:0 0 18px}
-.reading .shelf {margin-top:16px}
-@media(min-width:761px){
-  .reading .shelf {gap:110px;padding:0 58px 120px;overflow-x:auto}
-  .reading .shelf:after {bottom:120px}
-}
-@media(max-width:760px){
-  .reading .book__desc {font-size:13px;opacity:.84}
-  .reading .book__name {font-size:17px}
-  .reading .book {padding:12px 0}
-}
 .reading .page__edge {width:2.5vw}
 .reading .page__title {letter-spacing:.04em}
 @media(max-aspect-ratio: 6/5) {

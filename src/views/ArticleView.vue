@@ -1,65 +1,151 @@
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import PageShell from '../components/PageShell.vue'
-import { getVolume } from '../../data/volumes.js'
-import { getPost, formatDate } from '../utils/posts'
-import { nextOf, prevOf } from '../order'
+import { getPost, formatDate, postsOf } from '../utils/posts'
+import { cover, asset } from '../../data/cover'
+import 'highlight.js/styles/github.css'
+import '../reader.css'
 
+const route = useRoute()
+const { volume, slug } = route.params
+const post = getPost(volume, slug)
+const list = postsOf(volume)
+const index = list.indexOf(post)
+const back = { name:'volume', params:{volume}, query:{p:Math.floor(Math.max(index,0)/5)+1} }
 const article = ref(null)
 const headings = ref([])
-onMounted(() => {
-  if (article.value) headings.value = [...article.value.querySelectorAll('h1,h2,h3')]
-  if (post) document.title = post.title + ' ｜ 夜の手帖'
-})
-const route = useRoute()
+const expanded = ref(false)
+const active = ref(0)
+const outline = ref(null)
+const toolbar = ref(null)
+const minLevel = ref(1)
+const canDock = window.matchMedia('(min-width: 1400px)')
+function updateDock() {
+  expanded.value = canDock.matches && !wide.value
+}
+watch(wide,updateDock)
+function followActive() {
+  const menu = outline.value
+  const item = menu?.querySelector('[aria-current]')
+  if (!item) return
+  const y = item.offsetTop - menu.scrollTop
+  if (y < 0 || y + item.offsetHeight > menu.clientHeight)
+    menu.scrollTop = item.offsetTop - menu.clientHeight / 3
+}
+watch([expanded,active], () => nextTick(followActive))
 
-// 地址里带着册名，所以不会和别的册的同名文章搞混
-const post = getPost(route.params.volume, route.params.slug)
-const book = getVolume(route.params.volume)
-const prev = computed(() => prevOf(route))
-const next = computed(() => nextOf(route))
+const progress = ref(0)
+const key = 'journal.reader.v1'
+let saved = {}
+try { saved = JSON.parse(localStorage.getItem(key)) || {} } catch {}
+const dark = ref(saved.dark ?? window.matchMedia('(prefers-color-scheme: dark)').matches)
+const transparent = ref(saved.transparent === true)
+const wide = ref(saved.wide === true)
+const size = ref(Number.isInteger(saved.size) ? Math.max(14,Math.min(24,saved.size)) : 18)
+watch([dark,transparent,wide,size], ([dark,transparent,wide,size]) => {
+  try { localStorage.setItem(key,JSON.stringify({dark,transparent,wide,size})) } catch {}
+})
+
+function track() {
+  if (headings.value.length) {
+    const threshold = toolbar.value.offsetHeight + 28
+    let lo = 0, hi = headings.value.length
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1
+      if (headings.value[mid].getBoundingClientRect().top <= threshold) lo = mid + 1
+      else hi = mid
+    }
+    active.value = Math.max(0, lo - 1)
+  }
+  const height = document.documentElement.scrollHeight - window.innerHeight
+  if (height > 0 && window.scrollY >= height - 1 && headings.value.length) active.value = headings.value.length - 1
+  progress.value = height <= 0 ? 1 : Math.min(1, Math.max(0,window.scrollY / height))
+}
+const resize = new ResizeObserver(track)
+onUnmounted(() => {
+  resize.disconnect()
+  canDock.removeEventListener('change', updateDock)
+  window.removeEventListener('scroll',track)
+  window.removeEventListener('resize',track)
+})
+function jump(h) {
+  if (!canDock.matches || wide.value) expanded.value = false
+  h.scrollIntoView({block:'start'})
+}
+async function copy(event) {
+  const button = event.target.closest('button.copy')
+  if (!button) return
+  const code = button.nextElementSibling.querySelector('code')
+  try {
+    await navigator.clipboard.writeText(code.textContent)
+    button.textContent = '已复制'
+  } catch {
+    button.textContent = '请手动复制'
+  }
+  setTimeout(()=>{ button.textContent = '复制' },1800)
+}
+onMounted(()=>{
+  window.addEventListener('scroll',track,{ passive:true })
+  window.addEventListener('resize',track)
+  resize.observe(document.body)
+  if (!post) return
+  document.title = post.title + ' ｜ 夜の手帖'
+  headings.value = [...article.value.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+  if (headings.value.length) {
+    minLevel.value = Math.min(...headings.value.map(h => Number(h.tagName[1])))
+    canDock.addEventListener('change', updateDock)
+    updateDock()
+    track()
+  }
+  for (const pre of article.value.querySelectorAll('pre')) {
+    const button = document.createElement('button')
+    button.className = 'copy'
+    button.textContent = '复制'
+    pre.before(button)
+  }
+})
 </script>
 
 <template>
-  <PageShell
-    :chapter="book ? book.title : '文章'"
-    :no="post ? formatDate(post.date) : ''"
-    :title="post ? post.title : '找不到这一页'"
-    :prev="prev"
-    :next="next"
-  >
-    <template #crumb>
-      <span class="crumb">
-        <RouterLink class="crumb__link" to="/shelf">书架</RouterLink>
-        <span class="crumb__sep">/</span>
-        <RouterLink
-          v-if="book"
-          class="crumb__link"
-          :to="{ name: 'volume', params: { volume: book.dir } }"
-        >
-          {{ book.title }}
-        </RouterLink>
-        <span class="crumb__sep">/</span>
-        <span class="crumb__here">{{ post ? post.title : '—' }}</span>
-      </span>
-    </template>
-
-    <div v-if="post" class="tags">
-      <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:'/archive',query:{tag}}"># {{tag}}</RouterLink>
-    </div>
-    <details v-if="headings.length">
-      <summary>篇内目录 · {{headings.length}} 节</summary>
-      <button v-for="(h,i) in headings" :key="i" @click="h.scrollIntoView({block:'start'})">{{h.textContent}}</button>
-    </details>
-    <article ref="article" v-if="post" class="prose" v-html="post.html"></article>
-
-    <nav v-if="post" class="prose-back">
-      <RouterLink :to="{ name: 'volume', params: { volume: post.volume } }">
-        ← 回《{{ book ? book.title : post.volume }}》目录
-      </RouterLink>
+  <main class="reader" :class="{dark, transparent, wide}" @keydown.esc="expanded=false">
+    <img v-if="transparent" class="reader-scenery" :src="asset(cover.background)" :style="{objectPosition: cover.position}" alt="">
+    <header ref="toolbar">
+      <RouterLink :to="back">← 文集</RouterLink>
+      <RouterLink to="/">封面</RouterLink>
+      <button class="width-switch" :aria-pressed="wide" @click="wide=!wide">{{wide ? '标准宽度' : '宽版'}}</button>
+      <button :aria-pressed="dark" :title="dark?'切换到亮色':'切换到深色'" @click="dark=!dark">{{dark ? '☾ 深色' : '☀ 亮色'}}</button>
+      <button :aria-pressed="transparent" @click="transparent=!transparent">{{transparent ? '背景透明' : '背景不透明'}}</button>
+      <button :disabled="size<=14" aria-label="减小字号" @click="size--">A−</button>
+      <button :disabled="size>=24" aria-label="增大字号" @click="size++">A+</button>
+      <button v-if="headings.length" class="toc-toggle" aria-controls="outline" :aria-expanded="expanded" @click="expanded=!expanded">
+        ☰ 目录 <small>{{active+1}} / {{headings.length}}</small>
+      </button>
+      <i :style="{transform:'scaleX('+progress+')'}"/>
+    </header>
+    <nav v-if="headings.length" v-show="expanded" id="outline" ref="outline" class="chapter-menu" aria-label="本文目录">
+      <button v-for="(h,i) in headings" :key="i"
+        :aria-current="active===i ? 'location' : undefined"
+        :style="{paddingLeft: (1 + (h.tagName[1]-minLevel)*.9)+'em'}"
+        @click="jump(h)">{{h.textContent}}</button>
     </nav>
-
-    <div v-else class="stub">这篇文章还不存在。回书架选别的吧。</div>
-  </PageShell>
+    <div class="reader-body" @click="(!canDock.matches || wide) && (expanded=false)">
+      <template v-if="post">
+        <h1>{{post.title}}</h1>
+        <div class="byline">
+          {{formatDate(post.date)}}
+          <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:'/archive',query:{tag}}"> #{{tag}}</RouterLink>
+        </div>
+        <article class="prose" :style="{fontSize:size+'px'}" ref="article" @click="copy" v-html="post.html"/>
+        <footer>
+          <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
+            <RouterLink v-if="p" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
+              {{ i ? '下一篇 →' : '← 上一篇' }}<br>{{p.title}}
+            </RouterLink>
+            <span v-else/>
+          </template>
+        </footer>
+      </template>
+      <h1 v-else>找不到这一页</h1>
+    </div>
+  </main>
 </template>

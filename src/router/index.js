@@ -6,9 +6,9 @@ const routes = [
     path: section.path,
     component: () => import('../views/SectionView.vue'),
     props: { section },
-    meta: { chapter: section.title }
+    meta: { chapter: section.title, folio: ['links','gallery'].includes(section.type) }
   })),
-  { path: '/archive', name: 'archive', component: () => import('../views/ArchiveView.vue'), meta: { chapter: '归档' } },
+  { path: '/archive', name: 'archive', component: () => import('../views/ArchiveView.vue'), meta: { chapter: '归档', folio: true } },
   {
     path: "/",
     name: "cover",
@@ -19,19 +19,19 @@ const routes = [
     path: "/contents",
     name: "contents",
     component: () => import("../views/ContentsView.vue"),
-    meta: { chapter: "目录" },
+    meta: { chapter: '目录', folio: true },
   },
   {
     path: "/shelf",
     name: "shelf",
     component: () => import("../views/ShelfView.vue"),
-    meta: { chapter: "书架" },
+    meta: { chapter: "文集", folio: true },
   },
   {
     path: "/shelf/:volume",
     name: "volume",
-    component: () => import("../views/VolumeView.vue"),
-    meta: { chapter: "册" },
+    component: () => import("../views/ShelfView.vue"),
+    meta: { chapter: "册", folio: true },
   },
   {
     path: "/article/:volume/:slug",
@@ -43,7 +43,7 @@ const routes = [
     path: "/colophon",
     name: "colophon",
     component: () => import("../views/ColophonView.vue"),
-    meta: { chapter: "关于" },
+    meta: { chapter: '关于', folio: true },
   },
   // 旧地址，别让老链接 404
   { path: "/articles", redirect: "/shelf" },
@@ -53,7 +53,9 @@ const routes = [
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    if (to.name === 'article' && savedPosition) return savedPosition
+    if (to.name === 'article' || from.name === 'article') return { top: 0, left: 0 }
     return false
   },
 });

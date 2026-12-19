@@ -1,5 +1,9 @@
 # data/ 说明
 
+## 切换首页
+
+在 data/cover.js 里，layout 设为 'poster' 使用平面海报，设为 'journal' 恢复手帐。两版共用 quote，海报默认在日文顿号处换行，也可写 \\n 手动分行。建议使用两行短句。posterImage 留空时不用图片，如有自己的图片，可以把文件放到 public/cover/，填写 'cover/example.jpg'。栏目与播放器沿用原来的配置。
+
 ## 更换手帐封面
 
 图片都在 `public/cover/`。同格式同名覆盖即可。换成其他文件名、JPG 或 PNG 时，在 `data/cover.js` 修改相应字段。路径从 public 里面开始，例如 `cover/夏天.jpg`。不写 public 前缀。
@@ -46,9 +50,15 @@ draft: false
 ## 加一本册
 
 1. 建文件夹 `article/<册名>/`
-2. 在 `volumes.js` 里加一项（名字、书脊颜色、简介）
+2. 在 `volumes.js` 里加一项（名字、封面 cover、简介）
 
-书脊厚度、篇数、年份都会自己算。
+cover 填相对 public 的竖版图片路径，建议 2:3。文集默认打开第一个有文章的分册，篇数、年份、分页自动生成。
+
+## 相册和友链
+
+把照片放到 data/photos/手帐/，文件名去掉扩展名后就是说明。也可在 structure.js 的 gallery 栏目中修改 album，更换整组照片。自动收录的图片排在 items 示例之前，清空 items 即可移除示例。手动条目支持 image、title 和可选的 date。每个跨页最多三张，点照片看原图。
+
+友链的 links 条目支持 title、url、desc，可选 avatar 作为邮票、date 作为相识日期。素材在 public/journal/，envelope.webp 是信封，stamp.webp 是默认邮票。
 
 ## 加一个栏目
 

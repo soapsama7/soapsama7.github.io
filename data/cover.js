@@ -1,6 +1,9 @@
 // 图片及音频都从 public/ 开始填写，也可以使用完整 https 地址。
 // 直接用同名文件替换，无需改配置。左右插画建议使用透明底 PNG 或 WebP。
 export const cover = {
+  // poster 为平面版，改成 journal 可恢复原来的手帐扉页
+  layout: 'poster',
+  posterImage: '', // 可选，例如 'cover/my-picture.jpg'，留空只使用版式和色块
   background: 'cover/room.webp',
   position: 'center center',
   mobilePosition: '12% center',

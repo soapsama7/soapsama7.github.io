@@ -3,11 +3,19 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import hljs from 'highlight.js/lib/common'
 import MarkdownIt from 'markdown-it'
 import { volumes } from './data/volumes.js'
 
 // 正文里的 HTML 一律当普通文字处理（html: false），链接自动识别
-const md = new MarkdownIt({ html: false, linkify: true })
+const md = new MarkdownIt({
+  html: false, linkify: true,
+  highlight(code, lang) {
+    return lang && hljs.getLanguage(lang)
+      ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
+      : ''
+  }
+})
 
 const ARTICLE_ROOT = fileURLToPath(new URL('./data/article', import.meta.url))
 const VOLUME_NAMES = volumes.map((volume) => volume.dir)

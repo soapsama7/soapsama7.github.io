@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, nextTick } from 'vue'
 import { playlist, asset } from '../../data/cover'
+defineProps({ compact: Boolean, poster: Boolean })
 const audio = ref(null)
 const index = ref(0)
 const current = computed(() => playlist[index.value])
@@ -25,11 +26,14 @@ function seek(e) {
 </script>
 
 <template>
-  <aside v-if="current" class="music" aria-label="音乐播放器">
+  <aside v-if="current" :class="compact ? 'reader-audio' : 'music'" aria-label="音乐播放器">
     <audio ref="audio" :src="asset(current.src)" preload="metadata"
       @playing="playing = true" @pause="playing = false" @ended="skip(1)"
       @error="failed = true" @timeupdate="progress = audio.currentTime / audio.duration * 100 || 0"/>
-    <img :src="asset(current.image)" alt="">
+    <button v-if="compact && playing" @click="audio.pause()" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>
+    <template v-if="!compact">
+    <i v-if="poster" class="record" :class="{spinning:playing}" aria-hidden="true"/>
+    <img v-else :src="asset(current.image)" alt="">
     <div>
       <strong>{{ failed ? '无法播放' : '正在听' }}</strong>
       <span>{{current.title}} · {{current.artist}}</span>
@@ -40,10 +44,19 @@ function seek(e) {
         <button aria-label="下一首" @click="skip(1)">▶Ⅰ</button>
       </div>
     </div>
+    </template>
   </aside>
 </template>
 
 <style scoped>
+.record {width:clamp(44px,8vh,72px);aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
+  background:radial-gradient(circle,#263857 4%,#d76c69 5% 27%,transparent 28%),
+  conic-gradient(transparent,#fff3 10%,transparent 20% 50%,#fff3 60%,transparent 70%),
+  repeating-radial-gradient(circle,#14243d 0 2px,#384560 2px 3px)}
+@media(prefers-reduced-motion:no-preference){
+  .spinning {animation:spin 5s linear infinite}
+  @keyframes spin {to{transform:rotate(360deg)}}
+}
 .music {position:absolute;top:2.6vh;left:3vw;display:flex;gap:14px;align-items:center;color:#fff2d9;
   text-shadow:0 1px 4px #100d1d;letter-spacing:.1em;font-size:clamp(12px,1.5vh,17px);z-index:5}
 img {width:clamp(54px,10vh,100px);aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 3px 9px #070c2244}
