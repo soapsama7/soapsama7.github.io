@@ -7,9 +7,10 @@ import { moveOf } from "./utils/teams";
 export const direction = ref("forward");
 
 router.afterEach((to, from) => {
+  document.title = to.meta.chapter + ' ｜ 夜の手帖'
   // 首次进入没有"从哪来"，保持默认方向
   if (!from.matched.length) return;
 
   const move = moveOf(from.path, to.path);
-  if (move) direction.value = move;
+  direction.value = move || (to.path === '/' ? 'back' : 'forward')
 });

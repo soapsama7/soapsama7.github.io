@@ -1,6 +1,14 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 
+import { contents } from '../../data/structure'
 const routes = [
+  ...contents.filter(item => item.type).map(section => ({
+    path: section.path,
+    component: () => import('../views/SectionView.vue'),
+    props: { section },
+    meta: { chapter: section.title }
+  })),
+  { path: '/archive', name: 'archive', component: () => import('../views/ArchiveView.vue'), meta: { chapter: '归档' } },
   {
     path: "/",
     name: "cover",

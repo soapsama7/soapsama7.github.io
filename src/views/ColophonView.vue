@@ -10,7 +10,7 @@ const { prev, next } = neighbourOf('/colophon')
   <PageShell
     chapter="关于"
     title="关于"
-    lead="书籍最后一页记着版本、印数和作者。这里放关于我和站点信息。"
+    lead="我是 soap。这里收着写代码时的笔记、比赛后的复盘，还有一些想留住的日子。"
     :prev="prev"
     :next="next"
   >
@@ -26,15 +26,15 @@ const { prev, next } = neighbourOf('/colophon')
         </tr>
         <tr>
           <th>联系</th>
-          <td>（待填写）</td>
+          <td><a href="https://github.com/soapsama7">GitHub · @soapsama7 ↗</a></td>
         </tr>
         <tr>
           <th>版本</th>
-          <td>myBlog 私家版 第一号</td>
+          <td>夜の手帖 · 私家版</td>
         </tr>
       </tbody>
     </table>
 
-    <div class="stub">这里还没写完。</div>
+    <p>设计灵感来自 <a href="https://cowardly-witch.netlify.app/">臆病な魔女 ↗</a></p>
   </PageShell>
 </template>

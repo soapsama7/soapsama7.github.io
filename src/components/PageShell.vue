@@ -1,8 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { pageOf } from '../../data/structure.js'
-import Hangings from './Hangings.vue'
 
 // 这个组件故意不引入 order.js——它依赖全部文章数据，一引就会把十几万字正文拖进封面首屏。
 // prev / next 由各页从 order.js 算好传进来；空字符串表示这一头到头了。
@@ -15,6 +14,10 @@ const props = defineProps({
   next: { type: String, default: '' }
 })
 
+const progress = ref(0)
+function track({target}) {
+  progress.value = target.scrollTop / Math.max(1, target.scrollHeight - target.clientHeight)
+}
 const router = useRouter()
 const route = useRoute()
 
@@ -28,15 +31,15 @@ const go = (target) => {
 
 <template>
   <section class="page">
-    <Hangings tone="dark" />
+
     <div class="page__shade" />
 
     <header class="page__head">
       <slot name="crumb"><span>{{ chapter }}</span></slot>
-      <span>{{ shownNo }}</span>
+      <nav><RouterLink to="/">封面</RouterLink><RouterLink to="/contents">目录</RouterLink><RouterLink to="/archive">归档</RouterLink></nav>
     </header>
 
-    <div class="page__scroll">
+    <div class="page__scroll" @scroll="track"><i class="progress" :style="{transform: `scaleX(${progress})`}"/>
       <div class="page__body">
         <p class="page__eyebrow">{{ shownNo }} ・ {{ chapter }}</p>
         <h2 class="page__title"><span>{{ title }}</span></h2>

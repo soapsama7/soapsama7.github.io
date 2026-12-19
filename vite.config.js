@@ -140,6 +140,7 @@ function blogMarkdown () {
 
       const matched = /[\\/]article[\\/]([^\\/]+)[\\/]([^\\/]+)\.md$/.exec(cleanId)
       const { data, body } = parseFrontmatter(code)
+      if (String(data.draft) === 'true') return { code: 'export default null', map: null }
 
       if (matched) {
         const [, volume, slug] = matched

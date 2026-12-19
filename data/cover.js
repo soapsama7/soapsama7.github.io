@@ -1,0 +1,26 @@
+// 图片及音频都从 public/ 开始填写，也可以使用完整 https 地址。
+// 直接用同名文件替换，无需改配置。左右插画建议使用透明底 PNG 或 WebP。
+export const cover = {
+  background: 'cover/room.webp',
+  position: 'center center',
+  mobilePosition: '12% center',
+  shade: 0.08,          // 背景压暗程度 0～1
+  paper: 'cover/paper.webp',
+  opacity: 0.95,        // 纸张不透明度 0～1
+  photo: 'cover/station.webp',
+  photoPosition: 'center',
+  leftArt: 'cover/flower.webp',
+  rightArt: 'cover/train.webp',
+  quote: '夜が明けるまで、もう少しだけ。'
+}
+
+// 清空数组即可隐藏播放器
+export const playlist = [
+  { title: '窗边的雨', artist: '夜曲 01', src: 'music/rain.mp3', image: 'cover/station.webp' },
+  { title: '末班电车', artist: '夜曲 02', src: 'music/platform.mp3', image: 'cover/room.webp' }
+]
+
+export function asset(path) {
+  if (!path || /^(https?:|\/)/.test(path)) return path
+  return import.meta.env.BASE_URL + path
+}

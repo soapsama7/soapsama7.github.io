@@ -1,5 +1,28 @@
 # data/ 说明
 
+## 更换手帐封面
+
+图片都在 `public/cover/`。同格式同名覆盖即可。换成其他文件名、JPG 或 PNG 时，在 `data/cover.js` 修改相应字段。路径从 public 里面开始，例如 `cover/夏天.jpg`。不写 public 前缀。
+
+| 字段 | 默认文件 | 用途 |
+| --- | --- | --- |
+| background | room.webp | 全屏背景，推荐横图 |
+| paper | paper.webp | 空白双页底图，宽高约 1.8 比 1 |
+| photo | station.webp | 左页照片，自动裁剪，同时用作露出的票根照片 |
+| leftArt | flower.webp | 左页小插画，建议透明底 |
+| rightArt | train.webp | 右页整幅插画，建议透明底方图 |
+| quote | 直接改引号内的文字 | 短句，可用 \\n 换行 |
+
+左右插画填空字符串可单独关闭。position 和 mobilePosition 分别控制桌面和手机裁剪中心，例如 '30% center'。photoPosition 控制照片裁剪。shade 越高背景越暗，opacity 越低纸张越透。
+
+播放器读取同一文件中的 playlist。把有权公开播放的音乐放到 public/music，依次填曲名 title、署名 artist、音频 src 和封面 image。默认不自动播放。示例相册及唱片封面复用部分图片，要独立更新可换用不同文件名。public 下的所有文件都会进入公开站点。
+
+本机执行 npm run dev 预览修改。npm run preview 展示上一次 npm run build 的成品。
+
+## 日常写作
+
+用任意编辑器写好 Markdown，按下方格式填写文章信息，放入对应分册即可。开发服务器自动更新，推送 main 后触发 Pages 构建。私人草稿请放在仓库外，draft: true 只阻止站点展示和打包正文，无法隐藏公开仓库里的文件。
+
 这里放本站全部数据。改这里就等于改站点，一般不用碰代码。
 
 ## 加一篇文章
@@ -27,12 +50,17 @@ draft: false
 
 书脊厚度、篇数、年份都会自己算。
 
-## 加一个页面
+## 加一个栏目
 
-1. `structure.js` 里加一项（`no` / `title` / `desc` / `path`）
-2. 建路由和页面组件
+在 data/structure.js 的 contents 数组中加入一项。例如新建 data/pages/notes.md，直接写 Markdown 正文，再添加
 
-**顺序和页码自动生效**，不用手写。想让一篇文章同时出现在两册里，在它的 frontmatter 写 `volumes: [另一册名]`。
+```js
+{ title: '随记', path: '/notes', tab: '#aabca6', desc: '零碎的想法', type: 'markdown', file: 'notes.md' },
+```
+
+保存后自动注册路由、目录、书签和翻页次序。path 必须唯一，建议小写英文。tab 是书签颜色，省略时只收进目录。书签太多可上下滚动。书签标题建议 2～4 字。
+
+复制相册的 gallery 项可加图集，复制友链的 links 项可加链接集合。两者均可直接编辑 items 增删条目。需要定制交互的栏目可以省略 type，另建页面组件和路由。文章兼收在另一册时在开头写 volumes: [另一册名]。
 
 ## 加一种新层级
 

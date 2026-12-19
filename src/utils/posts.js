@@ -25,7 +25,7 @@ export const posts = Object.entries(modules)
   .map(([path, post]) => {
     // "../../data/article/旧稿/xxx.md" → ["旧稿", "xxx"]
     const matched = /\/([^/]+)\/([^/]+)\.md$/.exec(path)
-    if (!matched) return null
+    if (!matched || !post) return null
 
     const data = post.data
     return {

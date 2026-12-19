@@ -1,60 +1,30 @@
-// 站点结构：目录上的条目，也是主翻页序列的顺序。
-//
-// 全站现在长这样（箭头 = 按 → 的方向，竖线 = 挂靠）：
-//
-//   封面 → 目录 → 书架 → 关于
-//                    │
-//                    └─ 本編 → 旧稿              ← 来自 data/volumes.js
-//                         │        │
-//                         │        └─ 第1篇 → 第2篇 → …  ← 来自 data/article/旧稿/
-//                         └─ （还是空的）
-//
-// 这张图不是手画的：第一行由本文件决定，第二行由 volumes.js 决定，
-// 第三行是把 data/article/<册>/ 扫出来按日期倒序排的。
-// 所以「加一篇文章」不用改这里，「加一册」只改 volumes.js。
-//
-// 想调顺序：调这个数组。
-// 想加一页：数组里加一项，再去 router 和 views 里建那个页面。
-// 页码不用手写，位置一变它自己就跟着变。
-//
-// children 表示「这一页下面还挂着一队子页」，值是数据源的名字
-// （'volumes' → data/volumes.js 里的册）。没有 children 就是普通页面。
-// 翻页时：子页排在父页后面，队首的左边回到父页。
-//
-// 这个文件和 data/volumes.js 是一对：
-//   structure.js 回答"站点有哪些页面、按什么顺序、谁下面还挂着东西"
-//   volumes.js   回答"文章分成哪几本、每本多厚"
-// 都放在 data/ 下，约定是「data/ 放所有数据，一个类型一个文件；src/ 只放代码」。
-
+// 按数组顺序生成目录、书签、主翻页顺序。tab 是书签颜色，省略则只进入目录。
+// 新栏目支持 markdown、gallery、links 三种通用模板，复杂页面可另写 Vue 路由。
 export const contents = [
-  {
-    no: '第一帖',
-    title: '书架',
-    desc: '一册一册看：本編、旧稿，以及以后写的。',
-    path: '/shelf',
-    children: 'volumes'
+  { title: '文章', path: '/shelf', tab: '#cf8a78', desc: '本編与旧稿', children: 'volumes' },
+  { title: '相册', path: '/gallery', tab: '#96acae', desc: '装进手帐的风景', type: 'gallery',
+    items: [
+      { image: 'cover/station.webp', title: '暮色中的站台' },
+      { image: 'cover/room.webp', title: '雨夜书房' }
+    ]
   },
-  {
-    no: '第二帖',
-    title: '关于',
-    desc: '关于我、联系方式与站点信息。',
-    path: '/colophon'
-  }
+  { title: '友链', path: '/friends', tab: '#dfb879', desc: '偶然路过的站点', type: 'links',
+    items: [
+      { title: '臆病な魔女', url: 'https://cowardly-witch.netlify.app/', desc: '设计灵感 · yui540' }
+    ]
+  },
+  { title: '归档', path: '/archive', desc: '按年份、标签和关键词找文章' },
+  { title: '关于', path: '/colophon', desc: '作者与站点信息' }
 ]
 
-// 目录本身算 01，目录里的第一条从 02 开始
 export function pageOf (path) {
   if (path === '/contents') return '01'
-  const at = contents.findIndex((item) => item.path === path)
+  const at = contents.findIndex(item => item.path === path)
   return at >= 0 ? String(at + 2).padStart(2, '0') : ''
 }
 
-// 某一页在主序列里的左右邻居。第一页的左边是目录，最后一页的右边是空。
 export function neighbourOf (path) {
-  const at = contents.findIndex((item) => item.path === path)
+  const at = contents.findIndex(item => item.path === path)
   if (at < 0) return { prev: '', next: '' }
-  return {
-    prev: at === 0 ? '/contents' : contents[at - 1].path,
-    next: contents[at + 1] ? contents[at + 1].path : ''
-  }
+  return { prev: contents[at - 1]?.path || '/contents', next: contents[at + 1]?.path || '' }
 }

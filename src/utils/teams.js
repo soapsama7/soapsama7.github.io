@@ -28,7 +28,7 @@ const metas = import.meta.glob('../../data/article/*/*.md', {
 const byVolume = {}
 for (const [path, meta] of Object.entries(metas)) {
   const matched = /\/([^/]+)\/([^/]+)\.md$/.exec(path)
-  if (!matched) continue
+  if (!matched || !meta) continue
   if (String(meta.draft) === 'true') continue
 
   const volume = matched[1]
@@ -76,6 +76,7 @@ for (const volume of volumes) {
 
 // 找一页的前后邻居。队首的左边是这一队挂靠的那一页，队尾的右边是空。
 export function neighboursOf (path) {
+  try { path = decodeURI(path) } catch { return {prev:'',next:''} }
   for (const team of teams) {
     const index = team.items.indexOf(path)
     if (index < 0) continue

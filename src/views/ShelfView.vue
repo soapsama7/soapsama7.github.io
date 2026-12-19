@@ -26,7 +26,7 @@ function spineHeight (count) {
   <PageShell
     chapter="书架"
     title="书架"
-    lead="几册书立在架上。点书脊抽出来，翻它的目录。"
+    lead="选一册翻阅，或到归档里查找文章。"
     :prev="prev"
     :next="next"
   >
@@ -50,5 +50,6 @@ function spineHeight (count) {
         </span>
       </RouterLink>
     </div>
+    <RouterLink class="entry" to="/archive">全部文章 · 搜索与归档　↗</RouterLink>
   </PageShell>
 </template>
