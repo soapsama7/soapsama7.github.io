@@ -1,5 +1,5 @@
 .print-page {
-  --cream:#fff2cc;--mint:#86cec4;--rose:#e97d7f;--rule:#fff2cc48;
+  --cream:#fff2cc;--ink:var(--cream);--red:#e97d7f;--teal:#86cec4;--mint:#86cec4;--rose:#e97d7f;--rule:#fff2cc48;
   position:absolute;inset:0;color:var(--cream);background:#233858;
   display:flex;flex-direction:column;isolation:isolate
 }

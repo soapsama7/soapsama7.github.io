@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
-import { direction } from './nav'
+import './nav'
 
 import Player from './components/Player.vue'
 import { cover, asset } from '../data/cover'
@@ -10,10 +10,7 @@ const tabs = contents.filter(item => item.tab)
 const router = useRouter()
 const readingArticle = computed(() => router.currentRoute.value.name === 'article')
 
-const poster = computed(() => {
-  const {name,meta} = router.currentRoute.value
-  return (name === 'cover' && cover.layout === 'poster') || meta.print || ['shelf','volume','archive'].includes(name)
-})
+const poster = computed(() => router.currentRoute.value.name !== 'cover' || cover.layout === 'poster')
 
 // 双页内部的翻页由 Folio 处理。
 async function onKeydown (e) {
@@ -34,12 +31,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <div :class="readingArticle ? 'reader-root' : 'stage'">
-    <Player :compact="readingArticle" :poster="poster"/>
+    <Player :compact="readingArticle" :poster="poster && !readingArticle"/>
     <RouterView v-if="readingArticle || poster" :key="$route.path"/>
     <template v-else>
       <img class="room" :src="asset(cover.background)" :style="{objectPosition: cover.position, '--mobile-position': cover.mobilePosition || cover.position}" alt="">
       <div class="dim" :style="{opacity:cover.shade}"/>
-      <main class="journal" :class="{ reading: $route.path !== '/' && !$route.meta.folio, opened: $route.meta.folio }">
+      <main class="journal" >
         <div class="keepsake" aria-hidden="true">
           <img :src="asset(cover.photo)" alt="">
           <span>乗車券　✧<br>東京 → 横浜</span>
@@ -49,11 +46,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <RouterLink v-for="item in tabs" :key="item.path" :to="item.path"
             :style="{backgroundColor:item.tab}">{{item.title}}</RouterLink>
         </nav>
-        <RouterView v-slot="{ Component, route }">
-          <Transition :name="'turn-' + direction">
-            <component :is="Component" :key="route.path" />
-          </Transition>
-        </RouterView>
+        <RouterView/>
       </main>
     </template>
   </div>

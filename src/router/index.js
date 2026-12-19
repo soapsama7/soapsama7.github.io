@@ -6,7 +6,7 @@ const routes = [
     path: section.path,
     component: section.type === 'gallery' ? () => import('../views/GalleryView.vue') : () => import('../views/SectionView.vue'),
     props: { section },
-    meta: { chapter: section.title, folio: true, print: true }
+    meta: { chapter: section.title, folio: true }
   })),
   { path: '/archive', name: 'archive', component: () => import('../views/ArchiveView.vue'), meta: { chapter: '归档', folio: true } },
   {
