@@ -23,7 +23,6 @@ const canDock = window.matchMedia('(min-width: 1400px)')
 function updateDock() {
   expanded.value = canDock.matches && !wide.value
 }
-watch(wide,updateDock)
 function followActive() {
   const menu = outline.value
   const item = menu?.querySelector('[aria-current]')
@@ -41,6 +40,7 @@ try { saved = JSON.parse(localStorage.getItem(key)) || {} } catch {}
 const dark = ref(saved.dark ?? window.matchMedia('(prefers-color-scheme: dark)').matches)
 const transparent = ref(saved.transparent === true)
 const wide = ref(saved.wide === true)
+watch(wide,updateDock)
 const size = ref(Number.isInteger(saved.size) ? Math.max(14,Math.min(24,saved.size)) : 18)
 watch([dark,transparent,wide,size], ([dark,transparent,wide,size]) => {
   try { localStorage.setItem(key,JSON.stringify({dark,transparent,wide,size})) } catch {}
