@@ -56,9 +56,9 @@ cover 填相对 public 的竖版图片路径，建议 2:3。文集默认打开�
 
 ## 相册和友链
 
-把照片放到 data/photos/手帐/，文件名去掉扩展名后就是说明。也可在 structure.js 的 gallery 栏目中修改 album，更换整组照片。自动收录的图片排在 items 示例之前，清空 items 即可移除示例。手动条目支持 image、title 和可选的 date。每个跨页最多三张，点照片看原图。
+把照片放到 data/photos/手帐/，文件名去掉扩展名后就是说明。也可在 structure.js 的 gallery 栏目中修改 album，更换整组照片。自动收录的图片排在手动条目 items 之前。只有两者都为空时才显示 examples，清空 examples 即可关闭示例。手动条目支持 image、title 和可选的 date。每页最多四张，点击查看大图，方向键切换，Esc 关闭。
 
-友链的 links 条目支持 title、url、desc，可选 avatar 作为邮票、date 作为相识日期。素材在 public/journal/，envelope.webp 是信封，stamp.webp 是默认邮票。
+友链的 links 条目支持 title、url、desc，可选 avatar 作为头像、date 作为相识日期。
 
 ## 加一个栏目
 
