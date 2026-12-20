@@ -8,7 +8,7 @@ const route = useRoute()
 const router = useRouter()
 const sheet = ref(null)
 const links = contents.filter(item => item.tab)
-const activePath = route.name === 'volume' || route.name === 'archive' ? '/shelf' : route.path
+const activePath = route.name === 'volume' ? '/shelf' : route.path
 const home = inject('homeFlow', null)
 const pageKey = props.sectionPath
 const localPage = ref(Math.max(1, Math.min(props.total,Math.trunc(home?.get(pageKey)) || 1)))
@@ -30,7 +30,7 @@ function flip(step) {
 }
 function keys(e) {
   if(home && !sheet.value.closest('[data-active]')) return
-  if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
+  if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
   if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault()
     flip(e.key === 'ArrowRight' ? 1 : -1)

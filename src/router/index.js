@@ -17,7 +17,13 @@ const routes = [
     props: { section },
     meta: { chapter: section.title, folio: true }
   })),
-  { path: '/archive', name: 'archive', component: () => import('../views/ArchiveView.vue'), meta: { chapter: '归档', folio: true } },
+  {
+    path: '/archive', name: 'archive',
+    redirect: ({query}) => ({
+      name: flow ? 'cover' : 'shelf',
+      query: { ...query, section:'shelf', archive:'1', archiveVolume:query.volume, volume:undefined }
+    })
+  },
   {
     path: "/",
     name: "cover",

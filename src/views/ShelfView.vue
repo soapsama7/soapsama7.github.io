@@ -1,48 +1,73 @@
 <script setup>
-import { computed, inject, reactive } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, inject, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import PrintPage from '../components/PrintPage.vue'
 import ArticleIndex from '../components/ArticleIndex.vue'
 import { getVolume, isArchived } from '../../data/volumes'
-import { published, postsOf, matchesText } from '../utils/posts'
+import { posts, published, postsOf, matchesText } from '../utils/posts'
 
 const route = useRoute()
 const home = inject('homeFlow', null)
-const folders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
-const category = route.params.volume || route.query.volume
-const filters = reactive(home?.get('articleFilters') || {
-  folder:folders.includes(category) ? category : '',
-  query:'',
-  tag: String(route.query.tag || ''),
-  year:''
+const router = useRouter()
+const directArchive = route.query.archive === '1'
+const archive = ref(home?.get('archiveOpen') ?? directArchive)
+const publicFolders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
+const archivedFolders = [...new Set(posts.filter(p => p.archived).map(p => p.volume))]
+const folders = computed(() => archive.value ? archivedFolders : publicFolders)
+const source = computed(() => archive.value ? posts : published)
+
+function createFilters(forArchive) {
+  const key = forArchive ? 'archiveFilters' : 'articleFilters'
+  const initial = forArchive === directArchive
+  const category = forArchive ? route.query.archiveVolume : route.params.volume || route.query.volume
+  const choices = forArchive ? archivedFolders : publicFolders
+  const state = reactive(home?.get(key) || {
+    folder:initial && choices.includes(category) ? category : '',
+    query:initial ? String(route.query.q || '') : '',
+    tag:initial ? String(route.query.tag || '') : '',
+    year:''
+  })
+  home?.set(key,state)
+  return state
+}
+const articles = createFilters(false)
+const archives = createFilters(true)
+const filters = computed(() => archive.value ? archives : articles)
+const tags = computed(() => [...new Set(source.value.flatMap(p => p.tags))])
+const years = computed(() => [...new Set(source.value.map(p => p.date.slice(0,4)).filter(Boolean))].sort().reverse())
+const list = computed(() => {
+  const { folder, tag, year, query } = filters.value
+  return (folder ? postsOf(folder) : source.value).filter(p =>
+    (!tag || p.tags.includes(tag)) && p.date.startsWith(year) && matchesText(p,query))
 })
-home?.set('articleFilters',filters)
-const tags = [...new Set(published.flatMap(p => p.tags))]
-const years = [...new Set(published.map(p => p.date.slice(0,4)).filter(Boolean))].sort().reverse()
-const list = computed(() => (filters.folder ? postsOf(filters.folder) : published).filter(p =>
-  (!filters.tag || p.tags.includes(filters.tag)) &&
-  p.date.startsWith(filters.year) && matchesText(p,filters.query)))
+
+function switchList() {
+  archive.value = !archive.value
+  home?.set('archiveOpen', archive.value)
+  if (directArchive && !archive.value) router.replace('/shelf')
+}
 function reset(folder = '') {
-  Object.assign(filters,{folder,query:'',tag:'',year:''})
+  Object.assign(filters.value,{folder,query:'',tag:'',year:''})
 }
 </script>
 
 <template>
-  <PrintPage section-path="/shelf" title="文集" subtitle="文章の記録"
+  <PrintPage :key="archive" :section-path="archive ? '/archive' : '/shelf'"
+    :title="archive ? '归档' : '文集'" :subtitle="archive ? '記事の検索' : '文章の記録'"
     :reset-key="JSON.stringify(filters)" :total="Math.ceil(list.length/5)">
     <template #tools>
-      <nav v-if="folders.length" class="print-tools" aria-label="文章分类">
-        <button :aria-pressed="!filters.folder" @click="reset()">全部 <small>{{published.length}}</small></button>
+      <nav v-if="folders.length" class="print-tools" :aria-label="archive ? '归档范围' : '文章分类'">
+        <button :aria-pressed="!filters.folder" @click="reset()">全部 <small>{{source.length}}</small></button>
         <button v-for="dir in folders" :key="dir" :aria-pressed="filters.folder===dir" @click="reset(dir)">
           {{getVolume(dir)?.title || dir}} <small>{{postsOf(dir).length}}</small>
         </button>
       </nav>
       <p v-else class="print-aside">读书、散步，以及代码里卡住过的地方。</p>
-      <RouterLink to="/archive" class="print-action">归档　↗</RouterLink>
+      <button class="print-action" @click="switchList">{{archive ? '← 返回文集' : '归档　→'}}</button>
     </template>
     <template #default="{page}">
-      <div v-if="published.length" class="search">
-        <input type="search" v-model="filters.query" placeholder="搜索标题、标签或正文" aria-label="搜索文集">
+      <div v-if="source.length" class="search">
+        <input type="search" v-model="filters.query" placeholder="搜索标题、标签或正文" :aria-label="archive ? '搜索归档' : '搜索文集'">
         <select v-if="years.length>1" v-model="filters.year" aria-label="按年份筛选">
           <option value="">全部年份</option>
           <option v-for="year in years" :key="year">{{year}}</option>
@@ -53,10 +78,10 @@ function reset(folder = '') {
         </select>
       </div>
       <div class="print-caption" aria-live="polite">
-        {{getVolume(filters.folder)?.title || filters.folder || '全部文章'}}<small>共 {{list.length}} 篇</small>
+        {{getVolume(filters.folder)?.title || filters.folder || (archive ? '全部归档' : '全部文章')}}<small>共 {{list.length}} 篇</small>
       </div>
-      <ArticleIndex v-if="list.length" :list="list" :page="page"/>
-      <button v-else-if="published.length" class="print-empty" @click="reset()">没有找到文章，清除筛选 ↺</button>
+      <ArticleIndex v-if="list.length" :list="list" :page="page" :archive="archive"/>
+      <button v-else-if="source.length" class="print-empty" @click="reset()">没有找到文章，清除筛选 ↺</button>
       <div v-else class="blank">
         <svg viewBox="0 0 280 90" aria-hidden="true">
           <path d="M12 62 68 35 125 54 167 16 220 48 268 34" stroke="currentColor" stroke-dasharray="3 5" fill="none"/>
@@ -74,9 +99,14 @@ function reset(folder = '') {
 .print-tools [aria-pressed=true] {border-bottom:2px solid var(--rose)}
 .search {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
 .search input,.search select {padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:var(--poster-paper);color:inherit;font:inherit;min-width:0}
-.search input {flex:1 1 12em}
+.search input {flex:1 1 9em}
 .search input::placeholder {color:var(--mint)}
 .search select {max-width:40%}
+@media (min-width:580px) and (max-width:950px) {
+  .search {flex-wrap:nowrap;font-size:14px;gap:8px;margin-bottom:16px}
+  .search select {max-width:26%}
+  .search input {flex:1}
+}
 .blank {text-align:center;padding:clamp(28px,6vh,70px) 0;border-bottom:1px solid var(--rule);letter-spacing:.2em}
 .blank svg {width:min(70%,280px);color:var(--mint)}
 </style>

@@ -21,7 +21,10 @@ const start = sections.findIndex(s => s.path.slice(1) === route.query.section) +
 const position = history.state?.position
 const visit = previousVisit?.position === position ? previousVisit : null
 const pages = visit?.pages || new Map()
-if (!visit && start) pages.set(sections[start-1].path, Number(route.query.p) || 1)
+if (!visit && start) {
+  const path = sections[start-1].path
+  pages.set(path === '/shelf' && route.query.archive === '1' ? '/archive' : path, Number(route.query.p) || 1)
+}
 provide('homeFlow', pages)
 onBeforeUnmount(() => {
   window.removeEventListener('wheel', wheel)
