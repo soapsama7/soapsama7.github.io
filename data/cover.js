@@ -17,12 +17,6 @@ export const cover = {
   quote: '夜が明けるまで、もう少しだけ。'
 }
 
-// 本地曲目追加在网易云歌单末尾，清空仅移除本地曲目
-export const playlist = [
-  { title: '窗边的雨', artist: '夜曲 01', src: 'music/rain.mp3', image: 'cover/station.webp' },
-  { title: '末班电车', artist: '夜曲 02', src: 'music/platform.mp3', image: 'cover/room.webp' }
-]
-
 export function asset(path) {
   if (!path || /^(https?:|\/)/.test(path)) return path
   return import.meta.env.BASE_URL + path

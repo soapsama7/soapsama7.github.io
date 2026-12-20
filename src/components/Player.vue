@@ -1,12 +1,12 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { playlist as local, asset } from '../../data/cover'
+import { asset } from '../../data/cover'
 defineProps({ compact: Boolean, poster: Boolean })
 
 const audio = ref(null)
 const panel = ref(null)
 const tracks = ref([])
-const index = ref(0)
+const index = ref(-1)
 const current = computed(() => tracks.value[index.value])
 const playing = ref(false)
 const brokenCover = ref(null)
@@ -23,7 +23,7 @@ const mode = ref(saved.mode || 0)
 const time = ref(0)
 const duration = ref(0)
 const visible = computed(() => tracks.value.map((song,i) => ({song,i})).filter(({song}) =>
-  (song.title + ' ' + song.artist + (song.src ? ' 本地' : '')).toLowerCase().includes(query.value.trim().toLowerCase())))
+  (song.title + ' ' + song.artist).toLowerCase().includes(query.value.trim().toLowerCase())))
 const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0')
 let timer, noticeTimer, serial = 0, lastSave = -1
 function save() {
@@ -39,8 +39,8 @@ onMounted(async () => {
     const res = await fetch(asset('music/playlist.json'))
     if (res.ok) songs = (await res.json()).songs || []
   } catch {}
-  tracks.value = [...songs, ...local.map(s => ({...s,id:s.src}))]
-  index.value = Math.max(0,tracks.value.findIndex(s => s.id === saved.id))
+  tracks.value = songs
+  index.value = songs.findIndex(s => s.id === saved.id)
   time.value = current.value?.id === saved.id ? saved.time || 0 : 0
   duration.value = current.value?.duration || 0
   window.addEventListener('pagehide',save)
@@ -59,6 +59,7 @@ function pause() {
 }
 function next(step) {
   const n = tracks.value.length
+  if (index.value < 0) return step < 0 ? n-1 : 0
   if (mode.value === 1 && n > 1) step = 1 + Math.floor(Math.random()*(n-1))
   return (index.value + step + n) % n
 }
@@ -76,10 +77,10 @@ function select(i, failures = 0, resume = false) {
   note.value = failures ? '已跳过不可用曲目' : ''
   const fail = () => {
     if (token !== serial) return
-    if (!song.src) failedLinks.value.add(song.id)
+    failedLinks.value.add(song.id)
     pause()
     if (failures < Math.min(3,tracks.value.length-1)) select(next(1), failures+1)
-    else note.value = '连续播放失败，请换歌或选本地曲目'
+    else note.value = '连续播放失败，请换歌或稍后再试'
   }
   el.onloadedmetadata = () => {
     if (token !== serial) return
@@ -88,7 +89,7 @@ function select(i, failures = 0, resume = false) {
   }
   el.onerror = fail
   el.volume = volume.value
-  el.src = song.src ? asset(song.src) : 'https://music.163.com/song/media/outer/url?id=' + song.id + '.mp3'
+  el.src = 'https://music.163.com/song/media/outer/url?id=' + song.id + '.mp3'
   timer = setTimeout(fail, 15000)
   el.play().catch(err => {
     if (token !== serial) return
@@ -112,6 +113,7 @@ function tick() {
 }
 function toggle() {
   if (playing.value || pending.value) pause()
+  else if (!current.value) select(0)
   else select(index.value,0,true)
 }
 function seek(e) {
@@ -126,20 +128,22 @@ function openList() {
 </script>
 
 <template>
-  <aside v-if="current" :class="compact ? 'reader-audio' : 'music'" aria-label="音乐播放器">
+  <aside v-if="tracks.length" :class="compact ? 'reader-audio' : 'music'" aria-label="音乐播放器">
     <audio ref="audio" @playing="started" @timeupdate="tick" @pause="playing=false"
       @ended="select(mode===2 ? index : next(1))"/>
     <button v-if="compact && (playing || pending)" @click="pause" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>
     <template v-if="!compact">
       <button class="disc" aria-label="展开歌单" @click="openList">
-        <img v-if="(!poster || playing) && current.image && brokenCover !== current.id"
+        <img v-if="current?.image && brokenCover !== current.id"
           :key="current.id" :src="asset(current.image)" alt="" referrerpolicy="no-referrer"
           @error="brokenCover=current.id">
-        <i v-else class="record"/>
+        <i v-else-if="!current" class="record"/>
+        <i v-else class="missing" aria-hidden="true">♪</i>
       </button>
       <div>
         <button class="label" @click="openList">正在听　≡</button>
-        <span :title="current.title+' · '+current.artist">{{current.title}} · {{current.artist}}</span>
+        <span v-if="current" :title="current.title+' · '+current.artist">{{current.title}} · {{current.artist}}</span>
+        <span v-else>选择歌曲 · {{tracks.length}} 首</span>
         <input type="range" min="0" :max="duration || 1" :disabled="!duration" step=".1" :value="time" @input="seek" aria-label="播放进度">
         <div class="controls">
           <button aria-label="上一首" @click="select(next(-1))">Ⅰ◀</button>
@@ -151,7 +155,7 @@ function openList() {
       <dialog ref="panel" aria-label="歌单" @keydown.stop @click.self="panel.close()" @close="query=''">
         <section>
           <header><b>歌单　/　PLAYLIST</b><button aria-label="关闭歌单" @click="panel.close()">✕</button></header>
-          <div class="now">
+          <div v-if="current" class="now">
             <img :key="current.id" :src="asset(current.image)" referrerpolicy="no-referrer" alt="" @error="$event.target.style.visibility='hidden'">
             <div><b>{{current.title}}</b><span>{{current.artist}}</span>{{fmt(time)}} / {{fmt(duration)}}</div>
             <button @click="toggle">{{playing || pending ? '暂停' : '播放'}}</button>
@@ -160,11 +164,11 @@ function openList() {
             <button @click="mode=(mode+1)%3;save()">{{modes[mode]}} ↻</button>
             <label>音量<input aria-label="音量" type="range" min="0" max="1" step=".01" v-model.number="volume" @input="audio.volume=+$event.target.value" @change="save"></label>
           </div>
-          <input type="search" v-model="query" placeholder="搜索歌名、歌手或本地曲目" aria-label="搜索歌单">
+          <input type="search" v-model="query" placeholder="搜索歌名或歌手" aria-label="搜索歌单">
           <div class="songs">
             <div class="track" v-for="{song,i} in visible" :key="song.id">
             <button :aria-current="i===index?'true':undefined" @click="select(i)">
-              <em>{{i+1}}</em><div>{{song.title}}<span>{{song.artist}}</span></div>{{song.src ? '本地' : fmt(song.duration)}}
+              <em>{{i+1}}</em><div>{{song.title}}<span>{{song.artist}}</span></div>{{fmt(song.duration)}}
             </button>
             <a v-if="failedLinks.has(song.id)" :href="'https://music.163.com/song?id='+song.id"
               target="_blank" rel="noopener noreferrer" :aria-label="'在网易云打开'+song.title"
@@ -172,7 +176,7 @@ function openList() {
             </div>
             <p v-if="!visible.length">没有匹配的歌曲</p>
           </div>
-          <footer><a href="https://music.163.com/playlist?id=928530170" target="_blank" rel="noopener">网易云音乐 ↗</a>{{note || visible.length+' 首'+(query ? '' : '（含本地）')}}</footer>
+          <footer><a href="https://music.163.com/playlist?id=928530170" target="_blank" rel="noopener">网易云音乐 ↗</a>{{note || visible.length+' 首'}}</footer>
         </section>
       </dialog>
     </template>
@@ -180,6 +184,7 @@ function openList() {
 </template>
 <style scoped>
 .disc {width:clamp(44px,8vh,72px);flex:none}
+.missing {display:grid;place-items:center;aspect-ratio:1;background:#384560;font-size:24px;border-radius:4px}
 .disc img,.record {width:100%;display:block}
 .record {aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
   background:radial-gradient(circle,#263857 4%,#d76c69 5% 27%,transparent 28%),
