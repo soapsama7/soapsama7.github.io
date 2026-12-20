@@ -19,6 +19,12 @@
 
 左右插画填空字符串可单独关闭。position 和 mobilePosition 分别控制桌面和手机裁剪中心，例如 '30% center'。photoPosition 控制照片裁剪。shade 越高背景越暗，opacity 越低纸张越透。
 
+## 首页分区和外链
+
+海报下方的图标在 `data/cover.js` 的 `socials` 中配置。按数组顺序展示，网址留空时隐藏。支持 github、bilibili、music，其他图标显示为外链箭头。
+
+在 `data/structure.js` 的 `contents` 里调整带 `tab` 的栏目顺序，即可重排首页分区。新增相册、友链或 Markdown 栏目时配置独立路径和 tab 颜色即可加入首页。独立页面仍然保留。
+
 ## 音乐
 
 点击黑胶或「正在听」展开歌单。默认不自动播放。浏览器会记住曲目、进度、音量和模式。连续四次失败时停止重试。未选歌时显示黑胶，选歌后暂停也保留封面。

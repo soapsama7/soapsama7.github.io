@@ -18,7 +18,7 @@ async function onKeydown (e) {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
 
-  if (router.currentRoute.value.meta.folio) return
+  if (router.currentRoute.value.meta.folio || (poster.value && !readingArticle.value)) return
   const { nextOf, prevOf } = await import('./order')
   const route = router.currentRoute.value
   const target = e.key === 'ArrowRight' ? nextOf(route) : prevOf(route)

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { contents } from '../../data/structure'
 
@@ -9,25 +9,36 @@ const router = useRouter()
 const sheet = ref(null)
 const links = contents.filter(item => item.tab)
 const activePath = route.name === 'volume' || route.name === 'archive' ? '/shelf' : route.path
-const page = computed(()=>Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
+const home = inject('homeFlow', null)
+const localPage = ref(home?.get(props.title) || 1)
+const page = computed(()=>home ? localPage.value : Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
 function flip(step) {
   const p = page.value + step
-  if(p >= 1 && p <= props.total) router.push({query:{...route.query,p}})
+  if(p < 1 || p > props.total) return
+  if(home) {
+    localPage.value = p
+    home.set(props.title, p)
+  }
+  else router.push({query:{...route.query,p}})
 }
 function keys(e) {
+  if(home && !sheet.value.closest('[data-active]')) return
   if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
   if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault()
     flip(e.key === 'ArrowRight' ? 1 : -1)
   }
 }
-watch(page,()=>{ sheet.value.scrollTop = 0 })
+watch(page,()=>{
+  if(home) sheet.value.querySelector('.print-main').scrollIntoView({block:'nearest'})
+  else sheet.value.scrollTop = 0
+},{flush:'post'})
 onMounted(()=>document.addEventListener('keydown',keys))
 onUnmounted(()=>document.removeEventListener('keydown',keys))
 </script>
 <template>
-  <main class="print-page" :aria-label="title">
-    <header>
+  <component :is="home ? 'section' : 'main'" class="print-page" :aria-label="title">
+    <header v-if="!home">
       <RouterLink to="/">封面</RouterLink>
       <RouterLink v-for="item in links" :key="item.path" :to="item.path" :class="{chosen:item.path===activePath}">{{item.title}}</RouterLink>
       <RouterLink to="/contents" :class="{chosen:route.path==='/contents'}">目次 ☰</RouterLink>
@@ -52,6 +63,6 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
         </section>
       </div>
     </div>
-  </main>
+  </component>
 </template>
 <style src="../print.css"></style>

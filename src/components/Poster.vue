@@ -4,11 +4,10 @@ let visited = false
 
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
-import { cover, asset } from '../../data/cover'
-import { contents } from '../../data/structure'
+import { cover, asset, socials } from '../../data/cover'
+defineEmits(['explore'])
 
 const lines = cover.quote.replace(/、(?!\n)/, '、\n').split('\n')
-const links = contents.filter(item => item.tab)
 const intro = !visited
 const sky = ref(null)
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
@@ -30,13 +29,11 @@ onUnmounted(() => {
   window.removeEventListener('pointermove', tilt)
   document.documentElement.removeEventListener('pointerleave', center)
 })
-const captions = { '/shelf': 'Articles', '/gallery': 'Gallery', '/friends': 'Friends' }
 </script>
 
 <template>
   <main class="poster" :class="{intro}">
     <img v-if="cover.posterImage" class="poster-art" :src="asset(cover.posterImage)" alt="">
-    <RouterLink to="/contents" class="index" aria-label="全部栏目">目次 <i/></RouterLink>
     <div class="margin-note" aria-hidden="true">Night Journal</div>
     <div class="inks" aria-hidden="true"></div>
     <div class="sky" ref="sky">
@@ -90,12 +87,21 @@ const captions = { '/shelf': 'Articles', '/gallery': 'Gallery', '/friends': 'Fri
         <span v-for="(line,i) in lines" :key="i">{{line}}</span>
       </h1>
     </div>
-    <nav aria-label="主要栏目">
-      <RouterLink v-for="(item,i) in links" :key="item.path" :to="item.path">
-        <small aria-hidden="true">{{String(i+1).padStart(2,'0')}}</small>{{item.title}}
-        <em aria-hidden="true">{{item.caption || captions[item.path]}}</em>
-      </RouterLink>
+    <nav aria-label="外部链接">
+      <a v-for="item in socials.filter(s => s.url)" :key="item.label" :href="item.url"
+        target="_blank" rel="noopener noreferrer" :aria-label="item.label">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="item.icon==='github'" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.11 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.07.78 2.16v3.13c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
+          <g v-else fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+            <g v-if="item.icon==='bilibili'"><rect x="2" y="6" width="20" height="15" rx="4"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3"/></g>
+            <path v-else-if="item.icon==='music'" d="M9 17V6l12-3v11M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
+            <path v-else d="M4 20 20 4M5 4h15v15"/>
+          </g>
+        </svg>
+        <span>{{item.label}} ↗</span>
+      </a>
     </nav>
+    <button class="explore" aria-label="向下浏览" @click="$emit('explore')">↓</button>
   </main>
 </template>
 
@@ -105,9 +111,9 @@ const captions = { '/shelf': 'Articles', '/gallery': 'Gallery', '/friends': 'Fri
 .poster:before {inset:0;background:linear-gradient(116deg,#c45c66 0 7%,transparent 7.1% 92.9%,#bdca6b 93%)}
 .poster:after {inset:1.35vmin;border:1px solid #fff2cc99}
 .poster-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-2}
-.index {position:absolute;display:flex;gap:16px;align-items:center;right:4vw;top:5vh;font-size:16px;letter-spacing:.24em;padding:8px}
-.index i {width:32px;height:11px;border-block:1px solid;transition:transform .25s}
-.index:hover i {transform:rotate(-15deg)}
+
+
+
 .margin-note,.inks {position:absolute;top:47%;transform:translateY(-50%);display:flex;align-items:center;gap:16px;writing-mode:vertical-rl}
 .margin-note {left:4vw;font:500 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.34em;color:#9fd3c8}
 .margin-note:before,.margin-note:after {content:'';height:34px;border-left:1px solid #86cec488}
@@ -125,12 +131,21 @@ h1 span:after {content:"";position:absolute;left:-.1em;right:.7em;bottom:.1em;he
 h1 span:last-child {padding-left:.88em}
 h1 span:first-child:first-letter {color:#ffe8a9}
 h1 span:last-child:after {left:1em;background:#73c7bb}
-nav {position:absolute;bottom:7%;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:clamp(24px,6vw,110px);width:88%;flex-wrap:wrap}
-nav a {display:grid;grid-template-columns:auto 1fr;align-items:baseline;font-size:clamp(18px,1.6vw,24px);letter-spacing:.26em;position:relative;padding:.5em 0}
-small {font:italic .72em Georgia,serif;letter-spacing:.06em;color:#86cec4;margin-right:12px}
-em {grid-column:2;font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#aed2cf;margin-top:6px}
-nav a:after {content:"";position:absolute;bottom:0;left:0;right:.2em;height:2px;background:#da7779;transform:scaleX(0);transform-origin:left;transition:transform .28s}
-nav a:hover:after,nav a:focus-visible:after {transform:scaleX(1)}
+nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:22px;align-items:center}
+nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid #86cec479}
+nav a {position:relative;padding:10px;display:block}
+nav svg {width:24px;height:24px}
+nav span {position:absolute;bottom:100%;left:50%;translate:-50% 4px;white-space:nowrap;font:12px Arial,sans-serif;letter-spacing:.08em;opacity:0;pointer-events:none}
+nav a:is(:hover,:focus-visible) {color:#86cec4}
+nav a:is(:hover,:focus-visible) span {opacity:1;translate:-50% 0}
+nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
+.explore {position:absolute;bottom:2%;left:50%;translate:-50%;padding:6px 20px;color:#86cec4;font-size:22px}
+.explore:hover {color:#fff2cc}
+@media(prefers-reduced-motion:no-preference){
+  nav a span,nav a svg {transition:.25s}
+  .explore {animation:hint 2.5s ease-in-out infinite}
+  @keyframes hint {50%{transform:translateY(4px)}}
+}
 .satellite {
   offset-path:path("M45 270a455 104 0 1 1 910 0a455 104 0 1 1 -910 0Z");
   offset-distance:4%;
@@ -183,20 +198,16 @@ nav a:hover:after,nav a:focus-visible:after {transform:scaleX(1)}
   .arc {font-size:17px;letter-spacing:4px}
   .sky {width:min(121vw,112vh);top:49%}
   .margin-note,.inks {display:none}
-  .index {top:13vh;right:6vw;font-size:14px}
-  nav {bottom:10%;gap:9vw}
-  nav a {display:flex;flex-direction:column;align-items:center;letter-spacing:.12em}
-  small {margin:0 0 5px}
-  em {font-size:9px}
+
+  nav {gap:12px}
   .poster:before {background:linear-gradient(128deg,#c45c66 0 6%,transparent 6.1% 93.9%,#bdca6b 94%)}
 }
-@media(max-width:540px) {
-  .index {top:max(82px,12vh)}
-}
+
 @media(max-height:520px) and (min-width:541px) {
   .sky {width:min(95vh,96vw);top:48%}
-  em,.margin-note,.inks {display:none}
-  nav {bottom:3%}
-  .index {top:4vh}
+  .margin-note,.inks {display:none}
+  nav {bottom:2%}
+  .explore {left:auto;right:3%}
+
 }
 </style>

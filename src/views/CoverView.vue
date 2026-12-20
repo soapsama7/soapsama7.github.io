@@ -1,10 +1,10 @@
 <script setup>
-import Poster from '../components/Poster.vue'
+import HomeFlow from '../components/HomeFlow.vue'
 import { cover, asset } from '../../data/cover'
 </script>
 
 <template>
-  <Poster v-if="cover.layout === 'poster'"/>
+  <HomeFlow v-if="cover.layout === 'poster'"/>
   <section v-else class="page spread" aria-label="扉页">
     <div class="page__shade"/>
     <div class="print">
