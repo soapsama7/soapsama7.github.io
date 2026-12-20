@@ -19,12 +19,12 @@ function domain(url) {
       <template v-if="links">
         <svg class="airmail" viewBox="0 0 540 110" aria-hidden="true">
           <path d="M5 87Q92 16 169 62C282 134 306 7 249 26C191 45 287 166 452 31" fill="none" stroke="currentColor" stroke-dasharray="5 6"/>
-          <circle cx="5" cy="87" r="5" fill="#d76c69"/>
+          <circle cx="5" cy="87" r="5" fill="var(--poster-planet)"/>
           <g transform="translate(467 26) rotate(-11)">
             <path d="M-34 -17L52 -14L-20 0Z" fill="#fff4d1"/>
             <path d="M-20 0L52 -14L-16 25Z" fill="#4aa9a4"/>
             <path d="M-12 5L52 -14L9 28Z" fill="#fff4d1"/>
-            <path d="M-16 25L-12 5L-3 15Z" fill="#c45c66"/>
+            <path d="M-16 25L-12 5L-3 15Z" fill="var(--poster-corner)"/>
           </g>
         </svg>
         <div v-if="items.length" class="stations">
@@ -52,7 +52,7 @@ function domain(url) {
 .stations img {width:48px;aspect-ratio:1;border-radius:50%;object-fit:cover}
 .stations i,.address {font:italic 16px Georgia,serif;color:var(--mint)}
 .stations strong {font-size:clamp(22px,2vw,32px);font-weight:400;letter-spacing:.08em}
-.stations small {display:block;margin-top:10px;color:#fff2ccc4;letter-spacing:.1em}
+.stations small {display:block;margin-top:10px;color:color-mix(in srgb,var(--poster-type) 77%,transparent);letter-spacing:.1em}
 .address {margin-left:auto;text-align:right}
 .stations b {font-size:28px;font-weight:400;color:var(--rose)}
 @media(max-width:620px) {

@@ -5,6 +5,7 @@ let visited = false
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset, socials } from '../../data/cover'
+import { themes, theme, chooseTheme } from '../themes'
 defineEmits(['explore'])
 
 const lines = cover.quote.replace(/、(?!\n)/, '、\n').split('\n')
@@ -35,41 +36,47 @@ onUnmounted(() => {
   <main class="poster" :class="{intro}">
     <img v-if="cover.posterImage" class="poster-art" :src="asset(cover.posterImage)" alt="">
     <div class="margin-note" aria-hidden="true">Night Journal</div>
-    <div class="inks" aria-hidden="true"></div>
+    <div class="inks" role="group" aria-label="主题配色">
+      <button v-for="item in themes" :key="item.id" :aria-label="item.name"
+        :aria-pressed="theme.id===item.id" :style="{'--sample':item.swatch}"
+        @click="chooseTheme(item)">
+        <span>{{item.name}}</span>
+      </button>
+    </div>
     <div class="sky" ref="sky">
       <svg viewBox="0 0 1000 540" aria-hidden="true">
         <defs>
           <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.15" fill="#233858"/>
+            <circle cx="2" cy="2" r="1.15" fill="var(--poster-paper)"/>
           </pattern>
           <pattern id="hatch" width="6" height="6" patternTransform="rotate(36)" patternUnits="userSpaceOnUse">
             <path d="M0 0V6" stroke="currentColor" stroke-width="2"/>
           </pattern>
           <path id="star" d="M0 -15Q1 -1 11 0Q1 1 0 15Q-1 1 -11 0Q-1 -1 0 -15"/>
         </defs>
-        <circle cx="500" cy="270" r="217" fill="none" stroke="#6ebeb6" stroke-opacity=".6"/>
+        <circle cx="500" cy="270" r="217" fill="none" stroke="var(--poster-accent)" stroke-opacity=".6"/>
         <circle cx="500" cy="270" r="209" fill="none" stroke="currentColor" stroke-dasharray="1 10" opacity=".65"/>
-        <circle cx="500" cy="270" r="226" fill="none" stroke="#86cec4" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
-        <g transform="translate(99 0)" fill="#edcb7d">
+        <circle cx="500" cy="270" r="226" fill="none" stroke="var(--poster-accent)" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
+        <g transform="translate(99 0)" fill="var(--poster-moon)">
           <path id="crescent" d="M536 80a194 194 0 0 1 0 380A222 222 0 0 0 536 80"/>
-          <use href="#crescent" x="8" y="1" fill="#cf636a" opacity=".3"/>
+          <use href="#crescent" x="8" y="1" fill="var(--poster-planet)" opacity=".3"/>
           <path fill="url(#dots)" opacity=".65" d="M536 80a194 194 0 0 1 0 380A208 208 0 0 0 536 80"/>
         </g>
         <circle cx="367" cy="113" r="40" fill="url(#hatch)"/>
-        <circle cx="349" cy="98" r="39" fill="#cf636a"/>
+        <circle cx="349" cy="98" r="39" fill="var(--poster-planet)"/>
         <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
-        <text class="arc" fill="#97d6c9"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
+        <text class="arc" fill="var(--poster-accent)"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
         <g class="stars" fill="currentColor">
           <g transform="translate(242 162)"><use href="#star"/></g>
           <g transform="translate(806 377)"><use href="#star"/></g>
-          <g transform="translate(595 45)"><use href="#star" fill="#e7c577"/></g>
-          <g transform="translate(402 449)"><use href="#star" fill="#6ebeb6"/></g>
+          <g transform="translate(595 45)"><use href="#star" fill="var(--poster-moon)"/></g>
+          <g transform="translate(402 449)"><use href="#star" fill="var(--poster-accent)"/></g>
         </g>
         <g class="orbit">
           <g transform="rotate(-17 500 270)">
-            <ellipse cx="500" cy="270" rx="455" ry="104" stroke="#f8eed1" fill="none" stroke-width="1" stroke-dasharray="5 7" opacity=".55"/>
-            <circle class="satellite" r="8" fill="#64bdb5"/>
-            <circle class="satellite coral" r="6" fill="#cf636a"/>
+            <ellipse cx="500" cy="270" rx="455" ry="104" stroke="var(--poster-type)" fill="none" stroke-width="1" stroke-dasharray="5 7" opacity=".55"/>
+            <circle class="satellite" r="8" fill="var(--poster-accent)"/>
+            <circle class="satellite coral" r="6" fill="var(--poster-planet)"/>
           </g>
         </g>
         <g class="flight">
@@ -78,7 +85,7 @@ onUnmounted(() => {
             <path d="M-38 -20L52 -14L-20 0Z" fill="#fff4d1"/>
             <path d="M-20 0L52 -14L-16 25Z" fill="#4aa9a4"/>
             <path d="M-12 5L52 -14L9 28Z" fill="#fff4d1"/>
-            <path d="M-16 25L-12 5L-3 15Z" fill="#c45c66"/>
+            <path d="M-16 25L-12 5L-3 15Z" fill="var(--poster-corner)"/>
           </g>
           </g>
         </g>
@@ -106,18 +113,28 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.poster {position:absolute;inset:0;background:#233858;color:#fff2cc;isolation:isolate;overflow:hidden}
+.poster {position:absolute;inset:0;background:var(--poster-paper);color:var(--poster-type);isolation:isolate;overflow:hidden}
 .poster:before,.poster:after {content:"";position:absolute;pointer-events:none;z-index:-1}
-.poster:before {inset:0;background:linear-gradient(116deg,#c45c66 0 7%,transparent 7.1% 92.9%,#bdca6b 93%)}
-.poster:after {inset:1.35vmin;border:1px solid #fff2cc99}
+.poster:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
+.poster:after {inset:1.35vmin;border:1px solid color-mix(in srgb,var(--poster-type) 60%,transparent)}
 .poster-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-2}
 
 
 
 .margin-note,.inks {position:absolute;top:47%;transform:translateY(-50%);display:flex;align-items:center;gap:16px;writing-mode:vertical-rl}
-.margin-note {left:4vw;font:500 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.34em;color:#9fd3c8}
-.margin-note:before,.margin-note:after {content:'';height:34px;border-left:1px solid #86cec488}
-.inks {right:4vw;width:10px;height:58px;background:linear-gradient(#fff2cc 25%,#edcb7d 25% 50%,#cf636a 50% 75%,#86cec4 75%)}
+.margin-note {left:4vw;font:500 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.34em;color:var(--poster-accent)}
+.margin-note:before,.margin-note:after {content:'';height:34px;border-left:1px solid color-mix(in srgb,var(--poster-accent) 53%,transparent)}
+.inks {right:calc(4vw - 10px);width:34px;gap:0;z-index:2}
+.inks button {position:relative;width:34px;height:28px;padding:0;display:grid;place-items:center}
+.inks button:before {content:'';width:15px;height:100%;background:var(--sample);box-shadow:inset 0 0 0 1px #17283d24}
+.inks button[aria-pressed=true]:before {width:23px;outline:1px solid currentColor;outline-offset:2px}
+.inks button[aria-pressed=true] {z-index:1}
+.inks span {position:absolute;right:100%;writing-mode:horizontal-tb;white-space:nowrap;font-size:13px;letter-spacing:.18em;padding:4px 6px;background:var(--poster-paper);opacity:0;pointer-events:none}
+.inks button:is(:hover,:focus-visible) span {opacity:1}
+.inks button:hover:before {width:23px}
+@media(prefers-reduced-motion:no-preference){
+  .inks button:before,.inks span {transition:.22s}
+}
 .inks:before,.inks:after {content:'';position:absolute;width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
 .inks:before {bottom:calc(100% + 18px)}
 .inks:after {top:calc(100% + 18px)}
@@ -126,21 +143,21 @@ onUnmounted(() => {
 svg {width:100%;height:100%;display:block}
 h1 {margin:0;position:absolute;inset:0;display:grid;place-content:center;justify-items:start;transform:translateX(-2%) rotate(-6deg);
   font:500 6.85cqw/1.52 var(--serif);letter-spacing:.075em}
-h1 span {position:relative;text-shadow:2px 2px #233858,-1px -1px #233858;white-space:nowrap}
+h1 span {position:relative;text-shadow:2px 2px var(--poster-paper),-1px -1px var(--poster-paper);white-space:nowrap}
 h1 span:after {content:"";position:absolute;left:-.1em;right:.7em;bottom:.1em;height:1px;background:currentColor}
 h1 span:last-child {padding-left:.88em}
-h1 span:first-child:first-letter {color:#ffe8a9}
-h1 span:last-child:after {left:1em;background:#73c7bb}
+h1 span:first-child:first-letter {color:var(--poster-type)}
+h1 span:last-child:after {left:1em;background:var(--poster-accent)}
 nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:22px;align-items:center}
-nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid #86cec479}
+nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent)}
 nav a {position:relative;padding:10px;display:block}
 nav svg {width:24px;height:24px}
 nav span {position:absolute;bottom:100%;left:50%;translate:-50% 4px;white-space:nowrap;font:12px Arial,sans-serif;letter-spacing:.08em;opacity:0;pointer-events:none}
-nav a:is(:hover,:focus-visible) {color:#86cec4}
+nav a:is(:hover,:focus-visible) {color:var(--poster-accent)}
 nav a:is(:hover,:focus-visible) span {opacity:1;translate:-50% 0}
 nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
-.explore {position:absolute;bottom:2%;left:50%;translate:-50%;padding:6px 20px;color:#86cec4;font-size:22px}
-.explore:hover {color:#fff2cc}
+.explore {position:absolute;bottom:2%;left:50%;translate:-50%;padding:6px 20px;color:var(--poster-accent);font-size:22px}
+.explore:hover {color:var(--poster-type)}
 @media(prefers-reduced-motion:no-preference){
   nav a span,nav a svg {transition:.25s}
   .explore {animation:hint 2.5s ease-in-out infinite}
@@ -197,17 +214,27 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
 @media(max-aspect-ratio:4/5) {
   .arc {font-size:17px;letter-spacing:4px}
   .sky {width:min(121vw,112vh);top:49%}
-  .margin-note,.inks {display:none}
+  .margin-note {display:none}
 
   nav {gap:12px}
-  .poster:before {background:linear-gradient(128deg,#c45c66 0 6%,transparent 6.1% 93.9%,#bdca6b 94%)}
+  .poster:before {background:linear-gradient(128deg,var(--poster-corner) 0 6%,transparent 6.1% 93.9%,var(--poster-edge) 94%)}
 }
 
 @media(max-height:520px) and (min-width:541px) {
   .sky {width:min(95vh,96vw);top:48%}
-  .margin-note,.inks {display:none}
+  .margin-note {display:none}
   nav {bottom:2%}
   .explore {left:auto;right:3%}
 
+}
+@media(max-aspect-ratio:4/5),(max-width:540px){
+  .inks {writing-mode:horizontal-tb;right:50%;top:20%;transform:translate(50%,-50%);width:auto}
+  .inks button {height:36px;width:34px}
+  .inks button:before {height:14px;width:100%}
+  .inks button[aria-pressed=true]:before,.inks button:hover:before {height:20px;width:100%}
+  .inks span {right:auto;top:100%}
+  .inks:before,.inks:after {top:50%;bottom:auto;transform:translateY(-50%)}
+  .inks:before {right:calc(100% + 12px)}
+  .inks:after {left:calc(100% + 12px)}
 }
 </style>

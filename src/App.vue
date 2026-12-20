@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import './nav'
+import { theme } from './themes'
 
 import Player from './components/Player.vue'
 import { cover, asset } from '../data/cover'
@@ -30,7 +31,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div :class="readingArticle ? 'reader-root' : 'stage'">
+  <div :class="readingArticle ? 'reader-root' : 'stage'" :style="readingArticle ? null : theme.style">
     <Player :compact="readingArticle" :poster="poster && !readingArticle"/>
     <RouterView v-if="readingArticle || poster" :key="$route.path"/>
     <template v-else>

@@ -46,7 +46,7 @@ function choose(t){
 </template>
 <style scoped>
 input {width:100%;font:inherit;padding:10px 0;color:inherit;background:none;border:none;border-bottom:1px solid var(--mint)}
-input::placeholder {color:#fff2ccc4}
+input::placeholder {color:color-mix(in srgb,var(--poster-type) 77%,transparent)}
 .filter {display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 0;font-size:14px}
 .filter button {padding:3px 0}
 .filter [aria-pressed=true] {color:var(--mint);border-bottom:1px solid var(--rose)}

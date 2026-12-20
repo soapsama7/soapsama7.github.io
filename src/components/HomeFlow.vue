@@ -103,25 +103,25 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:#233858;color:#fff2cc}
+.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:var(--poster-paper);color:var(--poster-type)}
 .scene {position:relative;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;outline:none}
 .chapter {display:flex;flex-direction:column;padding:max(98px,14vh) 0 0}
-.chapter:nth-child(odd){background:#203451}
+.chapter:nth-child(odd){background:color-mix(in srgb,var(--poster-paper) 96%,#10192a)}
 .chapter :deep(.print-page){position:relative;inset:auto;flex:1;min-height:0;background:none}
 .chapter :deep(.print-page:before),.chapter :deep(.print-page:after){display:none}
 .chapter :deep(.print-scroll){margin:0 1vw;min-height:0}
 .chapter :deep(.print-layout){padding-block:2vh;margin:auto}
-.tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #fff2cc40;padding-top:6px;letter-spacing:.12em;color:#86cec4;font-size:14px}
+.tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid color-mix(in srgb,var(--poster-type) 25%,transparent);padding-top:6px;letter-spacing:.12em;color:var(--poster-accent);font-size:14px}
 .tail span {font:italic 14px Georgia,serif}
 .tail button {padding:10px 0}
-.tail button:hover {color:#fff2cc}
+.tail button:hover {color:var(--poster-type)}
 .rail {position:absolute;right:2vw;top:50%;transform:translateY(-50%);z-index:2}
-.rail button {display:flex;align-items:center;justify-content:flex-end;color:#fff2cc;gap:8px;padding:11px;width:100%}
-.rail i {width:8px;height:8px;border:1px solid #86cec4;border-radius:50%}
-.rail [aria-current] i {border-color:#e97d7f;background:#e97d7f;transform:scale(1.35)}
-.rail span {position:absolute;right:26px;white-space:nowrap;pointer-events:none;background:#233858;opacity:0;font-size:13px}
+.rail button {display:flex;align-items:center;justify-content:flex-end;color:var(--poster-type);gap:8px;padding:11px;width:100%}
+.rail i {width:8px;height:8px;border:1px solid var(--poster-accent);border-radius:50%}
+.rail [aria-current] i {border-color:var(--poster-highlight);background:var(--poster-highlight);transform:scale(1.35)}
+.rail span {position:absolute;right:26px;white-space:nowrap;pointer-events:none;background:var(--poster-paper);opacity:0;font-size:13px}
 .rail button:is(:hover,:focus-visible) span {opacity:1}
-.rail button:is(:hover,:focus-visible) i {background:#fff2cc}
+.rail button:is(:hover,:focus-visible) i {background:var(--poster-type)}
 @media(max-width:850px){
   .chapter{padding-top:100px}
   .rail {right:0}

@@ -1,11 +1,11 @@
 .print-page {
-  --cream:#fff2cc;--ink:var(--cream);--red:#e97d7f;--teal:#86cec4;--mint:#86cec4;--rose:#e97d7f;--rule:#fff2cc48;
-  position:absolute;inset:0;color:var(--cream);background:#233858;
+  --cream:var(--poster-type);--ink:var(--cream);--red:var(--poster-highlight);--teal:var(--poster-accent);--mint:var(--poster-accent);--rose:var(--poster-highlight);--rule:color-mix(in srgb,var(--poster-type) 28%,transparent);
+  position:absolute;inset:0;color:var(--cream);background:var(--poster-paper);
   display:flex;flex-direction:column;isolation:isolate
 }
 .print-page:before,.print-page:after {content:"";position:absolute;pointer-events:none;z-index:-1}
-.print-page:before {inset:0;background:linear-gradient(116deg,#c45c66 0 7%,transparent 7.1% 92.9%,#bdca6b 93%)}
-.print-page:after {inset:1.35vmin;border:1px solid #fff2cc99}
+.print-page:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
+.print-page:after {inset:1.35vmin;border:1px solid color-mix(in srgb,var(--poster-type) 60%,transparent)}
 .print-page>header {min-height:max(110px,15vh);display:flex;align-items:center;justify-content:flex-end;gap:3vw;padding:0 5vw;letter-spacing:.16em}
 .print-page>header a {position:relative;padding:10px 0}
 .print-page>header .chosen:after {content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--rose);transform:rotate(-3deg)}
@@ -15,10 +15,10 @@
 .mast {position:relative;isolation:isolate;display:inline-block;margin:28px 0 50px;transform:rotate(-6deg)}
 .mast h1 {margin:0;font-weight:400;letter-spacing:.15em;font-size:clamp(48px,5.9vw,88px);line-height:1.35}
 .mast small {display:block;font-size:13px;letter-spacing:.25em;color:var(--mint);padding-top:10px;border-top:1px solid var(--cream)}
-.seal {position:absolute;top:-10%;left:-15%;width:109%;aspect-ratio:1;border:1px solid #86cec478;border-radius:50%;z-index:-1;transform:rotate(-15deg);color:#f1cc7a;text-align:right;font-size:26px}
-.seal:before {content:"";position:absolute;inset:28% -31%;border:1px dashed #fff2cc55;border-radius:50%}
+.seal {position:absolute;top:-10%;left:-15%;width:109%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent);border-radius:50%;z-index:-1;transform:rotate(-15deg);color:var(--poster-moon);text-align:right;font-size:26px}
+.seal:before {content:"";position:absolute;inset:28% -31%;border:1px dashed color-mix(in srgb,var(--poster-type) 33%,transparent);border-radius:50%}
 .seal:after {content:"";position:absolute;right:-30%;top:52%;width:10px;height:10px;background:var(--mint);border-radius:50%}
-.seal i {position:absolute;left:1%;top:-7%;width:25%;aspect-ratio:1;border-radius:50%;background:#c45c66}
+.seal i {position:absolute;left:1%;top:-7%;width:25%;aspect-ratio:1;border-radius:50%;background:var(--poster-corner)}
 .print-main {margin-top:22px;min-width:0}
 .print-caption {display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--cream);padding-bottom:16px;font-size:1.18em;letter-spacing:.14em}
 .print-caption small {font:italic 15px Georgia,serif;color:var(--mint)}
@@ -26,13 +26,13 @@
 .print-list a {display:flex;align-items:baseline;gap:1.25em;line-height:1.65;padding:1.1em 0;border-bottom:1px solid var(--rule);font-size:clamp(16px,1.36vw,21px)}
 .print-list a>span {flex:1;overflow-wrap:anywhere}
 .print-list :is(i,time,small) {color:var(--mint);font:italic .86em Georgia,serif}
-.print-list time {color:#fff2ccbe}
+.print-list time {color:color-mix(in srgb,var(--poster-type) 75%,transparent)}
 .print-empty {padding:3em 0;letter-spacing:.12em}
 .print-tools {display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:15px}
 .print-tools a {display:inline-flex;align-items:center;gap:8px;padding:5px 0;letter-spacing:.12em}
 .print-tools small {font:italic 14px Georgia,serif;color:var(--mint)}
 .print-tools [aria-current] {border-bottom:2px solid var(--rose)}
-.print-aside {font-size:14px;line-height:2;color:#fff2ccbf;margin:20px 0;max-width:18em}
+.print-aside {font-size:14px;line-height:2;color:color-mix(in srgb,var(--poster-type) 75%,transparent);margin:20px 0;max-width:18em}
 .print-action {display:inline-block;letter-spacing:.1em;color:var(--mint);padding:8px 0}
 .pager {display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:20px;font:italic 14px Georgia,serif}
 .pager button {font-size:22px;padding:7px}
@@ -55,7 +55,7 @@
   .print-main {margin-top:14px}
   .print-list a {gap:12px;padding:.9em 0}
   .print-caption {font-size:16px}
-  .print-page:before {background:linear-gradient(128deg,#c45c66 0 5%,transparent 5.1% 95%,#bdca6b 95%)}
+  .print-page:before {background:linear-gradient(128deg,var(--poster-corner) 0 5%,transparent 5.1% 95%,var(--poster-edge) 95%)}
 }
 @media(max-width:850px) and (orientation:landscape) and (max-height:530px){
   .print-page>header {min-height:82px;justify-content:flex-end;gap:16px;padding-right:4vw}

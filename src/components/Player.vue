@@ -187,22 +187,22 @@ function openList() {
 .missing {display:grid;place-items:center;aspect-ratio:1;background:#384560;font-size:24px;border-radius:4px}
 .disc img,.record {width:100%;display:block}
 .record {aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
-  background:radial-gradient(circle,#263857 4%,#d76c69 5% 27%,transparent 28%),
+  background:radial-gradient(circle,#263857 4%,var(--poster-planet) 5% 27%,transparent 28%),
   conic-gradient(transparent,#fff3 10%,transparent 20% 50%,#fff3 60%,transparent 70%),
   repeating-radial-gradient(circle,#14243d 0 2px,#384560 2px 3px)}
 @media(prefers-reduced-motion:no-preference){
   .disc img {animation:cover-in .25s ease-out}
   @keyframes cover-in {from{opacity:0;transform:scale(.94)}}
 }
-.music {position:absolute;top:2.6vh;left:3vw;display:flex;gap:14px;align-items:center;color:#fff2d9;
-  text-shadow:0 1px 4px #100d1d;letter-spacing:.1em;font-size:clamp(12px,1.5vh,17px);z-index:5}
+.music {position:absolute;top:2.6vh;left:3vw;display:flex;gap:14px;align-items:center;color:var(--poster-type);
+  text-shadow:0 1px 3px var(--poster-paper);letter-spacing:.1em;font-size:clamp(12px,1.5vh,17px);z-index:5}
 img {width:clamp(54px,10vh,100px);aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 3px 9px #070c2244}
 .music>div {width:15em;min-width:0}
 span {display:block;font-size:.9em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-top:3px}
-input {width:100%;margin:0;accent-color:#ffe7c3;cursor:pointer;height:16px;display:block}
+input {width:100%;margin:0;accent-color:var(--poster-accent);cursor:pointer;height:16px;display:block}
 .controls {display:flex;justify-content:space-between}
 button {font:12px sans-serif;letter-spacing:-.15em;padding:5px 9px;text-shadow:inherit}
-button:hover {color:#ffc681}
+button:hover {color:var(--poster-highlight)}
 @media(max-height:680px),(max-width:650px){
 .music {top:12px;left:5vw;font-size:12px;gap:10px}
 img {width:46px}
@@ -215,12 +215,12 @@ button {padding:9px}
 }
 
 .disc,.label {padding:0;letter-spacing:.12em;font:inherit;font-weight:bold;text-align:left}
-small {grid-column:1/-1;color:#ffc681}
-dialog {position:fixed;inset:0;margin:auto;width:min(420px,92vw);padding:0;background:#223756;color:#fff2cc;border:1px solid #86cec4;font-size:14px;letter-spacing:.04em}
+small {grid-column:1/-1;color:var(--poster-highlight)}
+dialog {position:fixed;inset:0;margin:auto;width:min(420px,92vw);padding:0;background:var(--poster-paper);color:var(--poster-type);border:1px solid var(--poster-accent);font-size:14px;letter-spacing:.04em}
 dialog::backdrop {background:#0c1936aa}
 section {display:flex;flex-direction:column;height:min(620px,88dvh);padding:18px;gap:12px}
 header,.now,.settings,footer,label,.songs button {display:flex;align-items:center;justify-content:space-between;gap:10px}
-header,footer,em,.now span {color:#86cec4}
+header,footer,em,.now span {color:var(--poster-accent)}
 dialog button {letter-spacing:inherit;padding:8px 0}
 dialog img {width:58px}
 .now div,.songs div {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;line-height:1.45}
@@ -228,14 +228,14 @@ dialog img {width:58px}
 .now b,.songs div {font-size:14px}
 label,footer {font-size:12px}
 label input {width:96px}
-input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid #86cec4;font:inherit}
-input::placeholder {color:#fff2ccaa}
-.songs {overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#86cec4 transparent}
-.track {display:flex;align-items:center;border-bottom:1px solid #fff2cc33}
-.track a {color:#86cec4;font-size:12px;padding:12px 4px;white-space:nowrap}
+input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--poster-accent);font:inherit}
+input::placeholder {color:color-mix(in srgb,var(--poster-type) 67%,transparent)}
+.songs {overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--poster-accent) transparent}
+.track {display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--poster-type) 20%,transparent)}
+.track a {color:var(--poster-accent);font-size:12px;padding:12px 4px;white-space:nowrap}
 .track a:hover {text-decoration:underline}
 .songs button {flex:1;min-width:0;padding-right:8px}
-.songs button[aria-current] {color:#ff9997}
+.songs button[aria-current] {color:var(--poster-highlight)}
 .songs span {opacity:.76}
 em {width:26px}
 </style>
