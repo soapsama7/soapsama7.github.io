@@ -1,4 +1,4 @@
-import { quotes } from '../../data/quotes.js'
+import { quotes } from '../../data/quotes/quotes.js'
 
 // 模块只在加载站点时执行一次，站内导航不会重新抽取。
 const lines = [...new Set(quotes.map(q => q.trim()).filter(Boolean))]
