@@ -22,10 +22,15 @@ export const volumes = [
     title: '旧稿',
     desc: '建站之前写在别处的东西，原样收着。',
     cover: 'journal/night.webp',
-    legacy: true
+    legacy: true,
+    archiveOnly: true
   }
 ]
 
 export function getVolume (dir) {
   return volumes.find((volume) => volume.dir === dir)
+}
+
+export function isArchived(dir) {
+  return getVolume(dir)?.archiveOnly === true
 }

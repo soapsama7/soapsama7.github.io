@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
 
 import { contents } from '../../data/structure'
 import { cover } from '../../data/cover'
+import { isArchived } from '../../data/volumes'
 const flow = cover.layout === 'poster'
 const sectionLink = path => to => ({
   name: 'cover', query: { ...to.query, section: path.slice(1), volume: to.params.volume }
@@ -67,5 +68,12 @@ const router = createRouter({
     return false
   },
 });
+
+router.beforeEach(to => {
+  const volume = to.name === 'volume' ? to.params.volume : to.query.volume
+  if ((to.name === 'cover' || to.name === 'volume') && isArchived(volume)) {
+    return { name:'archive', query:{ volume, p:to.query.p } }
+  }
+})
 
 export default router;

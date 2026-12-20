@@ -1,7 +1,7 @@
 // 按数组顺序生成目录、书签、主翻页顺序。tab 是书签颜色，省略则只进入目录。
 // 新栏目支持 markdown、gallery、links 三种通用模板，复杂页面可另写 Vue 路由。
 export const contents = [
-  { title: '文章', path: '/shelf', tab: '#cf8a78', desc: '本編与旧稿', children: 'volumes' },
+  { title: '文章', path: '/shelf', tab: '#cf8a78', desc: '笔记与随笔', children: 'volumes' },
   { title: '相册', path: '/gallery', tab: '#96acae', desc: '沿途的风景', type: 'gallery', album: '手帐',
     items: [],
     examples: [

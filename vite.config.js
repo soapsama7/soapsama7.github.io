@@ -98,8 +98,8 @@ function validate (data, volume) {
   if ('category' in data) {
     errors.push('category 已废弃：分册由文件夹决定；想让文章同时出现在别的册，写 volumes: [册名]')
   }
-  if ('pinned' in data) {
-    errors.push('pinned 已废弃：新站不做置顶')
+  if ('pinned' in data && !['true','false'].includes(String(data.pinned))) {
+    errors.push('pinned 只接受 true 或 false')
   }
 
   return errors

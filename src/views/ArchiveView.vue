@@ -3,7 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PrintPage from '../components/PrintPage.vue'
 import ArticleIndex from '../components/ArticleIndex.vue'
-import { posts, formatDate } from '../utils/posts'
+import { posts, matchesText } from '../utils/posts'
+import { volumes } from '../../data/volumes'
 
 const route = useRoute()
 const router = useRouter()
@@ -13,15 +14,14 @@ watch(() => route.query, query => {
   q.value = String(query.q || '')
   tag.value = String(query.tag || '')
 })
-const tags = [...new Set(posts.flatMap(p => p.tags))]
-const year = p => formatDate(p.date).slice(0,4) || '未标日期'
-const matches = computed(() => posts.filter(p =>
-  (!tag.value || p.tags.includes(tag.value)) &&
-  [p.title,p.summary,p.tags.join(' '),year(p),p.html.replace(/<[^>]+>/g,' ')]
-    .join(' ').toLowerCase().includes(q.value.trim().toLowerCase())
-))
+const archives = volumes.filter(v => v.archiveOnly)
+const scope = computed(() => archives.find(v => v.dir === route.query.volume))
+const source = computed(() => scope.value ? posts.filter(p => p.volume === scope.value.dir) : posts)
+const tags = computed(() => [...new Set(source.value.flatMap(p => p.tags))])
+const matches = computed(() => source.value.filter(p =>
+  (!tag.value || p.tags.includes(tag.value)) && matchesText(p,q.value)))
 function sync(){
-  router.replace({query:{q:q.value || undefined, tag:tag.value || undefined}})
+  router.replace({query:{volume:scope.value?.dir, q:q.value || undefined, tag:tag.value || undefined}})
 }
 function choose(t){
   tag.value = t
@@ -31,6 +31,11 @@ function choose(t){
 <template>
   <PrintPage title="归档" subtitle="記事の検索" :total="Math.ceil(matches.length/5)">
     <template #tools>
+      <nav class="print-tools" aria-label="归档范围">
+        <RouterLink to="/archive" :aria-current="!scope || undefined">全部</RouterLink>
+        <RouterLink v-for="v in archives" :key="v.dir" :to="{name:'archive',query:{volume:v.dir}}"
+          :aria-current="scope===v || undefined">{{v.title}}</RouterLink>
+      </nav>
       <input type="search" aria-label="搜索文章" v-model="q" @input="sync" placeholder="查找标题、正文、年份…">
       <div class="filter">
         <button v-for="t in ['',...tags]" :key="t" :aria-pressed="tag===t" @click="choose(t)">{{t || '全部'}}</button>
@@ -38,7 +43,7 @@ function choose(t){
       <RouterLink to="/shelf" class="print-action">← 文集</RouterLink>
     </template>
     <template #default="{page}">
-      <div class="print-caption" aria-live="polite">文章索引 <small>共 {{matches.length}} 篇</small></div>
+      <div class="print-caption" aria-live="polite">{{scope?.title || '全部归档'}} <small>共 {{matches.length}} 篇</small></div>
       <ArticleIndex :list="matches" :page="page" archive/>
       <button v-if="!matches.length" class="print-empty" @click="q='';choose('')">没有找到文章，清除筛选</button>
     </template>

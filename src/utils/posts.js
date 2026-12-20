@@ -8,6 +8,7 @@
 // 物理上仍然只有一份文件。
 
 import { toTime } from './date'
+import { isArchived } from '../../data/volumes'
 
 export { formatDate } from './date'
 
@@ -30,6 +31,8 @@ export const posts = Object.entries(modules)
     const data = post.data
     return {
       volume: matched[1], // 主册
+      archived: isArchived(matched[1]),
+      pinned: String(data.pinned) === 'true',
       slug: matched[2], // 地址里的那一段
       title: data.title || '（無題）',
       date: data.published || '',
@@ -45,6 +48,17 @@ export const posts = Object.entries(modules)
   .filter((post) => !post.draft)
   .sort((a, b) => b.time - a.time) // 新的在前
 
+// 归档保留原时间线。公开文集先排除归档，再处理分类、置顶和搜索。
+export const published = posts.filter(p => !p.archived)
+  .sort((a,b) => Number(b.pinned) - Number(a.pinned))
+
+export function matchesText(post, query) {
+  const term = query.trim().toLowerCase()
+  if (!term) return true
+  return [post.title, post.summary, post.date, post.volume, ...post.tags,
+    post.html.replace(/<[^>]+>/g, ' ')].join(' ').toLowerCase().includes(term)
+}
+
 // 按主册 + slug 找一篇。地址里带着册名，所以不会有歧义
 export function getPost (volume, slug) {
   return posts.find((post) => post.volume === volume && post.slug === slug)
@@ -52,7 +66,8 @@ export function getPost (volume, slug) {
 
 // 某一册里的全部文章（主册是它，或它被列进了 volumes）
 export function postsOf (volume) {
-  return posts.filter((post) => post.volume === volume || post.also.includes(volume))
+  if (isArchived(volume)) return posts.filter(p => p.volume === volume)
+  return published.filter(post => post.volume === volume || post.also.includes(volume))
 }
 
 export function countOf (volume) {

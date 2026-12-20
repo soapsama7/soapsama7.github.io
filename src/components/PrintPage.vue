@@ -3,7 +3,7 @@ import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { contents } from '../../data/structure'
 
-const props = defineProps({sectionPath:String, title:String, subtitle:String, total:{type:Number, default:1}})
+const props = defineProps({sectionPath:String, title:String, subtitle:String, resetKey:String, total:{type:Number, default:1}})
 const route = useRoute()
 const router = useRouter()
 const sheet = ref(null)
@@ -12,6 +12,12 @@ const activePath = route.name === 'volume' || route.name === 'archive' ? '/shelf
 const home = inject('homeFlow', null)
 const pageKey = props.sectionPath
 const localPage = ref(Math.max(1, Math.min(props.total,Math.trunc(home?.get(pageKey)) || 1)))
+watch(()=>props.resetKey,()=>{
+  if(home) {
+    localPage.value = 1
+    home.set(pageKey,1)
+  } else if (route.query.p) router.replace({query:{...route.query,p:undefined}})
+})
 const page = computed(()=>home ? localPage.value : Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
 function flip(step) {
   const p = page.value + step

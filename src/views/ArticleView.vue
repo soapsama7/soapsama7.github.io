@@ -11,7 +11,10 @@ const { volume, slug } = route.params
 const post = getPost(volume, slug)
 const list = postsOf(volume)
 const index = list.indexOf(post)
-const back = { name:'volume', params:{volume}, query:{p:Math.floor(Math.max(index,0)/5)+1} }
+const page = Math.floor(Math.max(index,0)/5)+1
+const back = post?.archived
+  ? { name:'archive', query:{volume,p:page} }
+  : { name:'volume', params:{volume}, query:{p:page} }
 const article = ref(null)
 const headings = ref([])
 const expanded = ref(false)
@@ -110,7 +113,7 @@ onMounted(()=>{
   <main class="reader" :class="{dark, transparent, wide}" @keydown.esc="expanded=false">
     <img v-if="transparent" class="reader-scenery" :src="asset(cover.background)" :style="{objectPosition: cover.position}" alt="">
     <header ref="toolbar">
-      <RouterLink :to="back">← 文集</RouterLink>
+      <RouterLink :to="back">← {{post?.archived ? '归档' : '文集'}}</RouterLink>
       <RouterLink to="/">封面</RouterLink>
       <button class="width-switch" :aria-pressed="wide" @click="wide=!wide">{{wide ? '标准宽度' : '宽版'}}</button>
       <button :aria-pressed="dark" :title="dark?'切换到亮色':'切换到深色'" @click="dark=!dark">{{dark ? '☾ 深色' : '☀ 亮色'}}</button>
@@ -133,7 +136,7 @@ onMounted(()=>{
         <h1>{{post.title}}</h1>
         <div class="byline">
           {{formatDate(post.date)}}
-          <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:'/archive',query:{tag}}"> #{{tag}}</RouterLink>
+          <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:post.archived ? '/archive' : '/shelf',query:{tag}}"> #{{tag}}</RouterLink>
         </div>
         <article class="prose" :style="{fontSize:size+'px'}" ref="article" @click="copy" v-html="post.html"/>
         <footer>

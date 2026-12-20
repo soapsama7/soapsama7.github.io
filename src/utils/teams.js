@@ -46,7 +46,7 @@ const articlePath = (volume, slug) => `/article/${volume}/${slug}`
 
 // 数据源登记：structure.js 里的 children 写哪个名字，就从这里取哪一队
 const sources = {
-  volumes: () => volumes.map((volume) => volumePath(volume.dir))
+  volumes: () => volumes.filter(v => !v.archiveOnly).map((volume) => volumePath(volume.dir))
 }
 
 export const teams = []
@@ -71,7 +71,7 @@ for (const volume of volumes) {
   const items = (byVolume[volume.dir] || []).map((post) =>
     articlePath(volume.dir, post.slug)
   )
-  if (items.length) teams.push({ parent: volumePath(volume.dir), items })
+  if (items.length) teams.push({ parent: volume.archiveOnly ? '/archive' : volumePath(volume.dir), items })
 }
 
 // 找一页的前后邻居。队首的左边是这一队挂靠的那一页，队尾的右边是空。
