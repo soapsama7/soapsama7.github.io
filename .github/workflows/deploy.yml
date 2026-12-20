@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
@@ -29,6 +31,19 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - uses: actions/cache/restore@v4
+        with:
+          path: public/music/playlist.json
+          key: music-928530170-${{ github.run_id }}
+          restore-keys: music-928530170-
+      - id: music
+        run: node scripts/sync-music.mjs
+        continue-on-error: true
+      - uses: actions/cache/save@v4
+        if: steps.music.outcome == 'success'
+        with:
+          path: public/music/playlist.json
+          key: music-928530170-${{ github.run_id }}
       - run: npm run build
 
       - uses: actions/configure-pages@v5
