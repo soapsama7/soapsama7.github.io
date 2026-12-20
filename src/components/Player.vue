@@ -1,66 +1,186 @@
 <script setup>
-import { ref, computed, nextTick } from 'vue'
-import { playlist, asset } from '../../data/cover'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { playlist as local, asset } from '../../data/cover'
 defineProps({ compact: Boolean, poster: Boolean })
+
 const audio = ref(null)
+const panel = ref(null)
+const tracks = ref([])
 const index = ref(0)
-const current = computed(() => playlist[index.value])
+const current = computed(() => tracks.value[index.value])
 const playing = ref(false)
-const failed = ref(false)
-const progress = ref(0)
-async function play() {
-  failed.value = false
-  try { await audio.value.play() }
-  catch (e) { if (e.name !== 'AbortError') failed.value = true }
+const pending = ref(false)
+const note = ref('')
+const query = ref('')
+const modes = ['顺序播放','随机播放','单曲循环']
+const key = 'journal.music.v1'
+let saved = {}
+try { saved = JSON.parse(localStorage.getItem(key)) || {} } catch {}
+const volume = ref(saved.volume ?? .6)
+const mode = ref(saved.mode || 0)
+const time = ref(0)
+const duration = ref(0)
+const visible = computed(() => tracks.value.map((song,i) => ({song,i})).filter(({song}) =>
+  (song.title + ' ' + song.artist + (song.src ? ' 本地' : '')).toLowerCase().includes(query.value.trim().toLowerCase())))
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0')
+let timer, noticeTimer, serial = 0, lastSave = -1
+function save() {
+  if (!current.value) return
+  try {
+    localStorage.setItem(key, JSON.stringify({ id:current.value.id, time:time.value,
+      volume:volume.value, mode:mode.value }))
+  } catch {}
 }
-async function skip(step) {
-  index.value = (index.value + step + playlist.length) % playlist.length
-  progress.value = 0
-  await nextTick()
-  audio.value.load()
-  play()
+onMounted(async () => {
+  let songs = []
+  try {
+    const res = await fetch(asset('music/playlist.json'))
+    if (res.ok) songs = (await res.json()).songs || []
+  } catch {}
+  tracks.value = [...songs, ...local.map(s => ({...s,id:s.src}))]
+  index.value = Math.max(0,tracks.value.findIndex(s => s.id === saved.id))
+  time.value = current.value?.id === saved.id ? saved.time || 0 : 0
+  duration.value = current.value?.duration || 0
+  window.addEventListener('pagehide',save)
+})
+onUnmounted(() => {
+  clearTimeout(timer)
+  clearTimeout(noticeTimer)
+  window.removeEventListener('pagehide',save)
+})
+function pause() {
+  ++serial
+  clearTimeout(timer)
+  pending.value = playing.value = false
+  audio.value.pause()
+  save()
+}
+function next(step) {
+  const n = tracks.value.length
+  if (mode.value === 1 && n > 1) step = 1 + Math.floor(Math.random()*(n-1))
+  return (index.value + step + n) % n
+}
+function select(i, failures = 0, resume = false) {
+  const token = ++serial
+  clearTimeout(timer)
+  clearTimeout(noticeTimer)
+  const el = audio.value
+  const song = tracks.value[i]
+  index.value = i
+  if (!resume) time.value = 0
+  duration.value = song.duration || 0
+  pending.value = true
+  playing.value = false
+  note.value = failures ? '已跳过不可用曲目' : ''
+  const fail = () => {
+    if (token !== serial) return
+    pause()
+    if (failures < Math.min(3,tracks.value.length-1)) select(next(1), failures+1)
+    else note.value = '连续播放失败，请换歌或选本地曲目'
+  }
+  el.onloadedmetadata = () => {
+    if (token !== serial) return
+    if (Number.isFinite(el.duration)) duration.value = el.duration
+    if (time.value && time.value < duration.value) el.currentTime = time.value
+  }
+  el.onerror = fail
+  el.volume = volume.value
+  el.src = song.src ? asset(song.src) : 'https://music.163.com/song/media/outer/url?id=' + song.id + '.mp3'
+  timer = setTimeout(fail, 15000)
+  el.play().catch(err => {
+    if (token !== serial) return
+    if (err.name === 'NotAllowedError') { pause(); note.value = '请点击播放' }
+    else fail()
+  })
+}
+function started() {
+  clearTimeout(timer)
+  noticeTimer = setTimeout(() => { note.value = '' }, 3500)
+  pending.value = false
+  playing.value = true
+  save()
+}
+function tick() {
+  if (!playing.value) return
+  time.value = audio.value.currentTime
+  const second = Math.floor(time.value)
+  if (second !== lastSave && second % 5 === 0) { lastSave = second; save() }
+}
+function toggle() {
+  if (playing.value || pending.value) pause()
+  else select(index.value,0,true)
 }
 function seek(e) {
-  if (audio.value.duration) audio.value.currentTime = audio.value.duration * e.target.value / 100
+  time.value = +e.target.value
+  if (audio.value.readyState) audio.value.currentTime = time.value
+  save()
+}
+function openList() {
+  panel.value.showModal()
+  panel.value.querySelector('[aria-current]')?.scrollIntoView({block:'center'})
 }
 </script>
 
 <template>
   <aside v-if="current" :class="compact ? 'reader-audio' : 'music'" aria-label="音乐播放器">
-    <audio ref="audio" :src="asset(current.src)" preload="metadata"
-      @playing="playing = true" @pause="playing = false" @ended="skip(1)"
-      @error="failed = true" @timeupdate="progress = audio.currentTime / audio.duration * 100 || 0"/>
-    <button v-if="compact && playing" @click="audio.pause()" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>
+    <audio ref="audio" @playing="started" @timeupdate="tick" @pause="playing=false"
+      @ended="select(mode===2 ? index : next(1))"/>
+    <button v-if="compact && (playing || pending)" @click="pause" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>
     <template v-if="!compact">
-    <i v-if="poster" class="record" :class="{spinning:playing}" aria-hidden="true"/>
-    <img v-else :src="asset(current.image)" alt="">
-    <div>
-      <strong>{{ failed ? '无法播放' : '正在听' }}</strong>
-      <span>{{current.title}} · {{current.artist}}</span>
-      <input type="range" min="0" max="100" step="0.1" :value="progress" @input="seek" aria-label="播放进度">
-      <div class="controls">
-        <button aria-label="上一首" @click="skip(-1)">Ⅰ◀</button>
-        <button :aria-label="playing ? '暂停' : '播放'" @click="playing ? audio.pause() : play()">{{playing ? 'Ⅱ' : '▶'}}</button>
-        <button aria-label="下一首" @click="skip(1)">▶Ⅰ</button>
+      <button class="disc" aria-label="展开歌单" @click="openList">
+        <i v-if="poster" class="record" :class="{spinning:playing}"/>
+        <img v-else :src="asset(current.image)" alt="">
+      </button>
+      <div>
+        <button class="label" @click="openList">正在听　≡</button>
+        <span :title="current.title+' · '+current.artist">{{current.title}} · {{current.artist}}</span>
+        <input type="range" min="0" :max="duration || 1" :disabled="!duration" step=".1" :value="time" @input="seek" aria-label="播放进度">
+        <div class="controls">
+          <button aria-label="上一首" @click="select(next(-1))">Ⅰ◀</button>
+          <button :aria-label="playing || pending ? '暂停' : '播放'" @click="toggle">{{pending ? '…' : playing ? 'Ⅱ' : '▶'}}</button>
+          <button aria-label="下一首" @click="select(next(1))">▶Ⅰ</button>
+        </div>
+        <small v-if="note" role="status">{{note}}</small>
       </div>
-    </div>
+      <dialog ref="panel" aria-label="歌单" @keydown.stop @click.self="panel.close()" @close="query=''">
+        <section>
+          <header><b>歌单　/　PLAYLIST</b><button aria-label="关闭歌单" @click="panel.close()">✕</button></header>
+          <div class="now">
+            <img :key="current.id" :src="asset(current.image)" referrerpolicy="no-referrer" alt="" @error="$event.target.style.visibility='hidden'">
+            <div><b>{{current.title}}</b><span>{{current.artist}}</span>{{fmt(time)}} / {{fmt(duration)}}</div>
+            <button @click="toggle">{{playing || pending ? '暂停' : '播放'}}</button>
+          </div>
+          <div class="settings">
+            <button @click="mode=(mode+1)%3;save()">{{modes[mode]}} ↻</button>
+            <label>音量<input aria-label="音量" type="range" min="0" max="1" step=".01" v-model.number="volume" @input="audio.volume=+$event.target.value" @change="save"></label>
+          </div>
+          <input type="search" v-model="query" placeholder="搜索歌名、歌手或本地曲目" aria-label="搜索歌单">
+          <div class="songs">
+            <button v-for="{song,i} in visible" :key="song.id" :aria-current="i===index?'true':undefined" @click="select(i)">
+              <em>{{i+1}}</em><div>{{song.title}}<span>{{song.artist}}</span></div>{{song.src ? '本地' : fmt(song.duration)}}
+            </button>
+            <p v-if="!visible.length">没有匹配的歌曲</p>
+          </div>
+          <footer><a href="https://music.163.com/playlist?id=928530170" target="_blank" rel="noopener">网易云音乐 ↗</a>{{note || visible.length+' 首'+(query ? '' : '（含本地）')}}</footer>
+        </section>
+      </dialog>
     </template>
   </aside>
 </template>
-
 <style scoped>
 .record {width:clamp(44px,8vh,72px);aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
   background:radial-gradient(circle,#263857 4%,#d76c69 5% 27%,transparent 28%),
   conic-gradient(transparent,#fff3 10%,transparent 20% 50%,#fff3 60%,transparent 70%),
   repeating-radial-gradient(circle,#14243d 0 2px,#384560 2px 3px)}
 @media(prefers-reduced-motion:no-preference){
-  .spinning {animation:spin 5s linear infinite}
+  .record {animation:spin 5s linear infinite paused}
+  .spinning {animation-play-state:running}
   @keyframes spin {to{transform:rotate(360deg)}}
 }
 .music {position:absolute;top:2.6vh;left:3vw;display:flex;gap:14px;align-items:center;color:#fff2d9;
   text-shadow:0 1px 4px #100d1d;letter-spacing:.1em;font-size:clamp(12px,1.5vh,17px);z-index:5}
 img {width:clamp(54px,10vh,100px);aspect-ratio:1;object-fit:cover;border-radius:4px;box-shadow:0 3px 9px #070c2244}
-.music>div {width:11em}
+.music>div {width:15em;min-width:0}
 span {display:block;font-size:.9em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-top:3px}
 input {width:100%;margin:0;accent-color:#ffe7c3;cursor:pointer;height:16px;display:block}
 .controls {display:flex;justify-content:space-between}
@@ -69,10 +189,34 @@ button:hover {color:#ffc681}
 @media(max-height:680px),(max-width:650px){
 .music {top:12px;left:5vw;font-size:12px;gap:10px}
 img {width:46px}
-.music>div {width:min(74vw,280px);display:grid;grid-template-columns:1fr auto}
+.music>div {width:min(calc(90vw - 66px),280px);display:grid;grid-template-columns:minmax(0,1fr) auto}
+.record {width:clamp(44px,14vw,56px)}
 span {grid-column:1}
 input {grid-column:1/-1}
 .controls {grid-column:2;grid-row:1/3;align-items:center}
 button {padding:9px}
 }
+
+.disc,.label {padding:0;letter-spacing:.12em;font:inherit;font-weight:bold;text-align:left}
+.record {display:block}
+small {grid-column:1/-1;color:#ffc681}
+dialog {position:fixed;inset:0;margin:auto;width:min(420px,92vw);padding:0;background:#223756;color:#fff2cc;border:1px solid #86cec4;font-size:14px;letter-spacing:.04em}
+dialog::backdrop {background:#0c1936aa}
+section {display:flex;flex-direction:column;height:min(620px,88dvh);padding:18px;gap:12px}
+header,.now,.settings,footer,label,.songs button {display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer,em,.now span {color:#86cec4}
+dialog button {letter-spacing:inherit;padding:8px 0}
+dialog img {width:58px}
+.now div,.songs div {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;line-height:1.45}
+.now div {font-size:12px}
+.now b,.songs div {font-size:14px}
+label,footer {font-size:12px}
+label input {width:96px}
+input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid #86cec4;font:inherit}
+input::placeholder {color:#fff2ccaa}
+.songs {overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#86cec4 transparent}
+.songs button {width:100%;border-bottom:1px solid #fff2cc33;padding-right:8px}
+.songs button[aria-current] {color:#ff9997}
+.songs span {opacity:.76}
+em {width:26px}
 </style>
