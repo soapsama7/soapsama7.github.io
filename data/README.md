@@ -23,7 +23,7 @@
 
 海报下方的图标在 `data/cover.js` 的 `socials` 中配置。按数组顺序展示，网址留空时隐藏。支持 github、bilibili、music，其他图标显示为外链箭头。
 
-在 `data/structure.js` 的 `contents` 里调整带 `tab` 的栏目顺序，即可重排首页分区。新增相册、友链或 Markdown 栏目时配置独立路径和 tab 颜色即可加入首页。独立页面仍然保留。
+在 `data/structure.js` 的 `contents` 里调整带 `tab` 的栏目顺序，即可重排首页分区。新增相册、友链或 Markdown 栏目时配置独立路径和 tab 颜色即可加入首页。海报模式下，原栏目网址会定位到首页对应分区。滚轮每次翻一屏，较长的内容先在屏内滚动。
 
 ## 音乐
 

@@ -4,6 +4,7 @@ let previousVisit
 
 <script setup>
 import { onMounted, onBeforeUnmount, ref, provide } from 'vue'
+import { useRoute } from 'vue-router'
 import Poster from './Poster.vue'
 import ShelfView from '../views/ShelfView.vue'
 import GalleryView from '../views/GalleryView.vue'
@@ -14,27 +15,64 @@ const sections = contents.filter(item => item.tab)
 const views = { gallery: GalleryView, links: SectionView }
 const flow = ref(null)
 const active = ref(0)
+const route = useRoute()
+const start = sections.findIndex(s => s.path.slice(1) === route.query.section) + 1
 // 浏览器后退时恢复分区和页码；点“封面”新建的历史记录仍从头开始。
 const position = history.state?.position
 const visit = previousVisit?.position === position ? previousVisit : null
 const pages = visit?.pages || new Map()
+if (!visit && start) pages.set(sections[start-1].path, Number(route.query.p) || 1)
 provide('homeFlow', pages)
 onBeforeUnmount(() => {
-  previousVisit = { position, top:flow.value.scrollTop, pages }
+  window.removeEventListener('wheel', wheel)
+  previousVisit = { position, active:active.value, pages,
+    offsets:Array.from(flow.value.querySelectorAll('.print-scroll'), el => el.scrollTop) }
 })
 
 function update() {
   const el = flow.value
-  const middle = el.scrollTop + el.clientHeight / 2
-  active.value = Array.from(el.children).findLastIndex(child => child.offsetTop <= middle)
+  active.value = Math.min(sections.length, Math.max(0,Math.round(el.scrollTop / el.clientHeight)))
+}
+let lockedUntil = 0, lastWheel = 0
+function lock(ms) {
+  lockedUntil = Math.max(lockedUntil, performance.now() + ms)
 }
 function go(i) {
   const target = flow.value.children[i]
+  if (!target) return
+  lock(650)
   target.focus({preventScroll:true})
-  target.scrollIntoView({block:'start'})
+  flow.value.scrollTo({top:target.offsetTop})
+}
+function wheel(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return
+  const dir = Math.sign(e.deltaY)
+  const busy = performance.now() < lockedUntil
+  const gap = e.timeStamp - lastWheel
+  lastWheel = e.timeStamp
+  const inner = flow.value.children[active.value].querySelector('.print-scroll')
+  if (!busy && inner && (dir < 0 ? inner.scrollTop > 1 :
+    inner.scrollHeight - inner.clientHeight - inner.scrollTop > 1)) {
+    // 长内容优先在当前屏内滚动，避免跳过手机相册中的照片。
+    if (!inner.contains(e.target)) {
+      e.preventDefault()
+      inner.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? inner.clientHeight : 1)
+    }
+    return
+  }
+  e.preventDefault()
+  if (busy) {
+    // 吸收触控板的惯性尾段，不让一次长滑动连翻多屏。
+    if (gap < 95 && Math.abs(e.deltaY) < 16) lock(160)
+    return
+  }
+  go(active.value + dir)
 }
 onMounted(() => {
-  if (visit) flow.value.scrollTo({top:visit.top,behavior:'instant'})
+  window.addEventListener('wheel', wheel, { passive:false })
+  flow.value.scrollTo({top:flow.value.children[visit?.active ?? start].offsetTop,behavior:'instant'})
+  if (visit) flow.value.querySelectorAll('.print-scroll').forEach((el,i) => { el.scrollTop = visit.offsets[i] || 0 })
   update()
 })
 </script>
@@ -49,7 +87,7 @@ onMounted(() => {
       <component :is="section.path==='/shelf' ? ShelfView : views[section.type] || SectionView"
         :section="section"/>
       <div class="tail">
-        <RouterLink :to="section.path">{{section.title}}独立页 ↗</RouterLink>
+        <span>§ {{String(i+1).padStart(2,'0')}}　{{section.title}}</span>
         <button @click="go(i+1===sections.length ? 0 : i+2)">
           {{sections[i+1] ? sections[i+1].title+'　↓' : '回到封面　↑'}}
         </button>
@@ -65,18 +103,18 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y proximity;scrollbar-width:none;background:#233858;color:#fff2cc}
-.scene {position:relative;min-height:100%;scroll-snap-align:start;outline:none}
-.chapter {display:flex;flex-direction:column;border-top:1px solid #86cec447;padding: max(114px,15vh) 0 0}
+.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:#233858;color:#fff2cc}
+.scene {position:relative;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;outline:none}
+.chapter {display:flex;flex-direction:column;padding:max(98px,14vh) 0 0}
 .chapter:nth-child(odd){background:#203451}
-.chapter :deep(.print-page){position:relative;inset:auto;flex:1;background:none}
+.chapter :deep(.print-page){position:relative;inset:auto;flex:1;min-height:0;background:none}
 .chapter :deep(.print-page:before),.chapter :deep(.print-page:after){display:none}
-.chapter :deep(.print-scroll){overflow:visible;margin:0;align-items:center}
-.chapter :deep(.print-main){scroll-margin-top:115px}
-.chapter :deep(.print-layout){padding-block:3vh 6vh;margin:auto}
-.tail {width:min(79vw,1140px);margin:0 auto 4vh;display:flex;justify-content:space-between;border-top:1px solid #fff2cc40;padding-top:12px;letter-spacing:.12em;color:#86cec4;font-size:14px}
-.tail button,.tail a {padding:10px 0}
-.tail :is(button,a):hover {color:#fff2cc}
+.chapter :deep(.print-scroll){margin:0 1vw;min-height:0}
+.chapter :deep(.print-layout){padding-block:2vh;margin:auto}
+.tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #fff2cc40;padding-top:6px;letter-spacing:.12em;color:#86cec4;font-size:14px}
+.tail span {font:italic 14px Georgia,serif}
+.tail button {padding:10px 0}
+.tail button:hover {color:#fff2cc}
 .rail {position:absolute;right:2vw;top:50%;transform:translateY(-50%);z-index:2}
 .rail button {display:flex;align-items:center;justify-content:flex-end;color:#fff2cc;gap:8px;padding:11px;width:100%}
 .rail i {width:8px;height:8px;border:1px solid #86cec4;border-radius:50%}
@@ -84,11 +122,19 @@ onMounted(() => {
 .rail span {position:absolute;right:26px;white-space:nowrap;pointer-events:none;background:#233858;opacity:0;font-size:13px}
 .rail button:is(:hover,:focus-visible) span {opacity:1}
 .rail button:is(:hover,:focus-visible) i {background:#fff2cc}
-.flow:has(.chapter[data-active]):after {content:'';position:fixed;top:0;left:0;right:0;height:max(112px,14vh);background:linear-gradient(#233858 65%,transparent);pointer-events:none}
 @media(max-width:850px){
-  .chapter{padding-top:106px}
+  .chapter{padding-top:100px}
   .rail {right:0}
   .tail {width:83vw}
+}
+@media(max-width:650px),(max-height:680px){.chapter{padding-top:82px}}
+@media(min-width:580px) and (max-width:850px){
+  .chapter :deep(.print-layout){display:grid;grid-template-columns:27% minmax(0,1fr);gap:7%}
+  .chapter :deep(.mast){margin-left:0}
+}
+@media(min-width:580px){
+  .chapter :deep(.contact-sheet img){max-height:calc(30dvh - 42px)}
+  .chapter :deep(.print-list a){padding-block:min(1em,2vh)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .flow {scroll-behavior:smooth}
@@ -98,12 +144,20 @@ onMounted(() => {
     .front :deep(.sky){animation:recede linear both;animation-timeline:--leave;animation-range:exit 0% exit 78%}
     .chapter {view-timeline:--chapter}
     .chapter :deep(.mast),.chapter :deep(.print-main){
-      animation:arrive linear both;animation-timeline:--chapter;animation-range:entry 0% entry 68%
+      animation:arrive linear both;animation-timeline:--chapter;animation-range:entry 0% exit 100%
     }
     .chapter :deep(.print-main){animation-name:slide}
     @keyframes recede {to{translate:-15vw 18vh;scale:.6;opacity:0}}
-    @keyframes arrive {from{translate:8vw 4vh;scale:.78;opacity:0}}
-    @keyframes slide {from{translate:5vw 0;opacity:0}}
+    @keyframes arrive {
+      from{translate:8vw 4vh;scale:.78;opacity:0}
+      42%,58%{translate:0;scale:1;opacity:1}
+      to{translate:-4vw 0;scale:.9;opacity:0}
+    }
+    @keyframes slide {
+      from{translate:5vw 2vh;opacity:0}
+      46%,54%{translate:0;opacity:1}
+      to{translate:3vw -2vh;opacity:0}
+    }
   }
 }
 </style>

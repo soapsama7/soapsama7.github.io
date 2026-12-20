@@ -3,21 +3,22 @@ import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { contents } from '../../data/structure'
 
-const props = defineProps({title:String, subtitle:String, total:{type:Number, default:1}})
+const props = defineProps({sectionPath:String, title:String, subtitle:String, total:{type:Number, default:1}})
 const route = useRoute()
 const router = useRouter()
 const sheet = ref(null)
 const links = contents.filter(item => item.tab)
 const activePath = route.name === 'volume' || route.name === 'archive' ? '/shelf' : route.path
 const home = inject('homeFlow', null)
-const localPage = ref(home?.get(props.title) || 1)
+const pageKey = props.sectionPath
+const localPage = ref(Math.max(1, Math.min(props.total,Math.trunc(home?.get(pageKey)) || 1)))
 const page = computed(()=>home ? localPage.value : Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
 function flip(step) {
   const p = page.value + step
   if(p < 1 || p > props.total) return
   if(home) {
     localPage.value = p
-    home.set(props.title, p)
+    home.set(pageKey, p)
   }
   else router.push({query:{...route.query,p}})
 }
@@ -30,8 +31,7 @@ function keys(e) {
   }
 }
 watch(page,()=>{
-  if(home) sheet.value.querySelector('.print-main').scrollIntoView({block:'nearest'})
-  else sheet.value.scrollTop = 0
+  sheet.value.scrollTop = 0
 },{flush:'post'})
 onMounted(()=>document.addEventListener('keydown',keys))
 onUnmounted(()=>document.removeEventListener('keydown',keys))

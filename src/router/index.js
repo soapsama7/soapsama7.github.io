@@ -1,8 +1,16 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 
 import { contents } from '../../data/structure'
+import { cover } from '../../data/cover'
+const flow = cover.layout === 'poster'
+const sectionLink = path => to => ({
+  name: 'cover', query: { ...to.query, section: path.slice(1), volume: to.params.volume }
+})
 const routes = [
-  ...contents.filter(item => item.type).map(section => ({
+  ...contents.filter(item => flow && item.type && item.tab).map(item => ({
+    path: item.path, redirect: sectionLink(item.path)
+  })),
+  ...contents.filter(item => item.type && !(flow && item.tab)).map(section => ({
     path: section.path,
     component: section.type === 'gallery' ? () => import('../views/GalleryView.vue') : () => import('../views/SectionView.vue'),
     props: { section },
@@ -24,13 +32,13 @@ const routes = [
   {
     path: "/shelf",
     name: "shelf",
-    component: () => import("../views/ShelfView.vue"),
+    ...(flow ? { redirect: sectionLink('/shelf') } : { component: () => import("../views/ShelfView.vue") }),
     meta: { chapter: "文集", folio: true },
   },
   {
     path: "/shelf/:volume",
     name: "volume",
-    component: () => import("../views/ShelfView.vue"),
+    ...(flow ? { redirect: sectionLink('/shelf') } : { component: () => import("../views/ShelfView.vue") }),
     meta: { chapter: "册", folio: true },
   },
   {

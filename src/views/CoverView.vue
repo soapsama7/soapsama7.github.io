@@ -4,7 +4,7 @@ import { cover, asset } from '../../data/cover'
 </script>
 
 <template>
-  <HomeFlow v-if="cover.layout === 'poster'"/>
+  <HomeFlow :key="[$route.query.section,$route.query.volume,$route.query.p].join('/')" v-if="cover.layout === 'poster'"/>
   <section v-else class="page spread" aria-label="扉页">
     <div class="page__shade"/>
     <div class="print">

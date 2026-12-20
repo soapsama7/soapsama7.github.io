@@ -26,7 +26,7 @@ function move(delta) {
 }
 </script>
 <template>
-  <PrintPage :title="section.title" subtitle="写真の記録" :total="Math.ceil(items.length/4)">
+  <PrintPage :section-path="section.path" :title="section.title" subtitle="写真の記録" :total="Math.ceil(items.length/4)">
     <template #tools>
       <p class="print-aside">{{demo ? '示例插画' : section.desc}}　／　{{items.length}} 张</p>
     </template>

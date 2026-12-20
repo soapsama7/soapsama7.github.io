@@ -6,12 +6,12 @@ import { volumes, getVolume } from '../../data/volumes'
 import { postsOf, yearsOf } from '../utils/posts'
 
 const route = useRoute()
-const book = getVolume(route.params.volume) || volumes.find(v => postsOf(v.dir).length) || volumes[0]
+const book = getVolume(route.params.volume || route.query.volume) || volumes.find(v => postsOf(v.dir).length) || volumes[0]
 const list = postsOf(book.dir)
 </script>
 
 <template>
-  <PrintPage title="文集" subtitle="文章の記録" :total="Math.ceil(list.length/5)">
+  <PrintPage section-path="/shelf" title="文集" subtitle="文章の記録" :total="Math.ceil(list.length/5)">
     <template #tools>
       <nav class="print-tools" aria-label="选择分册">
         <RouterLink v-for="v in volumes" :key="v.dir" :to="{name:'volume',params:{volume:v.dir}}"

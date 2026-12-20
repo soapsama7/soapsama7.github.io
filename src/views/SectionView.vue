@@ -11,7 +11,7 @@ function domain(url) {
 }
 </script>
 <template>
-  <PrintPage :title="section.title" :subtitle="links ? '隣の窓' : ''" :total="Math.ceil(items.length/4)">
+  <PrintPage :section-path="section.path" :title="section.title" :subtitle="links ? '隣の窓' : ''" :total="Math.ceil(items.length/4)">
     <template #tools>
       <p class="print-aside">{{section.desc}}</p>
     </template>
