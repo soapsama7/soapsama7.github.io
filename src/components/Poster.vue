@@ -6,9 +6,10 @@ let visited = false
 import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset, socials } from '../../data/cover'
 import { themes, theme, chooseTheme } from '../themes'
+import { quote, typeset } from '../utils/quotes'
 defineEmits(['explore'])
 
-const lines = cover.quote.replace(/、(?!\n)/, '、\n').split('\n')
+const { lines, size } = typeset(quote || cover.quote)
 const intro = !visited
 const sky = ref(null)
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
@@ -90,7 +91,7 @@ onUnmounted(() => {
           </g>
         </g>
       </svg>
-      <h1 lang="ja">
+      <h1 :lang="/[ぁ-ヿ]/.test(lines.join('')) ? 'ja' : undefined" :style="{fontSize:size}">
         <span v-for="(line,i) in lines" :key="i">{{line}}</span>
       </h1>
     </div>
@@ -145,9 +146,9 @@ h1 {margin:0;position:absolute;inset:0;display:grid;place-content:center;justify
   font:500 6.85cqw/1.52 var(--serif);letter-spacing:.075em}
 h1 span {position:relative;text-shadow:2px 2px var(--poster-paper),-1px -1px var(--poster-paper);white-space:nowrap}
 h1 span:after {content:"";position:absolute;left:-.1em;right:.7em;bottom:.1em;height:1px;background:currentColor}
-h1 span:last-child {padding-left:.88em}
+h1 span:last-child:not(:only-child) {padding-left:.88em}
 h1 span:first-child:first-letter {color:var(--poster-type)}
-h1 span:last-child:after {left:1em;background:var(--poster-accent)}
+h1 span:last-child:not(:only-child):after {left:1em;background:var(--poster-accent)}
 nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:22px;align-items:center}
 nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent)}
 nav a {position:relative;padding:10px;display:block}

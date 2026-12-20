@@ -2,7 +2,13 @@
 
 ## 切换首页
 
-在 data/cover.js 里，layout 设为 'poster' 使用平面海报，设为 'journal' 恢复手帐。两版共用 quote，海报默认在日文顿号处换行，也可写 \\n 手动分行。建议使用两行短句。posterImage 留空时不用图片，如有自己的图片，可以把文件放到 public/cover/，填写 'cover/example.jpg'。栏目与播放器沿用原来的配置。
+在 data/cover.js 里，layout 设为 'poster' 使用平面海报，设为 'journal' 恢复手帐。posterImage 留空时不用图片，如有自己的图片，可以把文件放到 public/cover/，填写 'cover/example.jpg'。
+
+## 主页句子
+
+在 data/quotes/ 下新建或修改 UTF-8 的 .txt 文件，文件名随意，子文件夹也会收录。每行一句，空行和重复句自动忽略。示例.txt 可删除。海报自动分行，也可以在一句中输入 \n 指定换行位置，例如「今晚的月亮，\n替我说声晚安。」建议使用短句。
+
+每次刷新随机选择，浏览器允许本地存储且有两句以上时避免连续重复。站内返回封面时保持本次选择。句库为空时使用 data/cover.js 的 quote。线上站点需要重新构建部署后才会更新，收藏的句子会随站点公开。
 
 ## 更换手帐封面
 
