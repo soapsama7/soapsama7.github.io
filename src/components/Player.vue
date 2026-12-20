@@ -10,6 +10,7 @@ const index = ref(0)
 const current = computed(() => tracks.value[index.value])
 const playing = ref(false)
 const brokenCover = ref(null)
+const failedLinks = ref(new Set())
 const pending = ref(false)
 const note = ref('')
 const query = ref('')
@@ -75,6 +76,7 @@ function select(i, failures = 0, resume = false) {
   note.value = failures ? '已跳过不可用曲目' : ''
   const fail = () => {
     if (token !== serial) return
+    if (!song.src) failedLinks.value.add(song.id)
     pause()
     if (failures < Math.min(3,tracks.value.length-1)) select(next(1), failures+1)
     else note.value = '连续播放失败，请换歌或选本地曲目'
@@ -95,6 +97,7 @@ function select(i, failures = 0, resume = false) {
   })
 }
 function started() {
+  failedLinks.value.delete(current.value.id)
   clearTimeout(timer)
   noticeTimer = setTimeout(() => { note.value = '' }, 3500)
   pending.value = false
@@ -159,9 +162,14 @@ function openList() {
           </div>
           <input type="search" v-model="query" placeholder="搜索歌名、歌手或本地曲目" aria-label="搜索歌单">
           <div class="songs">
-            <button v-for="{song,i} in visible" :key="song.id" :aria-current="i===index?'true':undefined" @click="select(i)">
+            <div class="track" v-for="{song,i} in visible" :key="song.id">
+            <button :aria-current="i===index?'true':undefined" @click="select(i)">
               <em>{{i+1}}</em><div>{{song.title}}<span>{{song.artist}}</span></div>{{song.src ? '本地' : fmt(song.duration)}}
             </button>
+            <a v-if="failedLinks.has(song.id)" :href="'https://music.163.com/song?id='+song.id"
+              target="_blank" rel="noopener noreferrer" :aria-label="'在网易云打开'+song.title"
+              @click="pause">网易云 ↗</a>
+            </div>
             <p v-if="!visible.length">没有匹配的歌曲</p>
           </div>
           <footer><a href="https://music.163.com/playlist?id=928530170" target="_blank" rel="noopener">网易云音乐 ↗</a>{{note || visible.length+' 首'+(query ? '' : '（含本地）')}}</footer>
@@ -218,7 +226,10 @@ label input {width:96px}
 input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid #86cec4;font:inherit}
 input::placeholder {color:#fff2ccaa}
 .songs {overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#86cec4 transparent}
-.songs button {width:100%;border-bottom:1px solid #fff2cc33;padding-right:8px}
+.track {display:flex;align-items:center;border-bottom:1px solid #fff2cc33}
+.track a {color:#86cec4;font-size:12px;padding:12px 4px;white-space:nowrap}
+.track a:hover {text-decoration:underline}
+.songs button {flex:1;min-width:0;padding-right:8px}
 .songs button[aria-current] {color:#ff9997}
 .songs span {opacity:.76}
 em {width:26px}
