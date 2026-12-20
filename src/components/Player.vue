@@ -9,6 +9,7 @@ const tracks = ref([])
 const index = ref(0)
 const current = computed(() => tracks.value[index.value])
 const playing = ref(false)
+const brokenCover = ref(null)
 const pending = ref(false)
 const note = ref('')
 const query = ref('')
@@ -128,8 +129,10 @@ function openList() {
     <button v-if="compact && (playing || pending)" @click="pause" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>
     <template v-if="!compact">
       <button class="disc" aria-label="展开歌单" @click="openList">
-        <i v-if="poster" class="record" :class="{spinning:playing}"/>
-        <img v-else :src="asset(current.image)" alt="">
+        <img v-if="(!poster || playing) && current.image && brokenCover !== current.id"
+          :key="current.id" :src="asset(current.image)" alt="" referrerpolicy="no-referrer"
+          @error="brokenCover=current.id">
+        <i v-else class="record"/>
       </button>
       <div>
         <button class="label" @click="openList">正在听　≡</button>
@@ -168,14 +171,15 @@ function openList() {
   </aside>
 </template>
 <style scoped>
-.record {width:clamp(44px,8vh,72px);aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
+.disc {width:clamp(44px,8vh,72px);flex:none}
+.disc img,.record {width:100%;display:block}
+.record {aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
   background:radial-gradient(circle,#263857 4%,#d76c69 5% 27%,transparent 28%),
   conic-gradient(transparent,#fff3 10%,transparent 20% 50%,#fff3 60%,transparent 70%),
   repeating-radial-gradient(circle,#14243d 0 2px,#384560 2px 3px)}
 @media(prefers-reduced-motion:no-preference){
-  .record {animation:spin 5s linear infinite paused}
-  .spinning {animation-play-state:running}
-  @keyframes spin {to{transform:rotate(360deg)}}
+  .disc img {animation:cover-in .25s ease-out}
+  @keyframes cover-in {from{opacity:0;transform:scale(.94)}}
 }
 .music {position:absolute;top:2.6vh;left:3vw;display:flex;gap:14px;align-items:center;color:#fff2d9;
   text-shadow:0 1px 4px #100d1d;letter-spacing:.1em;font-size:clamp(12px,1.5vh,17px);z-index:5}
@@ -190,7 +194,7 @@ button:hover {color:#ffc681}
 .music {top:12px;left:5vw;font-size:12px;gap:10px}
 img {width:46px}
 .music>div {width:min(calc(90vw - 66px),280px);display:grid;grid-template-columns:minmax(0,1fr) auto}
-.record {width:clamp(44px,14vw,56px)}
+.disc {width:clamp(44px,14vw,56px)}
 span {grid-column:1}
 input {grid-column:1/-1}
 .controls {grid-column:2;grid-row:1/3;align-items:center}
@@ -198,7 +202,6 @@ button {padding:9px}
 }
 
 .disc,.label {padding:0;letter-spacing:.12em;font:inherit;font-weight:bold;text-align:left}
-.record {display:block}
 small {grid-column:1/-1;color:#ffc681}
 dialog {position:fixed;inset:0;margin:auto;width:min(420px,92vw);padding:0;background:#223756;color:#fff2cc;border:1px solid #86cec4;font-size:14px;letter-spacing:.04em}
 dialog::backdrop {background:#0c1936aa}
