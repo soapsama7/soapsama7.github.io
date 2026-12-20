@@ -18,18 +18,26 @@ if (!ids.length || ids.length !== playlist.trackCount || !ids.every(Number.isSaf
 const tracks = new Map()
 for (let i = 0; i < ids.length; i += 80) {
   const batch = ids.slice(i, i + 80)
-  const { songs } = get('song/detail/?ids=' + encodeURIComponent(JSON.stringify(batch)))
+  const params = JSON.stringify(batch.map(id => ({ id })))
+  const { songs, privileges } = get('v3/song/detail?c=' + encodeURIComponent(params))
+  const rights = new Map(privileges.map(p => [p.id,p]))
   for (const song of songs) {
-    if (!song.name || !song.duration) continue
+    const p = rights.get(song.id)
+    if (!song.name || !song.dt || !p || !Number.isInteger(p.fee) || !Number.isFinite(p.pl)) continue
+    // 使用匿名试听权限，保留可免费听、仅下载收费的歌曲。
+    if (![0,8].includes(p.fee) || p.pl <= 0 || p.st < 0) {
+      tracks.set(song.id, null)
+      continue
+    }
     tracks.set(song.id, {
-      id: song.id, title: song.name, artist: song.artists.map(a => a.name).join(' / '),
-      duration: Math.round(song.duration / 1000),
-      image: song.album.picUrl?.replace(/^http:/, 'https:')
+      id: song.id, title: song.name, artist: song.ar.map(a => a.name).join(' / '),
+      duration: Math.round(song.dt / 1000),
+      image: song.al.picUrl?.replace(/^http:/, 'https:')
     })
   }
 }
 const songs = ids.map(key => tracks.get(key)).filter(Boolean)
-if (songs.length < ids.length * .95) throw Error('缺失超过 5%，保留原文件')
+if (!songs.length || tracks.size < ids.length * .95) throw Error('可用歌曲为空或缺失超过 5%，保留原文件')
 writeFileSync(file + '.tmp', JSON.stringify({ id, songs }) + '\n')
 renameSync(file + '.tmp', file)
-console.log('已同步 ' + songs.length + ' / ' + ids.length + ' 首')
+console.log('已同步', songs.length, '/', ids.length, '首，权限过滤', tracks.size - songs.length, '首')
