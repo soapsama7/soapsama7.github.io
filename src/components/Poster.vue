@@ -1,19 +1,45 @@
+<script>
+let visited = false
+</script>
+
 <script setup>
+import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset } from '../../data/cover'
 import { contents } from '../../data/structure'
 
 const lines = cover.quote.replace(/、(?!\n)/, '、\n').split('\n')
 const links = contents.filter(item => item.tab)
+const intro = !visited
+const sky = ref(null)
+const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
+function tilt(event) {
+  if (!motion.matches || event.pointerType !== 'mouse') return
+  sky.value.style.setProperty('--dx', (event.clientX / window.innerWidth * 2 - 1) + 'px')
+  sky.value.style.setProperty('--dy', (event.clientY / window.innerHeight * 2 - 1) + 'px')
+}
+function center() {
+  sky.value.style.removeProperty('--dx')
+  sky.value.style.removeProperty('--dy')
+}
+onMounted(() => {
+  visited = true
+  window.addEventListener('pointermove', tilt)
+  document.documentElement.addEventListener('pointerleave', center)
+})
+onUnmounted(() => {
+  window.removeEventListener('pointermove', tilt)
+  document.documentElement.removeEventListener('pointerleave', center)
+})
 const captions = { '/shelf': 'Articles', '/gallery': 'Gallery', '/friends': 'Friends' }
 </script>
 
 <template>
-  <main class="poster">
+  <main class="poster" :class="{intro}">
     <img v-if="cover.posterImage" class="poster-art" :src="asset(cover.posterImage)" alt="">
     <RouterLink to="/contents" class="index" aria-label="全部栏目">目次 <i/></RouterLink>
     <div class="margin-note" aria-hidden="true">Night Journal</div>
     <div class="inks" aria-hidden="true"></div>
-    <div class="sky">
+    <div class="sky" ref="sky">
       <svg viewBox="0 0 1000 540" aria-hidden="true">
         <defs>
           <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
@@ -36,23 +62,27 @@ const captions = { '/shelf': 'Articles', '/gallery': 'Gallery', '/friends': 'Fri
         <circle cx="349" cy="98" r="39" fill="#cf636a"/>
         <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
         <text class="arc" fill="#97d6c9"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
-        <g fill="currentColor">
-          <use href="#star" x="242" y="162"/>
-          <use href="#star" x="806" y="377"/>
-          <use href="#star" x="595" y="45" fill="#e7c577"/>
-          <use href="#star" x="402" y="449" fill="#6ebeb6"/>
+        <g class="stars" fill="currentColor">
+          <g transform="translate(242 162)"><use href="#star"/></g>
+          <g transform="translate(806 377)"><use href="#star"/></g>
+          <g transform="translate(595 45)"><use href="#star" fill="#e7c577"/></g>
+          <g transform="translate(402 449)"><use href="#star" fill="#6ebeb6"/></g>
         </g>
         <g class="orbit">
-          <ellipse cx="500" cy="270" rx="455" ry="104" transform="rotate(-17 500 270)" stroke="#f8eed1" fill="none" stroke-width="1" stroke-dasharray="5 7" opacity=".55"/>
-          <circle cx="98" cy="344" r="8" fill="#64bdb5"/>
-          <circle cx="843" cy="231" r="6" fill="#cf636a"/>
+          <g transform="rotate(-17 500 270)">
+            <ellipse cx="500" cy="270" rx="455" ry="104" stroke="#f8eed1" fill="none" stroke-width="1" stroke-dasharray="5 7" opacity=".55"/>
+            <circle class="satellite" r="8" fill="#64bdb5"/>
+            <circle class="satellite coral" r="6" fill="#cf636a"/>
+          </g>
         </g>
-        <g transform="translate(809 105) rotate(-17)">
+        <g class="flight">
+          <g transform="translate(809 105) rotate(-17)">
           <g class="plane">
             <path d="M-38 -20L52 -14L-20 0Z" fill="#fff4d1"/>
             <path d="M-20 0L52 -14L-16 25Z" fill="#4aa9a4"/>
             <path d="M-12 5L52 -14L9 28Z" fill="#fff4d1"/>
             <path d="M-16 25L-12 5L-3 15Z" fill="#c45c66"/>
+          </g>
           </g>
         </g>
       </svg>
@@ -101,11 +131,50 @@ small {font:italic .72em Georgia,serif;letter-spacing:.06em;color:#86cec4;margin
 em {grid-column:2;font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#aed2cf;margin-top:6px}
 nav a:after {content:"";position:absolute;bottom:0;left:0;right:.2em;height:2px;background:#da7779;transform:scaleX(0);transform-origin:left;transition:transform .28s}
 nav a:hover:after,nav a:focus-visible:after {transform:scaleX(1)}
+.satellite {
+  offset-path:path("M45 270a455 104 0 1 1 910 0a455 104 0 1 1 -910 0Z");
+  offset-distance:4%;
+}
+.coral {offset-distance:56%}
 @media(prefers-reduced-motion:no-preference){
+  .sky {--dx:0px;--dy:0px}
+  .sky svg,.stars,.flight,.orbit {
+    transform:translate(calc(var(--dx) * var(--depth)),calc(var(--dy) * var(--depth)));
+    transition:transform .65s cubic-bezier(.2,.7,.25,1)
+  }
+  .sky svg {--depth:3}
+  .stars {--depth:13}
+  .flight {--depth:10}
+  .orbit {--depth:5}
+  .satellite {animation:revolve 84s linear -3.36s infinite}
+  .coral {animation-duration:112s;animation-delay:-62.72s}
+  .stars use {animation:glint 6s ease-in-out infinite;transform-origin:0 0}
+  .stars g:nth-child(2) use {animation-delay:-3s}
+  .stars g:nth-child(3) use {animation-delay:-1.5s}
+  .stars g:nth-child(4) use {animation-delay:-4.5s}
   .plane {animation:float 4s ease-in-out infinite alternate}
   .orbit ellipse {animation:drift 60s linear infinite}
-  h1 span {animation:unfold .75s ease-out both}
-  h1 span+span {animation-delay:.15s}
+  .intro .flight>g {animation:arrive 1.2s cubic-bezier(.24,.75,.32,1) both}
+  .intro .orbit {animation:trace 1.1s ease-out both}
+  .intro h1 span {animation:unfold .75s ease-out both}
+  .intro h1 span+span {animation-delay:.15s}
+  .intro nav a {animation:rise .52s .5s ease-out backwards}
+  .intro nav a:nth-child(2) {animation-delay:.58s}
+  .intro nav a:nth-child(3) {animation-delay:.66s}
+  @keyframes revolve {
+    from {offset-distance:0%}
+    4%,25%,56%,76% {opacity:1}
+    9%,19%,62%,71% {opacity:.36}
+    to {offset-distance:100%}
+  }
+  @keyframes glint {0%,70%,100%{opacity:.84}85%{opacity:1;transform:scale(1.25)}}
+  @keyframes trace {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  @keyframes arrive {
+    0% {transform:translate(460px,220px) rotate(-26deg);opacity:0}
+    55% {transform:translate(744px,109px) rotate(-7deg);opacity:1}
+    100% {transform:translate(809px,105px) rotate(-17deg)}
+  }
+  @keyframes rise {from{opacity:0;transform:translateY(8px)}}
   @keyframes float {to{transform:translate(5px,-8px) rotate(4deg)}}
   @keyframes drift {to{stroke-dashoffset:-240}}
   @keyframes unfold {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
