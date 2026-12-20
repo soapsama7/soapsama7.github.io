@@ -1,19 +1,14 @@
-// 模块只在加载站点时执行一次，站内导航不会重新抽取。
-const files = import.meta.glob('../../data/quotes/**/*.txt', {
-  eager: true, query: '?raw', import: 'default'
-})
-const quotes = [...new Set(Object.values(files).flatMap(text =>
-  text.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
-))]
+import { quotes } from '../../data/quotes.js'
 
+// 模块只在加载站点时执行一次，站内导航不会重新抽取。
+const lines = [...new Set(quotes.map(q => q.trim()).filter(Boolean))]
 const key = 'journal.lastQuote'
 let last
-try { last = localStorage.getItem(key) } catch {}
-const pool = quotes.length > 1 ? quotes.filter(q => q !== last) : quotes
-const selected = pool[Math.floor(Math.random() * pool.length)]
-export const quote = selected?.replaceAll('\\n', '\n')
-if (selected) {
-  try { localStorage.setItem(key, selected) } catch {}
+try { last = localStorage.getItem(key)?.replaceAll('\\n', '\n') } catch {}
+const pool = lines.length > 1 ? lines.filter(q => q !== last) : lines
+export const quote = pool[Math.floor(Math.random() * pool.length)]
+if (quote) {
+  try { localStorage.setItem(key, quote) } catch {}
 }
 
 export function typeset(text) {
