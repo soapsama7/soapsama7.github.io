@@ -60,6 +60,15 @@ a {
   overflow: hidden;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transition-property: --poster-paper, --poster-type, --poster-accent, --poster-highlight,
+      --poster-planet, --poster-moon, --poster-corner, --poster-edge;
+    transition-duration: 480ms;
+    transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+  }
+}
+
 /* ============================================================
    页面壳
    ============================================================ */
