@@ -34,8 +34,8 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: public/music/playlist.json
-          key: free-music-928530170-${{ github.run_id }}
-          restore-keys: free-music-928530170-
+          key: music-v2-928530170-${{ github.run_id }}
+          restore-keys: music-v2-928530170-
       - id: music
         run: node scripts/sync-music.mjs
         continue-on-error: true
@@ -43,7 +43,7 @@ jobs:
         if: steps.music.outcome == 'success'
         with:
           path: public/music/playlist.json
-          key: free-music-928530170-${{ github.run_id }}
+          key: music-v2-928530170-${{ github.run_id }}
       - run: npm run build
 
       - uses: actions/configure-pages@v5
