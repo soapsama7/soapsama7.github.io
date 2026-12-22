@@ -29,7 +29,8 @@ export const themes = [
 const storageKey = 'journal.poster.theme'
 let initial
 try { initial = localStorage.getItem(storageKey) } catch {}
-export const theme = ref(themes.find(t => t.id === initial) || themes[0])
+const defaultTheme = themes.find(t => t.id === 'matcha')
+export const theme = ref(themes.find(t => t.id === initial) || defaultTheme)
 export function chooseTheme(item) {
   if (theme.value.id === item.id) return
   theme.value = item
