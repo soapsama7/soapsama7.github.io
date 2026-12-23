@@ -44,6 +44,7 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
 </script>
 <template>
   <component :is="home ? 'section' : 'main'" class="print-page" :aria-label="title">
+    <slot name="decoration"/>
     <header v-if="!home">
       <RouterLink to="/">封面</RouterLink>
       <RouterLink v-for="item in links" :key="item.path" :to="item.path" :class="{chosen:item.path===activePath}">{{item.title}}</RouterLink>
@@ -51,6 +52,7 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
     </header>
     <div class="print-scroll" ref="sheet">
       <div class="print-layout">
+        <slot name="ornament"/>
         <aside>
           <div class="mast">
             <div class="seal" aria-hidden="true"><i/>✦</div>

@@ -3,6 +3,7 @@ import { computed, inject, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PrintPage from '../components/PrintPage.vue'
 import ArticleIndex from '../components/ArticleIndex.vue'
+import ShelfQuill from '../components/ShelfQuill.vue'
 import { getVolume, isArchived } from '../../data/volumes'
 import { posts, published, postsOf } from '../utils/posts'
 
@@ -48,9 +49,26 @@ function reset() {
 </script>
 
 <template>
-  <PrintPage :key="archive" :section-path="archive ? '/archive' : '/shelf'"
+  <PrintPage :key="archive" class="shelf" :section-path="archive ? '/archive' : '/shelf'"
     :title="archive ? '归档' : '文集'" :subtitle="archive ? '記事の記録' : '文章の記録'"
     :reset-key="JSON.stringify(filters)" :total="Math.ceil(list.length/5)">
+    <template #decoration v-if="home">
+      <div class="running-head" aria-hidden="true">
+        <i/> COLLECTED WRITINGS
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="7"/><path d="M12 0v24M0 12h24"/>
+        </svg>
+      </div>
+    </template>
+    <template #ornament>
+      <div class="trajectory" aria-hidden="true">
+        <svg viewBox="0 0 1000 180" preserveAspectRatio="none" fill="none">
+          <path d="M155 173C235 70 440 20 680 48S910 92 997 9" stroke="currentColor"
+            stroke-dasharray="2 6" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".5"/>
+        </svg>
+        <i class="saturn"/><i class="spark"/><i class="point"/>
+      </div>
+    </template>
     <template #tools>
       <nav v-if="folders.length > 1 || archive" class="print-tools" :aria-label="archive ? '归档范围' : '文章分类'">
         <button :aria-pressed="!filters.folder" @click="filters.folder=''">全部 <small>{{source.length}}</small></button>
@@ -80,11 +98,40 @@ function reset() {
         </svg>
         <p>第一篇，还在路上。</p>
       </div>
+      <ShelfQuill v-if="!archive && list.length > 0 && list.length <= 2"/>
     </template>
   </PrintPage>
 </template>
 
 <style scoped>
+.shelf :deep(.print-layout) {position:relative}
+.running-head,.trajectory {position:absolute;pointer-events:none;color:var(--mint)}
+.running-head {
+  top:-8vh;right:max(10.5vw,calc(50% - 570px));display:flex;align-items:center;gap:16px;
+  font:500 10px/1.4 var(--mono);letter-spacing:.24em
+}
+.running-head i {width:48px;height:9px;background:repeating-linear-gradient(120deg,currentColor 0 1px,transparent 1px 4px);opacity:.65}
+.trajectory {width:100%;height:min(16vh,145px);bottom:calc(100% - 5vh);z-index:-1}
+.trajectory svg {display:block;width:100%;height:100%}
+.trajectory i {position:absolute;translate:-50% -50%}
+.saturn {left:53%;top:23%;width:19px;height:19px;border-radius:50%;background:var(--poster-planet)}
+.saturn:after {content:'';position:absolute;inset:30% -40%;border:1px solid currentColor;border-radius:50%;rotate:-19deg}
+.spark {right:13%;top:36%;width:17px;height:21px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:var(--poster-moon)}
+.point {left:99.7%;top:5%;width:6px;height:6px;border-radius:50%;background:currentColor}
+@media(max-height:680px),(max-width:850px) {
+  .running-head {right:8vw;top:-58px;gap:9px}
+  .running-head i {display:none}
+}
+@media(min-width:580px) and (max-width:850px) {
+  .trajectory {height:11vh;bottom:calc(100% - 4vh)}
+  .saturn {width:13px;height:13px}
+  .spark {width:12px;height:15px}
+}
+@media(max-height:680px),(max-width:579px) {.trajectory {display:none}}
+@media(max-width:620px) {.running-head {display:none}}
+@media(max-width:579px) {
+  .shelf :deep(.print-layout) {margin-block:0}
+}
 .print-action {display:block}
 .print-caption {align-items:center;justify-content:flex-start}
 .print-caption small {margin-left:auto}
