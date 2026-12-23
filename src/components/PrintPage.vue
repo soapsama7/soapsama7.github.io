@@ -44,7 +44,6 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
 </script>
 <template>
   <component :is="home ? 'section' : 'main'" class="print-page" :aria-label="title">
-    <slot name="decoration"/>
     <header v-if="!home">
       <RouterLink to="/">封面</RouterLink>
       <RouterLink v-for="item in links" :key="item.path" :to="item.path" :class="{chosen:item.path===activePath}">{{item.title}}</RouterLink>

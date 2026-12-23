@@ -116,15 +116,13 @@ onMounted(() => {
 .chapter :deep(.print-layout){padding-block:2vh;margin:auto}
 .tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid color-mix(in srgb,var(--poster-type) 25%,transparent);padding-top:6px;letter-spacing:.12em;color:var(--poster-accent);font-size:14px}
 .tail span {font:italic 14px Georgia,serif}
-.chapter:has(.shelf) .tail {position:relative}
-.chapter:has(.shelf) .tail:before {
-  content:'';position:absolute;top:-5px;left:50%;translate:-50%;width:9px;height:9px;
-  background:var(--poster-planet);rotate:45deg;box-shadow:0 0 0 5px var(--poster-paper)
-}
-.chapter:has(.shelf) .tail:after {
-  content:'';position:absolute;top:-8px;left:-24px;width:15px;height:15px;
-  background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,
-    linear-gradient(currentColor,currentColor) center/100% 1px no-repeat
+.chapter:has(.shelf)::before {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  --radius:clamp(33vh,34vw,52vh);
+  background:radial-gradient(circle at 108% 119%,
+    color-mix(in srgb,var(--poster-corner) 17%,transparent) calc(var(--radius) - 1px),
+    color-mix(in srgb,var(--poster-accent) 18%,transparent) var(--radius),
+    transparent calc(var(--radius) + 1px));
 }
 .tail button {padding:10px 0}
 .tail button:hover {color:var(--poster-type)}
