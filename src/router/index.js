@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from "vue-router";
+import { readPosition } from '../utils/reading'
 
 import { contents } from '../../data/structure'
 import { cover } from '../../data/cover'
@@ -69,8 +70,12 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    if (to.name === 'article' && savedPosition) return savedPosition
-    if (to.name === 'article' || from.name === 'article') return { top: 0, left: 0 }
+    if (to.name === 'article') {
+      if (savedPosition) return savedPosition
+      const height = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      return { top: height * readPosition(to.params).ratio, left: 0 }
+    }
+    if (from.name === 'article') return { top: 0, left: 0 }
     return false
   },
 });

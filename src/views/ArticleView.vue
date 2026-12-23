@@ -1,5 +1,6 @@
 <script setup>
-import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
+import { savePosition } from '../utils/reading'
 import { useRoute } from 'vue-router'
 import { theme } from '../themes'
 import { getPost, formatDate, postsOf } from '../utils/posts'
@@ -38,6 +39,19 @@ function followActive() {
 watch([expanded,active], () => nextTick(followActive))
 
 const progress = ref(0)
+const openBlocks = new Set()
+let saveTimer
+function remember() {
+  clearTimeout(saveTimer)
+  if (post && document.documentElement.scrollHeight > window.innerHeight)
+    savePosition({ volume, slug }, progress.value, [...openBlocks])
+}
+function onScroll() {
+  track()
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(remember, 300)
+}
+onBeforeUnmount(remember)
 const key = 'journal.reader.v1'
 let saved = {}
 try { saved = JSON.parse(localStorage.getItem(key)) || {} } catch {}
@@ -69,7 +83,8 @@ const resize = new ResizeObserver(track)
 onUnmounted(() => {
   resize.disconnect()
   canDock.removeEventListener('change', updateDock)
-  window.removeEventListener('scroll',track)
+  window.removeEventListener('scroll',onScroll)
+  window.removeEventListener('pagehide',remember)
   window.removeEventListener('resize',track)
 })
 function jump(h) {
@@ -89,7 +104,8 @@ async function copy(event) {
   setTimeout(()=>{ button.textContent = '复制' },1800)
 }
 onMounted(()=>{
-  window.addEventListener('scroll',track,{ passive:true })
+  window.addEventListener('scroll',onScroll,{ passive:true })
+  window.addEventListener('pagehide',remember)
   window.addEventListener('resize',track)
   resize.observe(document.body)
   if (!post) return
