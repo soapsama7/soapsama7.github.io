@@ -118,11 +118,18 @@ onMounted(() => {
 .tail span {font:italic 14px Georgia,serif}
 .chapter:has(.shelf)::before {
   content:'';position:absolute;inset:0;pointer-events:none;
-  --radius:clamp(33vh,34vw,52vh);
-  background:radial-gradient(circle at 108% 119%,
-    color-mix(in srgb,var(--poster-corner) 17%,transparent) calc(var(--radius) - 1px),
-    color-mix(in srgb,var(--poster-accent) 18%,transparent) var(--radius),
-    transparent calc(var(--radius) + 1px));
+  --radius:clamp(35vh,34vw,52vh);
+  --rim:color-mix(in srgb,var(--poster-accent) 25%,transparent);
+  --tint:color-mix(in srgb,var(--poster-corner) 28%,transparent);
+  background:radial-gradient(circle at 106% 119%,
+    var(--tint) calc(var(--radius) - 1px),var(--rim) var(--radius),
+    transparent calc(var(--radius) + 1px) calc(var(--radius) + 13px),
+    var(--rim) calc(var(--radius) + 14px),transparent calc(var(--radius) + 15px));
+}
+.chapter:has(.shelf)::after {
+  content:'';position:absolute;pointer-events:none;right:0;bottom:0;width:min(44vw,65vh);height:38%;
+  background:radial-gradient(circle,var(--poster-accent) .8px,transparent 1px) 0 0/6px 6px;
+  opacity:.32;mask-image:radial-gradient(ellipse at 100% 100%,black,transparent 68%)
 }
 .tail button {padding:10px 0}
 .tail button:hover {color:var(--poster-type)}

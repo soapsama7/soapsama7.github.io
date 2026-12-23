@@ -56,8 +56,9 @@ function reset() {
         <svg viewBox="0 0 1000 180" preserveAspectRatio="none" fill="none">
           <path d="M124 178Q410 -15 997 35" stroke="currentColor"
             stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+          <path d="M126 176Q432 -72 972 105" stroke="currentColor" opacity=".46" vector-effect="non-scaling-stroke"/>
         </svg>
-        <i class="satellite"/><i class="spark"/>
+        <i class="satellite"/><i class="spark"/><i class="spark companion"/>
       </div>
     </template>
     <template #tools>
@@ -95,6 +96,20 @@ function reset() {
 
 <style scoped>
 .shelf :deep(.print-layout) {position:relative}
+.shelf :deep(.mast:before) {
+  content:'';position:absolute;left:-15%;top:-10%;width:109%;aspect-ratio:1;
+  border-radius:50%;z-index:-2;opacity:.52;
+  background:radial-gradient(circle,var(--mint) .7px,transparent 1px) 0 0/5px 5px;
+  mask-image:linear-gradient(135deg,black 10%,transparent 36% 65%,black 95%)
+}
+.shelf :deep(.seal i) {
+  box-shadow:4px 3px 0 var(--poster-paper),5px 4px 0 var(--mint)
+}
+.shelf :deep(.seal i:before) {
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:repeating-linear-gradient(135deg,var(--mint) 0 1px,transparent 1px 4px);
+  clip-path:polygon(0 76%,100% 36%,100% 100%,0 100%);opacity:.65
+}
 .trajectory {
   position:absolute;pointer-events:none;z-index:-1;color:var(--mint);
   width:100%;height:min(18vh,165px);bottom:calc(100% - 7vh);
@@ -104,10 +119,23 @@ function reset() {
   mask-image:linear-gradient(to right,transparent 11%,black 19% 53%,transparent 94%)
 }
 .trajectory i {position:absolute;translate:-50% -50%}
-.satellite {left:48.5%;top:25.4%;width:11px;aspect-ratio:1;border-radius:50%;background:var(--poster-planet)}
+.satellite {left:48.5%;top:25.4%;width:15px;aspect-ratio:1;border-radius:50%;background:var(--poster-planet)}
+.satellite:before {content:'';position:absolute;inset:30% -45%;border:1px solid currentColor;border-radius:50%;rotate:-24deg}
 .spark {
-  left:73%;top:29%;width:12px;height:17px;background:var(--poster-moon);
+  left:73%;top:42%;width:15px;height:20px;background:var(--poster-moon);
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
+}
+.companion {left:75.5%;top:32%;width:7px;height:10px;background:var(--mint)}
+@media(prefers-reduced-motion:no-preference) {
+  .satellite {animation:travel 23s ease-in-out infinite alternate}
+  .spark {animation:shimmer 6s ease-in-out infinite}
+  .companion {animation-delay:-2.4s}
+  @keyframes travel {
+    0% {left:48.5%;top:25.4%}
+    50% {left:57.531%;top:18.82%}
+    100% {left:67.164%;top:14.92%}
+  }
+  @keyframes shimmer {0%,60%,100% {opacity:.72;scale:.92} 80% {opacity:1;scale:1.18}}
 }
 @media(max-width:850px) {
   .trajectory {height:12vh;bottom:calc(100% - 5vh)}
