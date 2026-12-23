@@ -36,20 +36,27 @@ const outline = ref(null)
 const toolbar = ref(null)
 const minLevel = ref(1)
 const canDock = window.matchMedia('(min-width: 1400px)')
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+function toTop() {
+  window.scrollTo({top:0, behavior:reducedMotion.matches ? 'instant' : 'smooth'})
+}
 function updateDock() {
   expanded.value = canDock.matches && !wide.value
 }
 function followActive() {
   const menu = outline.value
   const item = menu?.querySelector('[aria-current]')
-  if (!item) return
+  if (!item || !menu.clientHeight) return
+  menu.style.setProperty('--marker-y', item.offsetTop + 'px')
+  menu.style.setProperty('--marker-height', item.offsetHeight + 'px')
   const y = item.offsetTop - menu.scrollTop
   if (y < 0 || y + item.offsetHeight > menu.clientHeight)
-    menu.scrollTop = item.offsetTop - menu.clientHeight / 3
+    menu.scrollTo({top:item.offsetTop - menu.clientHeight / 3, behavior:reducedMotion.matches ? 'instant' : 'smooth'})
 }
 watch([expanded,active], () => nextTick(followActive))
 
 const progress = ref(0)
+const showTop = ref(false)
 const openBlocks = new Set()
 let saveTimer
 function remember() {
@@ -76,6 +83,7 @@ watch([dark,transparent,wide,size], ([dark,transparent,wide,size]) => {
 })
 
 function track() {
+  showTop.value = window.scrollY > Math.min(480, window.innerHeight * .65)
   if (headings.value.length) {
     const threshold = toolbar.value.offsetHeight + 28
     let lo = 0, hi = headings.value.length
@@ -91,7 +99,9 @@ function track() {
   progress.value = height <= 0 || window.scrollY >= height - 1 ? 1 : Math.max(0,window.scrollY / height)
 }
 const resize = new ResizeObserver(track)
+const menuResize = new ResizeObserver(followActive)
 onUnmounted(() => {
+  menuResize.disconnect()
   resize.disconnect()
   canDock.removeEventListener('change', updateDock)
   window.removeEventListener('scroll',onScroll)
@@ -160,6 +170,9 @@ onMounted(()=>{
     minLevel.value = Math.min(...headings.value.map(h => Number(h.tagName[1])))
     canDock.addEventListener('change', updateDock)
     updateDock()
+    nextTick(() => {
+      if (outline.value) menuResize.observe(outline.value)
+    })
     track()
   }
   readPosition({volume, slug}).open.forEach(i => openBlocks.add(i))
@@ -228,6 +241,8 @@ onMounted(()=>{
       </template>
       <h1 v-else>找不到这一页</h1>
     </div>
+    <button v-if="post && showTop" class="back-top"
+      aria-label="返回顶部" title="返回顶部" @click="toTop">↑</button>
     <ImageViewer ref="viewer"/>
   </main>
 </template>
