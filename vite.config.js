@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import hljs from 'highlight.js/lib/common'
 import MarkdownIt from 'markdown-it'
 import { katex } from '@mdit/plugin-katex'
+import { alert } from '@mdit/plugin-alert'
 import { volumes } from './data/volumes.js'
 
 // 正文里的 HTML 一律当普通文字处理（html: false），链接自动识别
@@ -19,6 +20,7 @@ const md = new MarkdownIt({
 })
 
 md.use(katex, { trust:false, throwOnError:false })
+md.use(alert)
 
 const ARTICLE_ROOT = fileURLToPath(new URL('./data/article', import.meta.url))
 const VOLUME_NAMES = volumes.map((volume) => volume.dir)

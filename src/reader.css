@@ -66,6 +66,19 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader .prose :is(th,td) {border-color:var(--line)}
 .reader .prose img {border:0;margin-inline:auto}
 .reader .prose .katex {font-size:1.07em}
+.markdown-alert {
+  --tone:var(--teal);
+  margin:1.6em 0;padding:.85em 1.15em;border-left:3px solid var(--tone);
+  background:color-mix(in srgb,var(--tone) 7%,var(--surface));font-size:.95em
+}
+.markdown-alert-note {--tone:light-dark(#345e92,#9acaff)}
+.markdown-alert-important {--tone:light-dark(#70489a,#d3bcff)}
+.markdown-alert-warning {--tone:light-dark(#855509,#ffcb78)}
+.markdown-alert-caution {--tone:var(--red)}
+.reader .markdown-alert>p {margin:.4em 0}
+.reader .markdown-alert .markdown-alert-title {
+  color:var(--tone);font:700 .78em/1.5 var(--mono);letter-spacing:.12em
+}
 .reader .prose .katex-block {overflow-x:auto;padding:.4em 0}
 .reader .prose .katex-display {width:max-content;min-width:100%;margin:.4em 0}
 .reader .prose :is(code,pre) {background:var(--code)}
