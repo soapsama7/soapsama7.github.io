@@ -163,7 +163,12 @@ function details(book) {
 @media(max-width:579px) {
   .album-info {float:right;text-align:right}
   .album-info .album-name {margin:4px 0;font-size:16px;text-align:right}
-  .contact-sheet {height:clamp(265px,47dvh,440px);grid-template-columns:1.75fr 1fr 1fr}
+  .contact-sheet {height:clamp(210px,min(47dvh,100dvh - 368px),440px);grid-template-columns:1.75fr 1fr 1fr}
+}
+@media(max-height:520px) and (min-width:580px) {
+  .contact-sheet {height:clamp(120px,100dvh - 232px,230px);padding-block:6px}
+  .album-info .album-name {margin:6px 0}
+  .stack {height:min(32dvh,24vw);margin-bottom:14px}
 }
 @media(prefers-reduced-motion:no-preference) {
   .contact-sheet button {animation:leaf-in .34s ease-out calc(var(--order)*45ms) backwards}

@@ -308,7 +308,7 @@ nav a:is(:hover,:focus-visible):before {scale:1}
 }
 @media(max-aspect-ratio:4/5),(max-width:540px){
   .inks {writing-mode:horizontal-tb;right:50%;top:20%;transform:translate(50%,-50%);width:auto}
-  .inks button {height:36px;width:34px}
+  .inks button {height:44px;width:clamp(38px,11vw,44px)}
   .inks button:before {height:14px;width:100%}
   .inks button:is([aria-pressed=true],:focus-visible):before {height:20px;width:100%}
   @media(hover:hover) {

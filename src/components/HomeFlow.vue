@@ -145,6 +145,12 @@ onMounted(() => {
   .rail {right:0}
   .tail {width:83vw}
 }
+@media(pointer:coarse),(max-width:579px) {
+  .rail button {height:44px;padding-inline:9px;width:clamp(26px,8vw,36px);touch-action:manipulation}
+  .rail button:not(:focus-visible) span {opacity:0}
+  .rail button:active span {opacity:1}
+  .tail button {min-height:44px}
+}
 @media(max-width:650px),(max-height:680px){.chapter{padding-top:82px}}
 @media(min-width:580px) and (max-width:850px){
   .chapter :deep(.print-layout){display:grid;grid-template-columns:27% minmax(0,1fr);gap:7%}

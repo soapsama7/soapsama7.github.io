@@ -141,7 +141,7 @@ function openList() {
         <i v-else class="missing" aria-hidden="true">♪</i>
       </button>
       <div>
-        <button class="label" @click="openList">正在听　≡</button>
+        <button class="label" aria-haspopup="dialog" @click="openList">正在听　≡</button>
         <span v-if="current" :title="current.title+' · '+current.artist">{{current.title}} · {{current.artist}}</span>
         <span v-else>选择歌曲 · {{tracks.length}} 首</span>
         <input type="range" min="0" :max="duration || 1" :disabled="!duration" step=".1" :value="time" @input="seek" aria-label="播放进度">
@@ -160,6 +160,7 @@ function openList() {
             <div><b>{{current.title}}</b><span>{{current.artist}}</span>{{fmt(time)}} / {{fmt(duration)}}</div>
             <button @click="toggle">{{playing || pending ? '暂停' : '播放'}}</button>
           </div>
+          <div v-else class="idle" aria-hidden="true"><i class="record"/>选择歌曲 · {{tracks.length}} 首</div>
           <div class="settings">
             <button @click="mode=(mode+1)%3;save()">{{modes[mode]}} ↻</button>
             <label>音量<input aria-label="音量" type="range" min="0" max="1" step=".01" v-model.number="volume" @input="audio.volume=+$event.target.value" @change="save"></label>
@@ -211,6 +212,8 @@ img {width:46px}
 span {grid-column:1}
 input {grid-column:1/-1}
 .controls {grid-column:2;grid-row:1/3;align-items:center}
+.controls button {min-width:39px;min-height:40px}
+.music>div>input {height:22px;touch-action:pan-y}
 button {padding:9px}
 }
 
@@ -238,4 +241,30 @@ input::placeholder {color:color-mix(in srgb,var(--poster-type) 67%,transparent)}
 .songs button[aria-current] {color:var(--poster-highlight)}
 .songs span {opacity:.76}
 em {width:26px}
+dialog {max-height:96dvh}
+.songs {overscroll-behavior:contain}
+.idle {display:none}
+@media(pointer:coarse),(max-width:650px){
+  input[type=search] {font-size:16px}
+  header button {min-width:40px;min-height:38px}
+  .songs button {min-height:54px}
+}
+@media(max-height:500px) and (min-width:580px){
+  dialog {width:min(760px,94vw)}
+  section {display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+    gap:6px 20px;padding:8px 16px;height:92dvh}
+  header,.now,.settings,footer {grid-column:1}
+  header {grid-row:1}
+  .now {grid-row:2}
+  .idle {grid-area:2/1;display:grid;justify-items:center;gap:9px;color:var(--poster-accent);font-size:12px}
+  .idle .record {width:clamp(44px,22dvh,96px)}
+  .settings {grid-row:3;flex-wrap:wrap;align-content:center;gap:4px}
+  footer {grid-row:4;flex-wrap:wrap}
+  input[type=search] {grid-column:2;grid-row:1;min-width:0}
+  .songs {grid-column:2;grid-row:2/-1}
+}
+@media(max-height:500px) and (max-width:579px){
+  section {height:auto;max-height:none;padding:10px;gap:4px}
+  .songs {flex:none;height:40dvh}
+}
 </style>

@@ -37,6 +37,12 @@
 .pager {display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:20px;font:italic 14px Georgia,serif}
 .pager button {font-size:22px;padding:7px}
 .pager button:disabled {opacity:.34;cursor:default}
+.paginated {touch-action:pan-y pinch-zoom}
+@media(pointer:coarse),(max-width:579px){
+  .pager {gap:10px;margin-top:10px}
+  .pager button {min-width:44px;min-height:44px;color:var(--mint)}
+  .pager button:enabled:active {background:var(--rule);border-radius:50%}
+}
 @media(prefers-reduced-motion:no-preference) {
   .print-content {animation:print-in .32s ease-out}
   .seal:before {animation:precess 14s ease-in-out infinite alternate}
