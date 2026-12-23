@@ -13,6 +13,14 @@ import '../reader.css'
 const route = useRoute()
 const { volume, slug } = route.params
 const post = getPost(volume, slug)
+// 统计正文，排除代码、公式的双份渲染文本和提示块标签。
+function countWords(html) {
+  const node = document.createElement('template')
+  node.innerHTML = html
+  node.content.querySelectorAll('pre,.katex,.markdown-alert-title').forEach(el => el.remove())
+  return node.content.textContent.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|[\p{Script=Latin}\d]+/gu)?.length ?? 0
+}
+const words = countWords(post?.html || '')
 const list = postsOf(volume)
 const index = list.indexOf(post)
 const page = Math.floor(Math.max(index,0)/5)+1
@@ -200,13 +208,16 @@ onMounted(()=>{
     </nav>
     <div class="reader-body" @click="(!canDock.matches || wide) && (expanded=false)">
       <template v-if="post">
+        <div class="article-date"><time>{{formatDate(post.date)}}</time></div>
         <h1>{{post.title}}</h1>
         <div class="byline">
-          {{formatDate(post.date)}}
+          <span>{{words.toLocaleString()}} 字</span>
+          <span>约 {{Math.max(1, Math.ceil(words / 350))}} 分钟</span>
           <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:post.archived ? '/archive' : '/shelf',query:{tag}}"> #{{tag}}</RouterLink>
         </div>
         <article class="prose" :style="{fontSize:size+'px'}" ref="article" v-html="post.html"/>
-        <footer>
+        <div class="end-mark" aria-label="全文完">✦</div>
+        <footer v-if="list[index-1] || list[index+1]">
           <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
             <RouterLink v-if="p" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
               {{ i ? '下一篇 →' : '← 上一篇' }}<br>{{p.title}}

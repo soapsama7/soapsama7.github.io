@@ -53,17 +53,30 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 }
 .reader.wide .reader-body {max-width:none}
 .reader-body>h1 {font-size:clamp(28px,3.3vw,44px);font-weight:600;line-height:1.42;letter-spacing:.025em;margin:0 0 .45em}
-.reader .byline {color:var(--muted);font-size:15px;line-height:2;padding-bottom:26px;border-bottom:1px solid var(--line)}
-.reader .byline a {margin-left:.65em;color:var(--teal)}
+.article-date {display:flex;align-items:center;gap:12px;color:var(--teal);font:600 13px var(--mono);letter-spacing:.13em;margin-bottom:16px}
+.article-date:before {content:'';width:34px;height:3px;background:currentColor}
+.reader .byline {display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;line-height:1.8;padding-bottom:25px;margin-bottom:2.2em;border-bottom:1px solid var(--line)}
+.byline span+span:before {content:'·';margin-right:14px}
+.reader .byline a {color:var(--teal);background:color-mix(in srgb,currentColor 8%,transparent);padding:1px 8px;border-radius:3px}
+.end-mark {display:flex;justify-content:center;align-items:center;gap:14px;margin:4em auto 2em;color:var(--teal)}
+.end-mark:before,.end-mark:after {content:'';width:54px;height:1px;background:var(--line)}
 .chapter-menu {position:fixed;right:clamp(10px,4vw,76px);top:var(--bar);max-height:65dvh;overflow:auto;
   box-shadow:0 8px 25px #10151c25;border:1px solid var(--line);z-index:4;width:min(360px,94vw);padding:10px}
 .chapter-menu button {display:block;text-align:left;padding:.6em;overflow-wrap:anywhere}
-.reader .prose {line-height:1.95}
+.reader .prose {line-height:1.95;counter-reset:section}
 .reader .prose :is(h1,h2,h3,h4,h5,h6) {scroll-margin-top:calc(var(--bar) + 24px);letter-spacing:.02em;font-weight:600}
-.reader .prose h2 {font-size:1.4em;border-bottom:1px solid var(--line)}
+.reader .prose h2 {font-size:1.4em;border-bottom:1px solid var(--line);counter-increment:section;padding-bottom:.5em}
+.reader .prose h2:before {content:counter(section,decimal-leading-zero);color:var(--teal);font:500 .62em var(--mono);letter-spacing:.06em;margin-right:1em;vertical-align:.16em}
 .reader .prose h3 {font-size:1.18em}
+.reader .prose h3:before {content:'';display:inline-block;width:.42em;height:.42em;background:var(--red);rotate:45deg;margin:0 .65em .14em .1em}
+.reader .prose h4 {color:var(--teal)}
+.reader .prose blockquote {margin:2em 0;padding:1em 1.4em;border-left:2px solid var(--teal);opacity:1;background:color-mix(in srgb,var(--teal) 6%,transparent);font-family:var(--serif)}
+.reader .prose hr {border:0;width:6em;height:5px;margin:3em auto;background:radial-gradient(circle,var(--muted) 1.5px,transparent 2px) center/2em 5px}
 .reader .prose table {font-size:.95em}
-.reader .prose :is(th,td) {border-color:var(--line)}
+.reader .prose :is(th,td) {border:0;border-bottom:1px solid var(--line);padding:.65em .8em}
+.reader .prose th {color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--surface));letter-spacing:.04em;font-weight:600}
+.reader .prose tbody tr:nth-child(even) {background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.reader .prose tbody tr:hover {background:color-mix(in srgb,var(--teal) 7%,transparent)}
 .reader .prose img {border:0;margin-inline:auto}
 .reader .prose img[role=button] {cursor:zoom-in}
 html:has(.reader dialog[open]),body:has(.reader dialog[open]) {overflow:hidden}
