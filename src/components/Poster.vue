@@ -173,15 +173,16 @@ h1 span:first-child:first-letter {color:var(--poster-type)}
 h1 span:last-child:not(:only-child):after {left:1em;background:var(--poster-accent)}
 nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:22px;align-items:center}
 nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent)}
-nav a {position:relative;padding:10px;display:block}
+nav a {position:relative;padding:10px;display:block;isolation:isolate}
 nav svg {width:24px;height:24px}
 .inks span,nav span {position:absolute;white-space:nowrap;font:12px/1.5 Arial,sans-serif;padding:4px 9px;background:var(--poster-type);color:var(--poster-paper);opacity:0;pointer-events:none}
 nav span {bottom:calc(100% + 5px);left:50%;translate:-50% 6px;letter-spacing:.08em}
-nav a:before {content:'';position:absolute;inset:1px;border:1px dashed currentColor;border-radius:50%;opacity:0;scale:.68;rotate:-35deg}
-nav a:is(:hover,:focus-visible) {color:var(--poster-highlight)}
+nav a:before {
+  content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;scale:0;
+  background:color-mix(in srgb,var(--poster-swatch) 68%,var(--poster-paper))
+}
 nav a:is(:hover,:focus-visible) span {opacity:1;translate:-50% 0}
-nav a:is(:hover,:focus-visible) svg {transform:translateY(-2px) rotate(-8deg)}
-nav a:is(:hover,:focus-visible):before {opacity:.8;scale:1;rotate:0deg}
+nav a:is(:hover,:focus-visible):before {scale:1}
 .explore {position:absolute;bottom:2%;left:50%;translate:-50%;padding:6px 20px;color:var(--poster-accent);font-size:22px}
 .explore:is(:hover,:focus-visible) {color:var(--poster-highlight)}
 .explore:before,.explore:after {content:'';position:absolute;top:50%;height:1px;width:15px;background:currentColor;scale:0 1}
@@ -196,8 +197,7 @@ nav a:is(:hover,:focus-visible):before {opacity:.8;scale:1;rotate:0deg}
   .poster :is(button,a):active {transition:scale .07s ease-out}
   .inks button:before {transition:width .28s var(--spring),height .28s var(--spring)}
   .inks span,nav span {transition:opacity .16s,translate .24s ease-out}
-  nav a svg {transition:transform .34s var(--spring)}
-  nav a:before {transition:opacity .2s,scale .35s var(--spring),rotate .42s ease-out}
+  nav a:before {transition:scale .32s cubic-bezier(.22,.75,.25,1)}
   .explore:before,.explore:after {transition:scale .32s var(--spring)}
   .explore {animation:hint 2.5s ease-in-out infinite}
   @keyframes hint {50%{transform:translateY(4px)}}
