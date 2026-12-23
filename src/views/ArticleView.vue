@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { readPosition, savePosition } from '../utils/reading'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { theme } from '../themes'
 import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
@@ -11,6 +11,7 @@ import 'katex/dist/katex.min.css'
 import '../reader.css'
 
 const route = useRoute()
+const router = useRouter()
 const { volume, slug } = route.params
 const post = getPost(volume, slug)
 // 统计正文，排除代码、公式的双份渲染文本和提示块标签。
@@ -34,6 +35,8 @@ const expanded = ref(false)
 const active = ref(0)
 const outline = ref(null)
 const toolbar = ref(null)
+const linkNotice = ref('')
+let noticeTimer
 const minLevel = ref(1)
 const canDock = window.matchMedia('(min-width: 1400px)')
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -101,6 +104,7 @@ function track() {
 const resize = new ResizeObserver(track)
 const menuResize = new ResizeObserver(followActive)
 onUnmounted(() => {
+  clearTimeout(noticeTimer)
   menuResize.disconnect()
   resize.disconnect()
   canDock.removeEventListener('change', updateDock)
@@ -111,6 +115,53 @@ onUnmounted(() => {
 function jump(h) {
   if (!canDock.matches || wide.value) expanded.value = false
   h.scrollIntoView({block:'start'})
+}
+function headingKey(text) {
+  return text.trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'') || 'section'
+}
+function linkHeadings() {
+  const urls = new Map()
+  for (const heading of headings.value) {
+    const title = heading.textContent.trim()
+    const base = headingKey(title)
+    let key = base
+    for (let n=2; urls.has(key); n++) key = base + '-' + n
+    heading.id = 'heading-' + key
+    const href = router.resolve({path:route.path,query:{heading:key}}).href
+    urls.set(key,href)
+    const link = document.createElement('a')
+    link.className = 'section-link'
+    link.href = href
+    link.title = '复制本节链接'
+    link.setAttribute('aria-label','复制本节链接 ' + title)
+    link.onclick = async event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      try {
+        await navigator.clipboard.writeText(link.href)
+        linkNotice.value = '已复制本节链接'
+      } catch {
+        linkNotice.value = '请长按或右键复制链接'
+      }
+      clearTimeout(noticeTimer)
+      noticeTimer = setTimeout(() => { linkNotice.value = '' },2000)
+    }
+    heading.append(link)
+  }
+  // 让 Markdown 的 [跳到某节](#标题) 留在当前文章内，避免被哈希路由当成站点地址。
+  for (const link of article.value.querySelectorAll('a[href^="#"]:not(.section-link)')) {
+    const target = link.getAttribute('href').slice(1)
+    if (!target || target.startsWith('/')) continue
+    let key
+    try { key = headingKey(decodeURIComponent(target)) } catch { continue }
+    if (!urls.has(key)) continue
+    link.href = urls.get(key)
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      jump(document.getElementById('heading-' + key))
+    }
+  }
 }
 function decorateCode(pre, index) {
   const code = pre.querySelector('code')
@@ -167,6 +218,7 @@ onMounted(()=>{
   document.title = post.title + ' ｜ 夜の手帖'
   headings.value = [...article.value.querySelectorAll('h1,h2,h3,h4,h5,h6')]
   if (headings.value.length) {
+    linkHeadings()
     minLevel.value = Math.min(...headings.value.map(h => Number(h.tagName[1])))
     canDock.addEventListener('change', updateDock)
     updateDock()
@@ -247,6 +299,7 @@ onMounted(()=>{
     </div>
     <button v-if="post && showTop" class="back-top"
       aria-label="返回顶部" title="返回顶部" @click="toTop">↑</button>
+    <div class="link-notice" role="status">{{linkNotice}}</div>
     <ImageViewer ref="viewer"/>
   </main>
 </template>

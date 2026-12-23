@@ -73,6 +73,20 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader .prose h3 {font-size:1.18em}
 .reader .prose h3:before {content:'';display:inline-block;width:.42em;height:.42em;background:var(--red);rotate:45deg;margin:0 .65em .14em .1em}
 .reader .prose h4 {color:var(--teal)}
+.reader .prose .section-link {
+  display:inline-grid;place-items:center;vertical-align:middle;width:32px;height:32px;
+  color:var(--teal);border:none;text-decoration:none;opacity:.65
+}
+.section-link:before {content:'#';font:500 16px var(--mono)}
+.reader .prose .section-link:is(:hover,:focus-visible) {color:var(--red);opacity:1}
+@media(hover:hover) and (pointer:fine) {
+  .reader .prose :not(:hover)>.section-link:not(:focus-visible) {opacity:0}
+}
+.link-notice:not(:empty) {
+  position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;
+  background:var(--ink);color:var(--surface);font-size:14px;padding:9px 16px;white-space:nowrap;
+  border-radius:4px;z-index:6;pointer-events:none
+}
 .reader .prose blockquote {margin:2em 0;padding:1em 1.4em;border-left:2px solid var(--teal);opacity:1;background:color-mix(in srgb,var(--teal) 6%,transparent);font-family:var(--serif)}
 .reader .prose hr {border:0;width:6em;height:5px;margin:3em auto;background:radial-gradient(circle,var(--muted) 1.5px,transparent 2px) center/2em 5px}
 .reader .prose table {font-size:.95em}

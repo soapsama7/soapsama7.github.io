@@ -72,6 +72,13 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (to.name === 'article') {
       if (savedPosition) return savedPosition
+      if (typeof to.query.heading === 'string') {
+        const el = document.getElementById('heading-' + to.query.heading)
+        if (el) {
+          el.scrollIntoView({block:'start', behavior:'instant'})
+          return false
+        }
+      }
       const height = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       return { top: height * readPosition(to.params).ratio, left: 0 }
     }
