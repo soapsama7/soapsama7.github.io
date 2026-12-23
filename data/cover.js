@@ -4,7 +4,7 @@ export const cover = {
   // poster 为平面版，改成 journal 可恢复原来的手帐扉页
   layout: 'poster',
   posterImage: '', // 可选，例如 'images/cover/my-picture.jpg'，留空只使用版式和色块
-  readerBackground: 'images/reader/background.webp',
+  readerBackground: 'images/reader/background.jpg',
   background: 'images/cover/room.webp',
   position: 'center center',
   mobilePosition: '12% center',

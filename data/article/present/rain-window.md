@@ -11,7 +11,7 @@ tags: [Python, 小实验]
 
 如果把终端当成这扇窗，只用空格和标点，能把这段变化写出来吗？
 
-![三种不同雨势下的窗格](/images/articles/rain-window/density.svg)
+![三种不同雨势下的窗格](https://raw.githubusercontent.com/soapsama7/soapsama7.github.io/723e2433afebc9d2ce60a69108b64ca2e04e9a73/public/images/articles/rain-window/density.svg)
 
 ### 先画一行
 
@@ -49,7 +49,7 @@ $$
 
 这里可以用 Python 的双端队列 `deque`。给它设置长度上限后，从左边加入一行，最右边的旧行就会自动离开。
 
-![新的雨滴从队首进入，旧的一行从队尾离开](/images/articles/rain-window/queue.svg)
+![新的雨滴从队首进入，旧的一行从队尾离开](https://raw.githubusercontent.com/soapsama7/soapsama7.github.io/723e2433afebc9d2ce60a69108b64ca2e04e9a73/public/images/articles/rain-window/queue.svg)
 
 ### 三种雨势
 
