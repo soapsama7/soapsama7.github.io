@@ -1,5 +1,6 @@
 ---
 title: 把一场雨装进终端
+cover: https://raw.githubusercontent.com/soapsama7/soapsama7.github.io/723e2433afebc9d2ce60a69108b64ca2e04e9a73/public/images/articles/rain-window/density.svg
 published: 2026-12-23
 description: 用几行 Python 画一扇下雨的窗，从一滴雨开始，慢慢让整座城市湿起来。
 tags: [Python, 小实验]

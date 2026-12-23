@@ -11,6 +11,11 @@ const home = inject('homeFlow', null)
 const router = useRouter()
 const directArchive = route.query.archive === '1'
 const archive = ref(home?.get('archiveOpen') ?? directArchive)
+const compact = ref(home?.get('compactList') ?? false)
+function toggleLayout() {
+  compact.value = !compact.value
+  home?.set('compactList',compact.value)
+}
 const publicFolders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
 const archivedFolders = [...new Set(posts.filter(p => p.archived).map(p => p.volume))]
 const folders = computed(() => archive.value ? archivedFolders : publicFolders)
@@ -78,9 +83,17 @@ function reset(folder = '') {
         </select>
       </div>
       <div class="print-caption" aria-live="polite">
-        {{getVolume(filters.folder)?.title || filters.folder || (archive ? '全部归档' : '全部文章')}}<small>共 {{list.length}} 篇</small>
+        {{getVolume(filters.folder)?.title || filters.folder || (archive ? '全部归档' : '全部文章')}}
+        <small>共 {{list.length}} 篇</small>
+        <button v-if="!archive && list.length" class="layout-switch" @click="toggleLayout"
+          :aria-label="compact ? '切换到摘要视图' : '切换到精简视图'">
+          <svg viewBox="0 0 20 16" width="17" height="14" fill="none" stroke="currentColor" aria-hidden="true">
+            <path :d="compact?'M1 2h7v12H1zM11 3h8M11 8h8M11 13h6':'M1 2h18M1 8h18M1 14h18'"/>
+          </svg>{{compact ? '摘要' : '精简'}}
+        </button>
       </div>
-      <ArticleIndex v-if="list.length" :list="list" :page="page" :archive="archive"/>
+      <ArticleIndex v-if="list.length" :list="list" :page="page" :archive="archive"
+        :compact="compact" :tag="filters.tag" @filter="filters.tag=$event"/>
       <button v-else-if="source.length" class="print-empty" @click="reset()">没有找到文章，清除筛选 ↺</button>
       <div v-else class="blank">
         <svg viewBox="0 0 280 90" aria-hidden="true">
@@ -95,6 +108,9 @@ function reset(folder = '') {
 </template>
 
 <style scoped>
+.print-caption {align-items:center;justify-content:flex-start}
+.print-caption small {margin-left:auto}
+.layout-switch {display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.08em;padding:4px 0 4px 12px;border-left:1px solid var(--rule)}
 .print-tools button {padding:5px 0;letter-spacing:.1em}
 .print-tools [aria-pressed=true] {border-bottom:2px solid var(--rose)}
 .search {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}

@@ -38,6 +38,7 @@ export const posts = Object.entries(modules)
       date: data.published || '',
       time: toTime(data.published),
       summary: data.description || '',
+      cover: typeof data.cover === 'string' ? data.cover.trim() : '',
       tags: toList(data.tags),
       also: toList(data.volumes), // 除主册外还收在哪几册
       draft: String(data.draft) === 'true',
