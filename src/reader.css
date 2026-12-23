@@ -35,6 +35,13 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
   display:flex;gap:clamp(4px,1.2vw,20px);align-items:center;
   padding-inline:clamp(16px,4vw,76px);border-bottom:1px solid var(--line)
 }
+.reader.transparent header {background:transparent}
+/* 单独模糊底层，避免改变固定定位的目录按钮的参照系。 */
+.reader.transparent header::before {
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:color-mix(in srgb,var(--surface) 36%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
 .reader header a:nth-child(2) {margin-right:auto}
 .reader header button,.reader header a {white-space:nowrap;padding:8px 4px}
 .reading-meter {position:absolute;inset:auto 0 -1px;height:3px;background:var(--line);pointer-events:none}
