@@ -151,11 +151,12 @@ onUnmounted(() => {
 .inks button:before {content:'';width:15px;height:100%;background:var(--sample);box-shadow:inset 0 0 0 1px #17283d24}
 .inks button[aria-pressed=true]:before {width:23px;outline:1px solid currentColor;outline-offset:2px}
 .inks button[aria-pressed=true] {z-index:1}
-.inks span {position:absolute;right:100%;writing-mode:horizontal-tb;white-space:nowrap;font-size:13px;letter-spacing:.18em;padding:4px 6px;background:var(--poster-paper);opacity:0;pointer-events:none}
-.inks button:is(:hover,:focus-visible) span {opacity:1}
-.inks button:hover:before {width:23px}
-@media(prefers-reduced-motion:no-preference){
-  .inks button:before,.inks span {transition:.22s}
+.inks span {right:calc(100% + 5px);writing-mode:horizontal-tb;letter-spacing:.18em;border-left:4px solid var(--sample);translate:7px 0}
+.inks button:is(:focus-visible,:active) span {opacity:1;translate:0}
+.inks button:focus-visible:before {width:23px}
+@media(hover:hover) {
+  .inks button:hover span {opacity:1;translate:0}
+  .inks button:hover:before {width:23px}
 }
 .inks:before,.inks:after {content:'';position:absolute;width:18px;height:18px;background:radial-gradient(circle,transparent 4px,currentColor 4.5px 5px,transparent 5.5px),linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
 .inks:before {bottom:calc(100% + 18px)}
@@ -174,14 +175,30 @@ nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:fle
 nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent)}
 nav a {position:relative;padding:10px;display:block}
 nav svg {width:24px;height:24px}
-nav span {position:absolute;bottom:100%;left:50%;translate:-50% 4px;white-space:nowrap;font:12px Arial,sans-serif;letter-spacing:.08em;opacity:0;pointer-events:none}
-nav a:is(:hover,:focus-visible) {color:var(--poster-accent)}
+.inks span,nav span {position:absolute;white-space:nowrap;font:12px/1.5 Arial,sans-serif;padding:4px 9px;background:var(--poster-type);color:var(--poster-paper);opacity:0;pointer-events:none}
+nav span {bottom:calc(100% + 5px);left:50%;translate:-50% 6px;letter-spacing:.08em}
+nav a:before {content:'';position:absolute;inset:1px;border:1px dashed currentColor;border-radius:50%;opacity:0;scale:.68;rotate:-35deg}
+nav a:is(:hover,:focus-visible) {color:var(--poster-highlight)}
 nav a:is(:hover,:focus-visible) span {opacity:1;translate:-50% 0}
-nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
+nav a:is(:hover,:focus-visible) svg {transform:translateY(-2px) rotate(-8deg)}
+nav a:is(:hover,:focus-visible):before {opacity:.8;scale:1;rotate:0deg}
 .explore {position:absolute;bottom:2%;left:50%;translate:-50%;padding:6px 20px;color:var(--poster-accent);font-size:22px}
-.explore:hover {color:var(--poster-type)}
+.explore:is(:hover,:focus-visible) {color:var(--poster-highlight)}
+.explore:before,.explore:after {content:'';position:absolute;top:50%;height:1px;width:15px;background:currentColor;scale:0 1}
+.explore:before {right:80%;transform-origin:right}
+.explore:after {left:80%;transform-origin:left}
+.explore:is(:hover,:focus-visible):before,.explore:is(:hover,:focus-visible):after {scale:1}
+.poster :is(button,a):focus-visible {outline:2px solid var(--poster-highlight);outline-offset:3px}
+.poster :is(button,a):active {scale:.88}
 @media(prefers-reduced-motion:no-preference){
-  nav a span,nav a svg {transition:.25s}
+  .poster {--spring:cubic-bezier(.22,1.65,.4,1)}
+  .poster :is(button,a) {transition:scale .34s var(--spring),color .2s}
+  .poster :is(button,a):active {transition:scale .07s ease-out}
+  .inks button:before {transition:width .28s var(--spring),height .28s var(--spring)}
+  .inks span,nav span {transition:opacity .16s,translate .24s ease-out}
+  nav a svg {transition:transform .34s var(--spring)}
+  nav a:before {transition:opacity .2s,scale .35s var(--spring),rotate .42s ease-out}
+  .explore:before,.explore:after {transition:scale .32s var(--spring)}
   .explore {animation:hint 2.5s ease-in-out infinite}
   @keyframes hint {50%{transform:translateY(4px)}}
 }
@@ -300,8 +317,11 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
   .inks {writing-mode:horizontal-tb;right:50%;top:20%;transform:translate(50%,-50%);width:auto}
   .inks button {height:36px;width:34px}
   .inks button:before {height:14px;width:100%}
-  .inks button[aria-pressed=true]:before,.inks button:hover:before {height:20px;width:100%}
-  .inks span {right:auto;top:100%}
+  .inks button:is([aria-pressed=true],:focus-visible):before {height:20px;width:100%}
+  @media(hover:hover) {
+    .inks button:hover:before {height:20px;width:100%}
+  }
+  .inks span {right:auto;top:100%;translate:0 -6px}
   .inks:before,.inks:after {top:50%;bottom:auto;transform:translateY(-50%)}
   .inks:before {right:calc(100% + 12px)}
   .inks:after {left:calc(100% + 12px)}
