@@ -13,7 +13,8 @@ export const contents = [
   },
   { title: '友链', path: '/friends', tab: '#dfb879', desc: '偶然路过的站点', type: 'links',
     items: [
-      { title: '臆病な魔女', url: 'https://cowardly-witch.netlify.app/', desc: '设计灵感 · yui540' }
+      // 可选 color 为邮票底色，avatar 为 public 下的图片路径。
+      { title: '臆病な魔女', url: 'https://cowardly-witch.netlify.app/', desc: '设计灵感 · yui540', color: '#574479' }
     ]
   },
   { title: '归档', path: '/archive', desc: '按年份、标签和关键词找文章' },

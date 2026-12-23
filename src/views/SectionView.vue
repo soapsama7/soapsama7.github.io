@@ -13,7 +13,7 @@ function domain(url) {
 <template>
   <PrintPage :section-path="section.path" :title="section.title" :subtitle="links ? '隣の窓' : ''" :total="Math.ceil(items.length/4)">
     <template #tools>
-      <p class="print-aside">{{section.desc}}</p>
+      <p class="print-aside">{{section.desc}}<span v-if="links">　·　{{items.length}} 站</span></p>
     </template>
     <template #default="{page}">
       <template v-if="links">
@@ -22,19 +22,27 @@ function domain(url) {
           <circle cx="5" cy="87" r="5" fill="var(--poster-planet)"/>
           <g transform="translate(467 26) rotate(-11)">
             <path d="M-34 -17L52 -14L-20 0Z" fill="#fff4d1"/>
-            <path d="M-20 0L52 -14L-16 25Z" fill="#4aa9a4"/>
+            <path d="M-20 0L52 -14L-16 25Z" fill="var(--poster-planet)"/>
             <path d="M-12 5L52 -14L9 28Z" fill="#fff4d1"/>
             <path d="M-16 25L-12 5L-3 15Z" fill="var(--poster-corner)"/>
           </g>
         </svg>
         <div v-if="items.length" class="stations">
           <a v-for="(item,i) in items.slice((page-1)*4,page*4)" :key="item.url" :href="item.url"
-            target="_blank" rel="noopener noreferrer">
-            <img v-if="item.avatar" :src="asset(item.avatar)" alt="">
-            <i v-else>{{String((page-1)*4+i+1).padStart(2,'0')}}</i>
+            target="_blank" rel="noopener noreferrer" :style="{'--stamp':item.color || 'var(--poster-accent)'}">
+            <span class="stamp" aria-hidden="true">
+              <img v-if="item.avatar" :src="asset(item.avatar)" alt="">
+              <svg v-else viewBox="0 0 72 82">
+                <path d="M42 12a17 17 0 1 0 16 25A19 19 0 0 1 42 12Z" fill="#ffde8d"/>
+                <path d="M14 25l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6ZM56 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#fff7df"/>
+                <path d="M0 61 12 50l13 9 14-15 18 17 8-7 7 6v22H0Z" fill="#fff7df" opacity=".28"/>
+                <path d="M0 67Q30 54 72 72V82H0Z" fill="#fff7df"/>
+                <text x="36" y="78" font-size="12" text-anchor="middle" fill="#273454" font-family="Georgia">{{String((page-1)*4+i+1).padStart(2,'0')}}</text>
+              </svg>
+            </span>
             <span><strong>{{item.title}}</strong><small>{{item.desc}}</small></span>
             <span class="address">{{domain(item.url)}}<small v-if="item.date">{{item.date}}</small></span>
-            <b>↗</b>
+            <b aria-hidden="true">↗</b>
           </a>
         </div>
         <p v-else>暂时没有链接。</p>
@@ -46,21 +54,37 @@ function domain(url) {
   </PrintPage>
 </template>
 <style scoped>
-.airmail {width:100%;color:var(--mint);margin-bottom:18px}
-.stations {border-top:1px solid var(--cream)}
-.stations a {display:flex;gap:4%;align-items:center;padding:25px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
-.stations img {width:48px;aspect-ratio:1;border-radius:50%;object-fit:cover}
-.stations i,.address {font:italic 16px Georgia,serif;color:var(--mint)}
+.airmail {display:block;width:100%;max-height:15dvh;color:var(--mint);margin-bottom:1vh}
+.stations {border-top:1px solid var(--cream);container-type:inline-size}
+.stations a {position:relative;display:flex;gap:4%;align-items:center;padding:clamp(14px,2.3vh,26px) 1%;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.stamp {flex:none;display:grid;width:clamp(62px,12cqw,94px);aspect-ratio: .88;padding:6px;background:#fff8e5;transform:rotate(-5deg);
+  mask:radial-gradient(circle at top,transparent 1.65px,black 2px) top/8px 52% round no-repeat,
+    radial-gradient(circle at bottom,transparent 1.65px,black 2px) bottom/8px 52% round no-repeat}
+.stamp :is(img,svg) {width:100%;height:100%;min-height:0;object-fit:cover;background:var(--stamp)}
+.stations a:nth-child(even) .stamp {transform:rotate(4deg)}
+.stations:has(a:nth-child(3)) .stamp {width:clamp(50px,8vh,67px)}
+.stations:has(a:nth-child(3)) a {padding-block:1.4vh}
+.stations a:after {content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--rose);scale:0 1;transform-origin:left}
+.stations a:is(:hover,:focus-visible):after {scale:1}
+.stations a:is(:hover,:focus-visible) .stamp {transform:rotate(0) translateY(-3px)}
+.stations a:is(:hover,:focus-visible) b {translate:3px -3px}
+.address {font:italic clamp(13px,2.3cqw,16px) Georgia,serif;color:var(--mint)}
 .stations strong {font-size:clamp(22px,2vw,32px);font-weight:400;letter-spacing:.08em}
 .stations small {display:block;margin-top:10px;color:color-mix(in srgb,var(--poster-type) 77%,transparent);letter-spacing:.1em}
 .address {margin-left:auto;text-align:right}
 .stations b {font-size:28px;font-weight:400;color:var(--rose)}
-@media(max-width:620px) {
-  .stations a {display:grid;grid-template-columns:auto 1fr auto;row-gap:10px}
+@container (max-width:530px) {
+  .stations a {display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:5px}
+  .stamp {grid-row:1/3}
+  .stations strong {font-size:clamp(16px,5.6cqw,22px)}
+  .stations small {font-size:12px;margin-top:5px}
   .address {grid-column:2;margin-left:0;text-align:left}
   .stations b {grid-area:1/3}
 }
 @media(prefers-reduced-motion:no-preference) {
+  .stations a:after,.stamp,.stations b {transition:scale .45s,translate .32s,transform .32s}
+  .airmail g {animation:drift 5s ease-in-out infinite alternate}
+  @keyframes drift {to {translate:-7px 5px}}
   .airmail path:first-child {animation:mail-trail 18s linear infinite}
   @keyframes mail-trail {to{stroke-dashoffset:-110}}
 }
