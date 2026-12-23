@@ -35,6 +35,11 @@ onUnmounted(() => {
 
 <template>
   <main class="poster" :class="{intro}">
+    <div class="proof" aria-hidden="true">
+      <svg v-for="corner in 4" :key="corner" viewBox="0 0 32 32" fill="none" stroke="currentColor">
+        <path d="M0 9.5h6m3.5-9.5v6M15 9.5h15M9.5 15v15"/>
+      </svg>
+    </div>
     <img v-if="cover.posterImage" class="poster-art" :src="asset(cover.posterImage)" alt="">
     <div class="margin-note" aria-hidden="true">Night Journal</div>
     <div class="inks" role="group" aria-label="主题配色">
@@ -65,6 +70,8 @@ onUnmounted(() => {
         </g>
         <circle cx="367" cy="113" r="40" fill="url(#hatch)"/>
         <circle cx="349" cy="98" r="39" fill="var(--poster-planet)"/>
+        <circle cx="346" cy="96" r="39" fill="none" stroke="currentColor" stroke-opacity=".68"/>
+        <path d="M319 73a39 39 0 0 1 54-6l-59 48a39 39 0 0 1 5-42" fill="url(#dots)" opacity=".34"/>
         <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
         <text class="arc" fill="var(--poster-accent)"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
         <g class="stars" fill="currentColor">
@@ -117,7 +124,13 @@ onUnmounted(() => {
 .poster {position:absolute;inset:0;background:var(--poster-paper);color:var(--poster-type);isolation:isolate;overflow:hidden}
 .poster:before,.poster:after {content:"";position:absolute;pointer-events:none;z-index:-1}
 .poster:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
-.poster:after {inset:1.35vmin;border:1px solid color-mix(in srgb,var(--poster-type) 60%,transparent)}
+.poster:after {inset:0;z-index:3;background:url('../paper-grain.svg') repeat;opacity:.105}
+.proof {position:absolute;inset:clamp(9px,1.35vmin,18px);outline:1px solid color-mix(in srgb,currentColor 38%,transparent);pointer-events:none;z-index:-1}
+.proof svg {position:absolute;width:32px;height:32px;opacity:.85}
+.proof svg:nth-child(odd) {left:-10px}
+.proof svg:nth-child(even) {right:-10px;scale:-1 1}
+.proof svg:nth-child(-n+2) {top:-10px}
+.proof svg:nth-child(n+3) {bottom:-10px;transform:scaleY(-1)}
 .poster-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-2}
 
 
@@ -136,7 +149,7 @@ onUnmounted(() => {
 @media(prefers-reduced-motion:no-preference){
   .inks button:before,.inks span {transition:.22s}
 }
-.inks:before,.inks:after {content:'';position:absolute;width:14px;height:14px;background:linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
+.inks:before,.inks:after {content:'';position:absolute;width:18px;height:18px;background:radial-gradient(circle,transparent 4px,currentColor 4.5px 5px,transparent 5.5px),linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
 .inks:before {bottom:calc(100% + 18px)}
 .inks:after {top:calc(100% + 18px)}
 .arc {font:500 14px Arial,sans-serif;letter-spacing:5px}
