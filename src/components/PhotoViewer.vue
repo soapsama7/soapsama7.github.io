@@ -1,13 +1,14 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
-const props = defineProps({items:Array, initial:Number, thumbnail:Function})
+const props = defineProps({items:Array, initial:Number, thumbnail:Function, article:Boolean})
 const emit = defineEmits(['close','change'])
 const index = ref(props.initial)
 const photo = computed(() => props.items[index.value])
 const dialog = ref(null)
 const frame = ref(null)
 const image = ref(null)
+const failed = ref(false)
 const zoom = ref(1)
 const x = ref(0)
 const y = ref(0)
@@ -72,6 +73,7 @@ function move(delta) {
   pointers.clear()
   start = null
   scaleTo(1)
+  failed.value = false
   index.value = (index.value+delta+props.items.length)%props.items.length
   emit('change',index.value)
 }
@@ -108,27 +110,29 @@ onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
-  <dialog ref="dialog" aria-label="相册大图" @cancel.prevent="close" @wheel.prevent
+  <dialog ref="dialog" :class="{article}" :aria-label="article ? '图片预览' : '相册大图'" @cancel.prevent="close" @wheel.prevent
     @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)"
     @keydown.+.prevent="scaleTo(zoom*1.35)" @keydown.-.prevent="scaleTo(zoom/1.35)">
-    <header>
+    <div class="zoom-tools">
       <button aria-label="缩小" :disabled="zoom===1" @click="scaleTo(zoom/1.35)">−</button>
       <button aria-label="恢复原比例" @click="scaleTo(1)">{{Math.round(zoom*100)}}%</button>
       <button aria-label="放大" :disabled="zoom===6" @click="scaleTo(zoom*1.35)">＋</button>
       <button class="close" aria-label="关闭大图" @click="close">×</button>
-    </header>
+    </div>
     <div class="frame" ref="frame" :class="{zoomed:zoom>1}"
       @pointerdown="down" @pointermove="drag" @pointerup="up" @pointercancel="up" @lostpointercapture="up"
       @wheel.prevent="scaleTo(zoom*Math.exp(-clamp($event.deltaY*($event.deltaMode ? .04 : .002),.5)), $event)"
       @dblclick="scaleTo(zoom>1 ? 1 : 2.5,$event)">
-      <img ref="image" :key="photo.src" :src="photo.src" :alt="photo.title" draggable="false"
+      <img ref="image" :key="index" :src="photo.src" :alt="photo.title" draggable="false"
+        @error="failed=true" :class="{failed}"
         :style="{transform:'translate('+x+'px,'+y+'px) scale('+zoom+')'}">
+      <p v-if="failed" role="status">图片加载失败</p>
     </div>
-    <footer>
-      <button aria-label="上一张" @click="move(-1)" :disabled="items.length===1">←</button>
-      <span aria-live="polite">{{photo.title}}　{{index+1}} / {{items.length}}</span>
-      <button aria-label="下一张" @click="move(1)" :disabled="items.length===1">→</button>
-    </footer>
+    <div class="caption">
+      <button v-if="items.length>1" aria-label="上一张" @click="move(-1)">←</button>
+      <span aria-live="polite"><span v-if="photo.title">{{photo.title}}</span> {{index+1}} / {{items.length}}</span>
+      <button v-if="items.length>1" aria-label="下一张" @click="move(1)">→</button>
+    </div>
   </dialog>
 </template>
 
@@ -136,15 +140,22 @@ onUnmounted(() => observer?.disconnect())
 dialog {color:var(--poster-type);background:transparent;border:0;padding:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden}
 dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 dialog::backdrop {background:color-mix(in srgb,var(--poster-paper) 96%,transparent)}
+.article {color:var(--ink)}
+.article::backdrop {background:var(--surface)}
+.failed {visibility:hidden}
+.frame p {grid-area:1/1;pointer-events:none}
+.frame img {grid-area:1/1}
 .frame {display:grid;place-items:center;grid-template:100% / 100%;overflow:hidden;touch-action:none;user-select:none}
 img {max-width:100%;max-height:100%;cursor:zoom-in}
 .zoomed img {cursor:grab}
 .zoomed:active img {cursor:grabbing}
-header,footer {display:flex;align-items:center;justify-content:center;padding:6px 2vw}
-header {padding-top:max(6px,env(safe-area-inset-top))}
-footer {gap:2vw;padding-bottom:max(6px,env(safe-area-inset-bottom));text-align:center;font-size:14px}
+.zoom-tools,.caption {display:flex;align-items:center;justify-content:center;padding:6px 2vw}
+.zoom-tools {padding-top:max(6px,env(safe-area-inset-top))}
+.caption {gap:2vw;padding-bottom:max(6px,env(safe-area-inset-bottom));text-align:center;font-size:14px;min-height:56px}
+.caption>span {display:flex;align-items:center;gap:1em;min-width:0;white-space:nowrap}
+.caption span span {white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 button {font-size:23px;min-width:44px;min-height:44px}
 button:disabled {opacity:.35}
-header button:nth-child(2) {font:16px Georgia;min-width:64px}
+.zoom-tools button:nth-child(2) {font:16px Georgia;min-width:64px}
 .close {position:absolute;right:2vw;font-size:30px}
 </style>
