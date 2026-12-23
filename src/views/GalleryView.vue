@@ -5,6 +5,7 @@ import PrintPage from '../components/PrintPage.vue'
 import { collectAlbums } from '../albums'
 
 const {section} = defineProps({section:Object})
+const emit = defineEmits(['section-title'])
 const albums = collectAlbums(section)
 const album = shallowRef(null)
 const items = computed(() => album.value?.items || [])
@@ -44,6 +45,7 @@ async function enter(book, event) {
     if (book) origin = event.currentTarget.querySelector('.stack').getBoundingClientRect()
     else await fanOut(true)
     album.value = book
+    emit('section-title',book?.title || '')
     await nextTick()
     if (book) {
       back.value?.focus({preventScroll:true})

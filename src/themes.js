@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 // 色样、纸色、文字、辅助文字、强调文字、行星、月亮、左上角、右下角
 const colors = ['swatch','paper','type','accent','highlight','planet','moon','corner','edge']
@@ -44,6 +44,10 @@ let initial
 try { initial = localStorage.getItem(storageKey) } catch {}
 const defaultTheme = themes.find(t => t.id === 'matcha')
 export const theme = ref(themes.find(t => t.id === initial) || defaultTheme)
+const browserColor = document.querySelector('meta[name="theme-color"]')
+watch(theme, item => {
+  if (browserColor) browserColor.content = item.style['--poster-paper']
+}, {immediate:true})
 export function chooseTheme(item) {
   if (theme.value.id === item.id) return
   theme.value = item

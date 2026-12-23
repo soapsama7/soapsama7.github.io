@@ -117,7 +117,7 @@ onUnmounted(() => {
         <span>{{item.label}} ↗</span>
       </a>
     </nav>
-    <button class="explore" aria-label="向下浏览" @click="$emit('explore')">↓</button>
+    <button class="explore" aria-label="向下浏览" @click="$emit('explore')"><span>↓</span></button>
   </main>
 </template>
 
@@ -192,7 +192,7 @@ nav a:is(:hover,:focus-visible):before {scale:1}
   .inks span,nav span {transition:opacity .16s,translate .24s ease-out}
   nav a:before {transition:scale .32s cubic-bezier(.22,.75,.25,1)}
   .explore:before,.explore:after {transition:scale .32s var(--spring)}
-  .explore {animation:hint 2.5s ease-in-out infinite}
+  .explore span {display:block;animation:hint 2.5s ease-in-out infinite}
   @keyframes hint {50%{transform:translateY(4px)}}
 }
 .satellite {
@@ -258,7 +258,7 @@ nav a:is(:hover,:focus-visible):before {scale:1}
   .intro nav a {animation:rise .38s .8s ease-out backwards}
   .intro nav a:nth-child(2) {animation-delay:.88s}
   .intro nav a:nth-child(3) {animation-delay:.96s}
-  .intro .explore {animation:rise .3s 1.1s backwards,hint 2.5s 1.4s ease-in-out infinite}
+  .intro .explore span {animation:rise .3s 1.1s backwards,hint 2.5s 1.4s ease-in-out infinite}
   @keyframes paper-in {from{background-color:color-mix(in srgb,var(--poster-paper) 78%,var(--poster-type))}}
   @keyframes corners {from{scale:1.35;opacity:0}}
   @keyframes frame-in {from{clip-path:inset(-12px 50%)}to{clip-path:inset(-12px)}}

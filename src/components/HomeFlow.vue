@@ -3,7 +3,7 @@ let previousVisit
 </script>
 
 <script setup>
-import { onMounted, onBeforeUnmount, ref, provide } from 'vue'
+import { onMounted, onBeforeUnmount, ref, provide, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import Poster from './Poster.vue'
 import ShelfView from '../views/ShelfView.vue'
@@ -16,6 +16,12 @@ const views = { gallery: GalleryView, links: SectionView }
 const flow = ref(null)
 const active = ref(0)
 const route = useRoute()
+const titles = ref({})
+watchEffect(() => {
+  const section = sections[active.value - 1]
+  const title = titles.value[section?.path] || section?.title || '封面'
+  document.title = title + ' ｜ 夜の手帖'
+})
 const start = sections.findIndex(s => s.path.slice(1) === route.query.section) + 1
 // 浏览器后退时恢复分区和页码；点“封面”新建的历史记录仍从头开始。
 const position = history.state?.position
@@ -88,6 +94,7 @@ onMounted(() => {
     <div v-for="(section,i) in sections" :key="section.path" tabindex="-1"
       class="scene chapter" :data-active="active===i+1 || undefined">
       <component :is="section.path==='/shelf' ? ShelfView : views[section.type] || SectionView"
+        @section-title="titles[section.path]=$event"
         :section="section"/>
       <div class="tail">
         <span>§ {{String(i+1).padStart(2,'0')}}　{{section.title}}</span>

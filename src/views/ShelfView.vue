@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, reactive, ref } from 'vue'
+import { computed, inject, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PrintPage from '../components/PrintPage.vue'
 import ArticleIndex from '../components/ArticleIndex.vue'
@@ -11,6 +11,8 @@ const home = inject('homeFlow', null)
 const router = useRouter()
 const directArchive = route.query.archive === '1'
 const archive = ref(home?.get('archiveOpen') ?? directArchive)
+const emit = defineEmits(['section-title'])
+watch(archive, value => emit('section-title',value ? '归档' : '文集'), {immediate:true})
 const publicFolders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
 const archivedFolders = [...new Set(posts.filter(p => p.archived).map(p => p.volume))]
 const folders = computed(() => archive.value ? archivedFolders : publicFolders)
