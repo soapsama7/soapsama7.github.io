@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { theme } from '../themes'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import { cover, asset } from '../../data/cover'
 import 'highlight.js/styles/github.css'
@@ -62,7 +63,7 @@ function track() {
   }
   const height = document.documentElement.scrollHeight - window.innerHeight
   if (height > 0 && window.scrollY >= height - 1 && headings.value.length) active.value = headings.value.length - 1
-  progress.value = height <= 0 ? 1 : Math.min(1, Math.max(0,window.scrollY / height))
+  progress.value = height <= 0 || window.scrollY >= height - 1 ? 1 : Math.max(0,window.scrollY / height)
 }
 const resize = new ResizeObserver(track)
 onUnmounted(() => {
@@ -123,7 +124,10 @@ onMounted(()=>{
       <button v-if="headings.length" class="toc-toggle" aria-controls="outline" :aria-expanded="expanded" @click="expanded=!expanded">
         ☰ 目录 <small>{{active+1}} / {{headings.length}}</small>
       </button>
-      <i :style="{transform:'scaleX('+progress+')'}"/>
+      <div class="reading-meter" role="progressbar" aria-label="阅读进度"
+        :aria-valuenow="Math.round(progress*100)" :style="{'--ink-color':theme.swatch}">
+        <i :style="{transform:'scaleX('+progress+')'}"/>
+      </div>
     </header>
     <nav v-if="headings.length" v-show="expanded" id="outline" ref="outline" class="chapter-menu" aria-label="本文目录">
       <button v-for="(h,i) in headings" :key="i"

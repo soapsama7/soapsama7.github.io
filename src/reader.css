@@ -41,7 +41,8 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 }
 .reader header a:nth-child(2) {margin-right:auto}
 .reader header button,.reader header a {white-space:nowrap;padding:8px 4px}
-.reader header i {position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--red);transform-origin:left}
+.reading-meter {position:absolute;inset:auto 0 -1px;height:3px;background:var(--line);pointer-events:none}
+.reading-meter i {display:block;height:100%;background:color-mix(in srgb,var(--ink-color) 74%,var(--ink));transform-origin:left}
 .reader button[aria-pressed=true],.reader :is(a,button):hover {color:var(--red)}
 .reader button:disabled {cursor:default;opacity:.5}
 .reader-audio button {position:fixed;bottom:14px;right:14px;padding:8px 12px;color:var(--ink);border:1px solid var(--line);z-index:5}
