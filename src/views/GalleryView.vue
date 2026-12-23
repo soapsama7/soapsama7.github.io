@@ -1,27 +1,25 @@
 <script setup>
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import PrintPage from '../components/PrintPage.vue'
-import { asset } from '../../data/cover'
+import { collectAlbums } from '../albums'
 
 const {section} = defineProps({section:Object})
-const photos = import.meta.glob(['../../data/photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}', '!../../data/photos/maimai/**'], {
-  eager: true, import: 'default'
-})
-// 私人相册只用于本地预览。
-const preview = import.meta.env.DEV && section.path === '/gallery'
-  ? import.meta.glob('@preview/*.jpg', { eager:true, import:'default' }) : {}
-const local = Object.keys(preview).length > 0
-const album = local ? '舞萌手记' : section.desc
+const albums = collectAlbums(section)
+const album = shallowRef(null)
+const items = computed(() => album.value?.items || [])
 const number = n => String(n).padStart(2,'0')
 const size = 5
-const items = Object.entries(local ? preview : photos)
-  .filter(([path]) => local || path.split('/').at(-2) === section.album)
-  .sort(([a],[b]) => Number(b.endsWith('/cover.jpg')) - Number(a.endsWith('/cover.jpg')) || a.localeCompare(b))
-  .map(([,src],i) => ({src, title:album + ' · ' + number(i+1)}))
-if (!local) items.push(...(section.items || []))
-const demo = !items.length && !!section.examples?.length
-if(demo) items.push(...section.examples)
-const src = item => item.src || asset(item.image)
+const pageSize = 4
+const back = ref(null)
+const covers = ref(null)
+async function enter(book) {
+  const previous = album.value
+  selected.value = 0
+  album.value = book
+  await nextTick()
+  if (book) back.value?.focus({preventScroll:true})
+  else covers.value?.querySelectorAll('button')[albums.indexOf(previous) % pageSize]?.focus({preventScroll:true})
+}
 const dialog = ref(null)
 const selected = ref(0)
 async function show(index) {
@@ -30,7 +28,7 @@ async function show(index) {
   dialog.value.showModal()
 }
 function move(delta) {
-  selected.value = (selected.value + delta + items.length) % items.length
+  selected.value = (selected.value + delta + items.value.length) % items.value.length
 }
 let start
 function swipe(event) {
@@ -42,15 +40,32 @@ function swipe(event) {
 }
 </script>
 <template>
-  <PrintPage :section-path="section.path" :title="section.title" subtitle="写真の記録" :total="Math.ceil(items.length/size)">
+  <PrintPage :key="album?.id" :section-path="album ? section.path + '/' + album.id : section.path"
+    :title="section.title" subtitle="写真の記録"
+    :total="album ? Math.ceil(items.length/size) : Math.ceil(albums.length/pageSize)">
     <template #tools>
-      <p class="album-name">{{ album }}<small>{{demo ? '示例插画 · ' : ''}}{{items.length}} 张</small></p>
+      <div class="album-info">
+        <p class="album-name">{{ album?.title || '全部相册' }}
+          <small v-if="album">{{album.date ? album.date + ' · ' : ''}}{{items.length}} 张</small>
+          <small v-else>共 {{albums.length}} 册</small>
+        </p>
+        <button v-if="album" ref="back" class="print-action" @click="enter(null)">← 全部相册</button>
+      </div>
     </template>
     <template #default="{page}">
-      <div v-if="items.length" class="contact-sheet">
-        <button v-for="(item,i) in items.slice((page-1)*size,page*size)" :key="src(item)"
+      <div v-if="!album && albums.length" class="books" ref="covers">
+        <button v-for="book in albums.slice((page-1)*pageSize,page*pageSize)" :key="book.id" @click="enter(book)">
+          <span class="stack">
+            <img v-for="photo in book.items.slice(0,3).reverse()" :key="photo.src" :src="photo.src" alt="" decoding="async">
+          </span>
+          <span class="caption">{{book.title}}<small>{{book.example ? '示例 · ' : ''}}{{book.items.length}} 张</small></span>
+          <span v-if="book.description || book.date" class="description">{{[book.date,book.description].filter(Boolean).join(' · ')}}</span>
+        </button>
+      </div>
+      <div v-else-if="items.length" class="contact-sheet">
+        <button v-for="(item,i) in items.slice((page-1)*size,page*size)" :key="item.src"
           :aria-label="'查看' + item.title" @click="show((page-1)*size+i)">
-          <img :src="src(item)" alt="" decoding="async">
+          <img :src="item.src" alt="" decoding="async">
           <b aria-hidden="true">{{number((page-1)*size+i+1)}}</b>
         </button>
       </div>
@@ -62,7 +77,7 @@ function swipe(event) {
     @touchend="swipe" @touchcancel="start = null"
     @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)" @click.self="dialog.close()">
     <button class="close" aria-label="关闭大图" @click="dialog.close()">×</button>
-    <img :src="src(items[selected])" :alt="items[selected].title">
+    <img :src="items[selected].src" :alt="items[selected].title">
     <div>
       <button aria-label="上一张" @click="move(-1)" :disabled="items.length===1">←</button>
       <span aria-live="polite">{{items[selected].title}}　{{selected+1}} / {{items.length}}</span>
@@ -71,6 +86,36 @@ function swipe(event) {
   </dialog>
 </template>
 <style scoped>
+.books {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4vh 4vw;padding:12px 1vw;align-items:start}
+.books button {padding:0;text-align:left;min-width:0}
+.books button:only-child {grid-column:1/-1;justify-self:center;width:min(78%,340px)}
+.stack {display:block;position:relative;height:clamp(138px,32dvh,335px);margin:0 4% 22px;transform:rotate(-2deg)}
+.books:has(button:nth-child(3)) .stack {height:clamp(96px,17vh,190px);margin-bottom:14px}
+.books button:nth-child(even) .stack {transform:rotate(2deg)}
+.stack img {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+  border:clamp(4px,.5vw,8px) solid #fffdf3;box-shadow:0 3px 10px #16241225;transform-origin:50% 85%}
+.stack img:nth-last-child(2) {transform:rotate(5deg)}
+.stack img:nth-last-child(3) {transform:rotate(-5deg)}
+.caption {display:flex;align-items:baseline;justify-content:space-between;gap:6px;letter-spacing:.1em;font-size:clamp(16px,1.35vw,21px);overflow-wrap:anywhere}
+.caption small,.description {font-size:13px;letter-spacing:.04em;color:var(--mint)}
+.caption small {white-space:nowrap}
+.description {display:block;margin-top:7px;line-height:1.6;overflow-wrap:anywhere}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .stack img {transition:transform .35s ease}
+  .books button:is(:hover,:focus-visible) img:nth-last-child(2) {transform:rotate(11deg)}
+  .books button:is(:hover,:focus-visible) img:nth-last-child(3) {transform:rotate(-10deg)}
+  .books button:is(:hover,:focus-visible) img:last-child {transform:translateY(-5px)}
+}
+@media(max-width:850px) {
+  .stack {height:min(26dvh,28vw)}
+  .caption {display:grid}
+  .caption small,.description {font-size:12px}
+}
+@media(max-width:579px) {
+  .stack {height:min(25dvh,48vw)}
+  .books {padding-top:32px}
+}
+
 .album-name {letter-spacing:.16em;margin:18px 0;font-size:18px}
 .album-name small {display:block;color:var(--mint);margin-top:10px;font-size:13px}
 .contact-sheet {
@@ -91,7 +136,8 @@ function swipe(event) {
   .contact-sheet button:is(:hover,:focus-visible) img {transform:scale(1.045)}
 }
 @media(max-width:579px) {
-  .album-name {float:right;font-size:16px;text-align:right}
+  .album-info {float:right;text-align:right}
+  .album-info .album-name {margin:4px 0;font-size:16px;text-align:right}
   .contact-sheet {height:clamp(265px,47dvh,440px);grid-template-columns:1.75fr 1fr 1fr}
 }
 dialog {color:var(--poster-type);background:transparent;border:0;padding:0;max-width:94vw;touch-action:pan-y pinch-zoom}
