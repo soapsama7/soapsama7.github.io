@@ -65,6 +65,9 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader .prose table {font-size:.95em}
 .reader .prose :is(th,td) {border-color:var(--line)}
 .reader .prose img {border:0;margin-inline:auto}
+.reader .prose .katex {font-size:1.07em}
+.reader .prose .katex-block {overflow-x:auto;padding:.4em 0}
+.reader .prose .katex-display {width:max-content;min-width:100%;margin:.4em 0}
 .reader .prose :is(code,pre) {background:var(--code)}
 .reader .prose pre {border:1px solid var(--line);line-height:1.65;tab-size:4}
 .reader .prose pre code {font-size:.86em}

@@ -6,6 +6,7 @@ import { theme } from '../themes'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import { cover, asset } from '../../data/cover'
 import 'highlight.js/styles/github.css'
+import 'katex/dist/katex.min.css'
 import '../reader.css'
 
 const route = useRoute()
