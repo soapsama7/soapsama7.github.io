@@ -3,6 +3,7 @@ import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'v
 import { readPosition, savePosition } from '../utils/reading'
 import { useRoute } from 'vue-router'
 import { theme } from '../themes'
+import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import { cover, asset } from '../../data/cover'
 import 'highlight.js/styles/github.css'
@@ -19,6 +20,7 @@ const back = post?.archived
   ? { name:'archive', query:{volume,p:page} }
   : { name:'volume', params:{volume}, query:{p:page} }
 const article = ref(null)
+const viewer = ref(null)
 const headings = ref([])
 const expanded = ref(false)
 const active = ref(0)
@@ -154,6 +156,19 @@ onMounted(()=>{
   }
   readPosition({volume, slug}).open.forEach(i => openBlocks.add(i))
   article.value.querySelectorAll('pre').forEach(decorateCode)
+  const pictures = [...article.value.querySelectorAll('img')].filter(img => !img.closest('a'))
+  pictures.forEach((img, i) => {
+    img.tabIndex = 0
+    img.setAttribute('role', 'button')
+    img.setAttribute('aria-label', '放大图片 ' + (img.alt || i+1))
+    img.onclick = () => viewer.value.open(pictures, i)
+    img.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        img.click()
+      }
+    }
+  })
   track()
 })
 </script>
@@ -202,5 +217,6 @@ onMounted(()=>{
       </template>
       <h1 v-else>找不到这一页</h1>
     </div>
+    <ImageViewer ref="viewer"/>
   </main>
 </template>

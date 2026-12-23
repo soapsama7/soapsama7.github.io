@@ -65,6 +65,8 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader .prose table {font-size:.95em}
 .reader .prose :is(th,td) {border-color:var(--line)}
 .reader .prose img {border:0;margin-inline:auto}
+.reader .prose img[role=button] {cursor:zoom-in}
+html:has(.reader dialog[open]),body:has(.reader dialog[open]) {overflow:hidden}
 .reader .prose .katex {font-size:1.07em}
 .markdown-alert {
   --tone:var(--teal);
