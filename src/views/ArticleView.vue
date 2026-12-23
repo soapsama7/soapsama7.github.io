@@ -175,7 +175,7 @@ onMounted(()=>{
 
 <template>
   <main class="reader" :class="{dark, transparent, wide}" @keydown.esc="expanded=false">
-    <img v-if="transparent" class="reader-scenery" :src="asset(cover.background)" :style="{objectPosition: cover.position}" alt="">
+    <img v-if="transparent" class="reader-scenery" :src="asset(cover.readerBackground)" :style="{objectPosition: cover.position}" alt="">
     <header ref="toolbar">
       <RouterLink :to="back">← {{post?.archived ? '归档' : '文集'}}</RouterLink>
       <RouterLink to="/">封面</RouterLink>

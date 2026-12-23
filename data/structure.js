@@ -5,10 +5,10 @@ export const contents = [
   { title: '相册', path: '/gallery', tab: '#96acae', desc: '沿途的风景', type: 'gallery', album: '手帐',
     items: [],
     examples: [
-      { image: 'cover/station.webp', title: '暮色中的站台' },
-      { image: 'journal/coast.webp', title: '海边道口' },
-      { image: 'journal/cafe.webp', title: '雨巷书店' },
-      { image: 'cover/room.webp', title: '雨夜书房' }
+      { image: 'images/cover/station.webp', title: '暮色中的站台' },
+      { image: 'images/journal/coast.webp', title: '海边道口' },
+      { image: 'images/journal/cafe.webp', title: '雨巷书店' },
+      { image: 'images/cover/room.webp', title: '雨夜书房' }
     ]
   },
   { title: '友链', path: '/friends', tab: '#dfb879', desc: '偶然路过的站点', type: 'links',

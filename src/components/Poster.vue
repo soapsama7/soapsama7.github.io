@@ -113,14 +113,7 @@ onUnmounted(() => {
     <nav aria-label="外部链接">
       <a v-for="item in socials.filter(s => s.url)" :key="item.label" :href="item.url"
         target="_blank" rel="noopener noreferrer" :aria-label="item.label">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path v-if="item.icon==='github'" fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.11 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.07.78 2.16v3.13c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/>
-          <g v-else fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
-            <g v-if="item.icon==='bilibili'"><rect x="2" y="6" width="20" height="15" rx="4"/><path d="m7 2 4 4m6-4-4 4M8 12v3m8-3v3"/></g>
-            <path v-else-if="item.icon==='music'" d="M9 17V6l12-3v11M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
-            <path v-else d="M4 20 20 4M5 4h15v15"/>
-          </g>
-        </svg>
+        <i aria-hidden="true" :style="{maskImage:'url(' + asset('images/logos/' + (item.icon || 'link') + '.svg') + ')'}"/>
         <span>{{item.label}} ↗</span>
       </a>
     </nav>
@@ -132,7 +125,7 @@ onUnmounted(() => {
 .poster {position:absolute;inset:0;background:var(--poster-paper);color:var(--poster-type);isolation:isolate;overflow:hidden}
 .poster:before,.poster:after {content:"";position:absolute;pointer-events:none;z-index:-1}
 .poster:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
-.poster:after {inset:0;z-index:3;background:url('../paper-grain.svg') repeat;opacity:.105}
+.poster:after {inset:0;z-index:3;background:url('/images/cover/paper-grain.svg') repeat;opacity:.105}
 .proof {position:absolute;inset:clamp(9px,1.35vmin,18px);outline:1px solid color-mix(in srgb,currentColor 38%,transparent);pointer-events:none;z-index:-1}
 .proof svg {position:absolute;width:32px;height:32px;opacity:.85}
 .proof svg:nth-child(odd) {left:-10px}
@@ -174,7 +167,7 @@ h1 span:last-child:not(:only-child):after {left:1em;background:var(--poster-acce
 nav {position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:22px;align-items:center}
 nav:before,nav:after {content:'';width:clamp(35px,6vw,90px);border-top:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent)}
 nav a {position:relative;padding:10px;display:block;isolation:isolate}
-nav svg {width:24px;height:24px}
+nav i {display:block;width:24px;height:24px;background:currentColor;mask: center / contain no-repeat}
 .inks span,nav span {position:absolute;white-space:nowrap;font:12px/1.5 Arial,sans-serif;padding:4px 9px;background:var(--poster-type);color:var(--poster-paper);opacity:0;pointer-events:none}
 nav span {bottom:calc(100% + 5px);left:50%;translate:-50% 6px;letter-spacing:.08em}
 nav a:before {

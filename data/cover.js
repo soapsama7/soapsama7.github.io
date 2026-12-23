@@ -3,17 +3,18 @@
 export const cover = {
   // poster 为平面版，改成 journal 可恢复原来的手帐扉页
   layout: 'poster',
-  posterImage: '', // 可选，例如 'cover/my-picture.jpg'，留空只使用版式和色块
-  background: 'cover/room.webp',
+  posterImage: '', // 可选，例如 'images/cover/my-picture.jpg'，留空只使用版式和色块
+  readerBackground: 'images/reader/background.webp',
+  background: 'images/cover/room.webp',
   position: 'center center',
   mobilePosition: '12% center',
   shade: 0.08,          // 背景压暗程度 0～1
-  paper: 'cover/paper.webp',
+  paper: 'images/cover/paper.webp',
   opacity: 0.95,        // 纸张不透明度 0～1
-  photo: 'cover/station.webp',
+  photo: 'images/cover/station.webp',
   photoPosition: 'center',
-  leftArt: 'cover/flower.webp',
-  rightArt: 'cover/train.webp',
+  leftArt: 'images/cover/flower.webp',
+  rightArt: 'images/cover/train.webp',
   quote: '夜が明けるまで、もう少しだけ。'
 }
 
