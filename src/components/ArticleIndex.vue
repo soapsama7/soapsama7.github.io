@@ -1,15 +1,25 @@
 <script setup>
+import { computed } from 'vue'
 import { formatDate } from '../utils/posts'
-defineProps({list:Array, page:Number, archive:Boolean})
+import { readPosition } from '../utils/reading'
+const props = defineProps({list:Array, page:Number, archive:Boolean})
+const rows = computed(() => props.list.slice((props.page-1)*5,props.page*5).map(post => {
+  const {ratio} = readPosition(post)
+  return {post, percent:ratio ? Math.max(1,Math.min(99,Math.round(ratio*100))) : 0}
+}))
 </script>
 
 <template>
   <ol class="entries">
-    <li v-for="(post,i) in list.slice((page-1)*5,page*5)" :key="post.slug" :style="{'--order':i}">
+    <li v-for="({post,percent},i) in rows" :key="post.volume+'/'+post.slug" :style="{'--order':i}">
       <RouterLink :to="{name:'article',params:{volume:post.volume,slug:post.slug}}">
         <span class="number">{{archive ? formatDate(post.date).slice(0,4) : String((page-1)*5+i+1).padStart(2,'0')}}</span>
         <h2><b v-if="!archive && post.pinned">置顶</b><span>{{post.title}}</span></h2>
-        <time>{{archive ? formatDate(post.date).slice(5) : formatDate(post.date)}}</time>
+        <div class="meta">
+          <time>{{archive ? formatDate(post.date).slice(5) : formatDate(post.date)}}</time>
+          <small v-if="percent">读至 {{percent}}%</small>
+        </div>
+        <i v-if="percent" aria-hidden="true" :style="{width:percent+'%'}"/>
         <p v-if="!archive && post.summary" :title="post.summary">{{post.summary}}</p>
       </RouterLink>
     </li>
@@ -19,6 +29,7 @@ defineProps({list:Array, page:Number, archive:Boolean})
 <style scoped>
 .entries {list-style:none;padding:0;margin:0;container-type:inline-size}
 a {
+  position:relative;
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;
   gap:5px clamp(12px,3cqw,22px);padding:clamp(12px,2vh,20px) 0;border-bottom:1px solid var(--rule)
 }
@@ -28,6 +39,9 @@ h2 span {background:linear-gradient(var(--rose),var(--rose)) left bottom/0 1px n
 a:is(:hover,:focus-visible) h2 span {background-size:100% 1px}
 b {color:var(--rose);font-size:13px;margin-right:10px}
 time {font:13px var(--mono);color:var(--mint)}
+.meta {display:grid;gap:5px;text-align:right;white-space:nowrap}
+.meta small {color:var(--rose);font-size:12px}
+i {position:absolute;bottom:-1px;left:0;height:1px;background:var(--rose)}
 p {
   grid-column:2/-1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   font:14px/1.7 var(--serif);color:color-mix(in srgb,var(--ink) 75%,transparent)

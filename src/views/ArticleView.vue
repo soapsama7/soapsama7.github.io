@@ -230,13 +230,17 @@ onMounted(()=>{
         </div>
         <article class="prose" :style="{fontSize:size+'px'}" ref="article" v-html="post.html"/>
         <div class="end-mark" aria-label="全文完">✦</div>
-        <footer v-if="list[index-1] || list[index+1]">
-          <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
-            <RouterLink v-if="p" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
-              {{ i ? '下一篇 →' : '← 上一篇' }}<br>{{p.title}}
-            </RouterLink>
-            <span v-else/>
-          </template>
+        <footer>
+          <nav v-if="list.length>1" aria-label="相邻文章">
+            <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
+              <RouterLink v-if="p" :class="{next:i}" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
+                <small>{{ i ? '下一篇 →' : '← 上一篇' }}</small>
+                <span>{{p.title}}</span>
+                <time>{{formatDate(p.date)}}</time>
+              </RouterLink>
+            </template>
+          </nav>
+          <RouterLink class="return-list" :to="back">返回{{post.archived ? '归档' : '文集'}}　↩</RouterLink>
         </footer>
       </template>
       <h1 v-else>找不到这一页</h1>

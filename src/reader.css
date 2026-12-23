@@ -124,8 +124,19 @@ html:has(.reader dialog[open]),body:has(.reader dialog[open]) {overflow:hidden}
   padding:0 .85em;margin-right:1em;border-right:1px solid var(--line);user-select:none
 }
 .reader .prose pre.folded {max-height:calc(12lh + 26px);box-sizing:border-box;overflow-y:clip;overflow-x:clip}
-.reader footer {display:flex;justify-content:space-between;gap:2em;border-top:1px solid var(--line);padding-top:1.5em;line-height:1.85}
-.reader footer a:last-child {text-align:right}
+.reader footer {line-height:1.65;text-align:center}
+.reader footer nav {display:grid;grid-template-columns:1fr 1fr;gap:2rem;text-align:left}
+.reader footer nav a {display:grid;align-content:start;gap:6px;border-top:1px solid var(--line);padding:18px 0;min-width:0}
+.reader footer .next {grid-column:2;text-align:right}
+.reader footer small,.return-list {color:var(--teal);letter-spacing:.1em}
+.reader footer time {color:var(--muted);font:12px var(--mono)}
+.reader .return-list {display:inline-block;font-size:15px;padding:12px 20px}
+.reader footer nav a:is(:hover,:focus-visible) {border-color:currentColor}
+@media(max-width:560px) {
+  .reader footer nav {grid-template-columns:1fr;gap:0}
+  .reader footer .next {grid-column:auto;padding-right:45px}
+  .reader-body {padding-bottom:max(92px,12vh)}
+}
 @media(max-width:720px) {
   .reader {--bar:84px}
   .reader header {display:grid;grid-template-columns:auto auto 1fr auto auto;gap:0 9px;padding:0 14px;font-size:13px}
