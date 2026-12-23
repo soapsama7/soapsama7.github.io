@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
-import { savePosition } from '../utils/reading'
+import { readPosition, savePosition } from '../utils/reading'
 import { useRoute } from 'vue-router'
 import { theme } from '../themes'
 import { getPost, formatDate, postsOf } from '../utils/posts'
@@ -91,10 +91,44 @@ function jump(h) {
   if (!canDock.matches || wide.value) expanded.value = false
   h.scrollIntoView({block:'start'})
 }
-async function copy(event) {
-  const button = event.target.closest('button.copy')
-  if (!button) return
-  const code = button.nextElementSibling.querySelector('code')
+function decorateCode(pre, index) {
+  const code = pre.querySelector('code')
+  if (!code) return
+  const lines = code.textContent.replace(/\n$/, '').split('\n').length
+  const language = [...code.classList].find(c => c.startsWith('language-'))?.slice(9)
+  const bar = document.createElement('div')
+  bar.className = 'code-bar'
+  const label = document.createElement('span')
+  label.textContent = (language || 'text') + ' · ' + lines + ' 行'
+  bar.append(label)
+  pre.dataset.numbers = Array.from({length:lines}, (_, i) => i + 1).join('\n')
+  pre.id = 'snippet-' + index
+  if (lines > 20) {
+    const fold = document.createElement('button')
+    fold.setAttribute('aria-controls', pre.id)
+    function render() {
+      const open = openBlocks.has(index)
+      pre.classList.toggle('folded', !open)
+      fold.setAttribute('aria-expanded', String(open))
+      fold.textContent = open ? '收起' : '展开全部'
+    }
+    fold.onclick = () => {
+      if (openBlocks.has(index)) openBlocks.delete(index)
+      else openBlocks.add(index)
+      render()
+      track()
+      remember()
+    }
+    render()
+    bar.append(fold)
+  }
+  const button = document.createElement('button')
+  button.textContent = '复制'
+  button.onclick = () => copy(button, code)
+  bar.append(button)
+  pre.before(bar)
+}
+async function copy(button, code) {
   try {
     await navigator.clipboard.writeText(code.textContent)
     button.textContent = '已复制'
@@ -117,12 +151,9 @@ onMounted(()=>{
     updateDock()
     track()
   }
-  for (const pre of article.value.querySelectorAll('pre')) {
-    const button = document.createElement('button')
-    button.className = 'copy'
-    button.textContent = '复制'
-    pre.before(button)
-  }
+  readPosition({volume, slug}).open.forEach(i => openBlocks.add(i))
+  article.value.querySelectorAll('pre').forEach(decorateCode)
+  track()
 })
 </script>
 
@@ -158,7 +189,7 @@ onMounted(()=>{
           {{formatDate(post.date)}}
           <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:post.archived ? '/archive' : '/shelf',query:{tag}}"> #{{tag}}</RouterLink>
         </div>
-        <article class="prose" :style="{fontSize:size+'px'}" ref="article" @click="copy" v-html="post.html"/>
+        <article class="prose" :style="{fontSize:size+'px'}" ref="article" v-html="post.html"/>
         <footer>
           <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
             <RouterLink v-if="p" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">

@@ -74,7 +74,22 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader.dark pre :is(.hljs-attr,.hljs-number,.hljs-variable) {color:#9acaff}
 .reader.dark pre :is(.hljs-string,.hljs-regexp,.hljs-symbol) {color:#abe1cf}
 .reader.dark pre .hljs-comment {color:#a0adbe}
-.reader .copy {display:block;margin:0 0 4px auto;color:var(--muted);font-size:14px}
+.reader .code-bar {
+  display:flex;align-items:center;gap:12px;padding:0 14px;font-size:13px;
+  color:var(--muted);background:var(--code);border:1px solid var(--line);border-bottom:0
+}
+.reader .code-bar span {margin-right:auto;text-transform:uppercase;letter-spacing:.06em;overflow-wrap:anywhere}
+.reader .code-bar button {white-space:nowrap;padding:7px 0;color:var(--teal)}
+.reader .prose pre[data-numbers] {
+  display:flex;align-items:flex-start;font-size:.86em;padding:12px 14px 12px 0;
+  font-family:Consolas,monospace;white-space:pre
+}
+.reader .prose pre[data-numbers] code {font:inherit;flex:none;white-space:pre}
+.reader pre[data-numbers]::before {
+  content:attr(data-numbers);flex:none;text-align:right;color:var(--muted);
+  padding:0 .85em;margin-right:1em;border-right:1px solid var(--line);user-select:none
+}
+.reader .prose pre.folded {max-height:calc(12lh + 26px);box-sizing:border-box;overflow-y:clip;overflow-x:clip}
 .reader footer {display:flex;justify-content:space-between;gap:2em;border-top:1px solid var(--line);padding-top:1.5em;line-height:1.85}
 .reader footer a:last-child {text-align:right}
 @media(max-width:720px) {
