@@ -60,10 +60,10 @@ onUnmounted(() => {
           </pattern>
           <path id="star" d="M0 -15Q1 -1 11 0Q1 1 0 15Q-1 1 -11 0Q-1 -1 0 -15"/>
         </defs>
-        <circle cx="500" cy="270" r="217" fill="none" stroke="var(--poster-accent)" stroke-opacity=".6"/>
+        <circle class="rim" cx="500" cy="270" r="217" fill="none" stroke="var(--poster-accent)" stroke-opacity=".6"/>
         <circle cx="500" cy="270" r="209" fill="none" stroke="currentColor" stroke-dasharray="1 10" opacity=".65"/>
         <circle class="dial" cx="500" cy="270" r="226" fill="none" stroke="var(--poster-accent)" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
-        <g transform="translate(99 0)" fill="var(--poster-moon)">
+        <g class="moon" transform="translate(99 0)" fill="var(--poster-moon)">
           <path id="crescent" d="M536 80a194 194 0 0 1 0 380A222 222 0 0 0 536 80"/>
           <use href="#crescent" x="8" y="1" fill="var(--poster-planet)" opacity=".3"/>
           <path fill="url(#dots)" opacity=".65" d="M536 80a194 194 0 0 1 0 380A208 208 0 0 0 536 80"/>
@@ -107,7 +107,7 @@ onUnmounted(() => {
         </g>
       </svg>
       <h1 :lang="/[ぁ-ヿ]/.test(lines.join('')) ? 'ja' : undefined" :style="{fontSize:size}">
-        <span v-for="(line,i) in lines" :key="i">{{line}}</span>
+        <span v-for="(line,i) in lines" :key="i" :style="{'--line': Math.min(i, 3)}">{{line}}</span>
       </h1>
     </div>
     <nav aria-label="外部链接">
@@ -222,13 +222,39 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
   .stars g:nth-child(4) use {animation-delay:-4.5s}
   .plane {animation:float 4s ease-in-out infinite alternate}
   .orbit ellipse {animation:drift 16s linear infinite}
-  .intro .flight>g {animation:arrive 1.2s cubic-bezier(.24,.75,.32,1) both}
-  .intro .orbit {animation:trace 1.1s ease-out both}
-  .intro h1 span {animation:unfold .75s ease-out both}
-  .intro h1 span+span {animation-delay:.15s}
-  .intro nav a {animation:rise .52s .5s ease-out backwards}
-  .intro nav a:nth-child(2) {animation-delay:.58s}
-  .intro nav a:nth-child(3) {animation-delay:.66s}
+  /* 入场用独立的 scale / translate，保留 SVG 定位和指针视差。 */
+  .intro {animation:paper-in .32s ease-out backwards}
+  .intro:before {animation:corners .48s ease-out backwards}
+  .intro .proof {animation:frame-in .55s .05s ease-out backwards}
+  .intro .rim {animation:draw-ring .72s .14s ease-out backwards}
+  .intro .dial {animation:turn 96s linear infinite reverse, ink-in .5s .25s backwards}
+  .intro .sky svg>circle:nth-of-type(2),.intro .arc {animation:ink-in .42s .32s backwards}
+  .intro .planet,.intro .moon,.intro .stars {
+    transform-box:fill-box;transform-origin:center;
+    animation:stamp .52s .23s cubic-bezier(.2,.8,.28,1.22) backwards
+  }
+  .intro .moon {animation-delay:.32s}
+  .intro .stars {animation-delay:.48s}
+  .intro .flight>g {animation:arrive .94s .23s cubic-bezier(.24,.75,.32,1) backwards}
+  .intro .orbit {animation:trace .86s .22s ease-out backwards}
+  .intro h1 span {animation:unfold .56s calc(.4s + var(--line) * .13s) ease-out backwards}
+  .intro .margin-note,.intro .inks {animation:ink-in .35s .72s backwards}
+  .intro .inks button {animation:stamp .32s .74s ease-out backwards}
+  .intro .inks button:nth-child(2) {animation-delay:.79s}
+  .intro .inks button:nth-child(3) {animation-delay:.84s}
+  .intro .inks button:nth-child(4) {animation-delay:.89s}
+  .intro .inks button:nth-child(5) {animation-delay:.94s}
+  :global(.stage:has(.poster.intro) > .music) {animation:rise .4s .7s ease-out backwards}
+  .intro nav a {animation:rise .38s .8s ease-out backwards}
+  .intro nav a:nth-child(2) {animation-delay:.88s}
+  .intro nav a:nth-child(3) {animation-delay:.96s}
+  .intro .explore {animation:rise .3s 1.1s backwards,hint 2.5s 1.4s ease-in-out infinite}
+  @keyframes paper-in {from{background-color:color-mix(in srgb,var(--poster-paper) 78%,var(--poster-type))}}
+  @keyframes corners {from{scale:1.35;opacity:0}}
+  @keyframes frame-in {from{clip-path:inset(-12px 50%)}to{clip-path:inset(-12px)}}
+  @keyframes draw-ring {from{stroke-dasharray:0 1364}to{stroke-dasharray:1364 1364}}
+  @keyframes ink-in {from{opacity:0}}
+  @keyframes stamp {from{opacity:0;scale:.55}}
   @keyframes revolve {
     from {offset-distance:0%}
     4%,25%,56%,76% {opacity:1}
@@ -249,7 +275,10 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
   @keyframes rise {from{opacity:0;transform:translateY(8px)}}
   @keyframes float {to{transform:translate(5px,-8px) rotate(4deg)}}
   @keyframes drift {to{stroke-dashoffset:-240}}
-  @keyframes unfold {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  @keyframes unfold {
+    from{clip-path:inset(-10% 100% -10% -5%);translate:0 .22em;opacity:0}
+    to{clip-path:inset(-10% -5%);translate:0 0;opacity:1}
+  }
 }
 @media(max-aspect-ratio:4/5) {
   .arc {font-size:17px;letter-spacing:4px}
