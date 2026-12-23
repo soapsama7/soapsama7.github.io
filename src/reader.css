@@ -52,8 +52,8 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .article-date {display:flex;align-items:center;gap:12px;color:var(--teal);font:600 13px var(--mono);letter-spacing:.13em;margin-bottom:16px}
 .article-date:before {content:'';width:34px;height:3px;background:currentColor}
 .reader .byline {display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;line-height:1.8;padding-bottom:25px;margin-bottom:2.2em;border-bottom:1px solid var(--line)}
-.byline span+span:before {content:'·';margin-right:14px}
-.reader .byline a {color:var(--teal);background:color-mix(in srgb,currentColor 8%,transparent);padding:1px 8px;border-radius:3px}
+.byline span:nth-child(2):before {content:'·';margin-right:14px}
+.reader .byline .article-tag {color:var(--teal);background:color-mix(in srgb,currentColor 8%,transparent);padding:1px 8px;border-radius:3px}
 .end-mark {display:flex;justify-content:center;align-items:center;gap:14px;margin:4em auto 2em;color:var(--teal)}
 .end-mark:before,.end-mark:after {content:'';width:54px;height:1px;background:var(--line)}
 .chapter-menu {position:fixed;right:clamp(10px,4vw,76px);top:var(--bar);max-height:65dvh;overflow:auto;

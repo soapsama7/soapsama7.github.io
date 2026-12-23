@@ -38,7 +38,6 @@ export const posts = Object.entries(modules)
       date: data.published || '',
       time: toTime(data.published),
       summary: data.description || '',
-      cover: typeof data.cover === 'string' ? data.cover.trim() : '',
       tags: toList(data.tags),
       also: toList(data.volumes), // 除主册外还收在哪几册
       draft: String(data.draft) === 'true',
@@ -49,16 +48,9 @@ export const posts = Object.entries(modules)
   .filter((post) => !post.draft)
   .sort((a, b) => b.time - a.time) // 新的在前
 
-// 归档保留原时间线。公开文集先排除归档，再处理分类、置顶和搜索。
+// 归档保留原时间线。公开文集先排除归档，再处理分类和置顶。
 export const published = posts.filter(p => !p.archived)
   .sort((a,b) => Number(b.pinned) - Number(a.pinned))
-
-export function matchesText(post, query) {
-  const term = query.trim().toLowerCase()
-  if (!term) return true
-  return [post.title, post.summary, post.date, post.volume, ...post.tags,
-    post.html.replace(/<[^>]+>/g, ' ')].join(' ').toLowerCase().includes(term)
-}
 
 // 按主册 + slug 找一篇。地址里带着册名，所以不会有歧义
 export function getPost (volume, slug) {

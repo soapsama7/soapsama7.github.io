@@ -226,7 +226,7 @@ onMounted(()=>{
         <div class="byline">
           <span>{{words.toLocaleString()}} 字</span>
           <span>约 {{Math.max(1, Math.ceil(words / 350))}} 分钟</span>
-          <RouterLink v-for="tag in post.tags" :key="tag" :to="{path:post.archived ? '/archive' : '/shelf',query:{tag}}"> #{{tag}}</RouterLink>
+          <span v-for="tag in post.tags" :key="tag" class="article-tag">#{{tag}}</span>
         </div>
         <article class="prose" :style="{fontSize:size+'px'}" ref="article" v-html="post.html"/>
         <div class="end-mark" aria-label="全文完">✦</div>
