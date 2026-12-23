@@ -2,7 +2,7 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { readPosition, savePosition } from '../utils/reading'
 import { useRoute } from 'vue-router'
-import { theme, themes, chooseTheme } from '../themes'
+import { theme } from '../themes'
 import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import { cover, asset } from '../../data/cover'
@@ -208,13 +208,6 @@ onMounted(()=>{
       <button v-if="headings.length" class="toc-toggle" aria-controls="outline" :aria-expanded="expanded" @click="expanded=!expanded">
         ☰ 目录 <small>{{active+1}} / {{headings.length}}</small>
       </button>
-      <label class="reader-palette">
-        <i :style="{background:theme.swatch}" aria-hidden="true"/>
-        <select aria-label="主题配色" :value="theme.id"
-          @change="chooseTheme(themes.find(item => item.id === $event.target.value))">
-          <option v-for="item in themes" :key="item.id" :value="item.id">{{item.name}}</option>
-        </select>
-      </label>
       <div class="reading-meter" role="progressbar" aria-label="阅读进度"
         :aria-valuenow="Math.round(progress*100)" :style="{'--ink-color':theme.swatch}">
         <i :style="{transform:'scaleX('+progress+')'}"/>
