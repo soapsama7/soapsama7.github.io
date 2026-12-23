@@ -28,6 +28,7 @@ function flip(step) {
   }
   else router.push({query:{...route.query,p}})
 }
+defineExpose({ goToPage: target => flip(target - page.value) })
 function keys(e) {
   if(home && !sheet.value.closest('[data-active]')) return
   if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
