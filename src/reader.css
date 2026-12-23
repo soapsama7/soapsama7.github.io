@@ -2,13 +2,10 @@
 html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader-root {background:#fbfaf7}
 .reader {
-  --surface:#fbfaf7;
-  --ink:#253142;
-  --muted:#665e57;
-  --line:#dcd9d3;
-  --code:#f0efec;
-  --teal:#206666;
-  --red:#9a4536;
+  --ink:color-mix(in srgb,var(--teal) 26%,light-dark(#191e23,#f6f6f6));
+  --muted:color-mix(in srgb,var(--ink) 77%,var(--surface));
+  --line:color-mix(in srgb,var(--teal) 23%,var(--surface));
+  --code:color-mix(in srgb,var(--surface) 94%,var(--teal));
   --bar:60px;
   color-scheme:light;
   min-height:100dvh;
@@ -18,13 +15,16 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 }
 .reader.dark {
   color-scheme:dark;
-  --surface:#181d25;
-  --ink:#e0e4e9;
-  --muted:#bec5d1;
-  --line:#394452;
-  --code:#10151c;
-  --teal:#89d3cc;
-  --red:#f2aa93;
+  --code:color-mix(in srgb,var(--surface) 72%,black);
+}
+.reader-palette {display:flex;align-items:center;gap:5px;color:var(--teal);white-space:nowrap}
+.reader-palette i {width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.reader-palette select {border:0;background:transparent;color:inherit;font:inherit;padding:7px 0;cursor:pointer}
+.reader-palette option {background:var(--surface);color:var(--ink)}
+@media(prefers-reduced-motion:no-preference) {
+  .reader,.reader header,.reader .chapter-menu,.reader .reader-palette i,.reader .prose pre,.reader .prose code,.reader .code-bar {
+    transition:background-color .36s,color .36s,border-color .36s
+  }
 }
 .reader-scenery {
   position:fixed;inset:0;width:100%;height:100%;object-fit:cover;
@@ -126,7 +126,8 @@ html:has(.reader dialog[open]),body:has(.reader dialog[open]) {overflow:hidden}
 @media(max-width:720px) {
   .reader {--bar:84px}
   .reader header {display:grid;grid-template-columns:auto auto 1fr auto auto;gap:0 9px;padding:0 14px;font-size:13px}
-  .reader header :nth-child(2) {grid-column:2 / 4}
+  .reader header>a:nth-child(2) {grid-column:2 / 4}
+  .reader-palette {grid-row:2;grid-column:3;justify-self:center}
   .reader header button:nth-child(4) {grid-row:1;grid-column:4}
   .reader header button:nth-child(5) {grid-row:1;grid-column:5}
   .reader header button:nth-child(6) {grid-row:2;grid-column:1}

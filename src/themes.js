@@ -15,6 +15,19 @@ if (window.CSS?.registerProperty) {
     }
   }
 }
+// 阅读页使用柔和纸色。每组依次为亮色和深色下的纸色、主色、强调色。
+const readerPalettes = {
+  night:  ['#f1f3fa','#364f83','#97445a','#181f32','#a8c9ff','#ffa9ad'],
+  sunset: ['#fff3e6','#934721','#933653','#30202a','#ffc184','#ffabbc'],
+  sky:    ['#edf8ff','#136484','#9a462c','#122834','#85d7fc','#ffb493'],
+  matcha: ['#f4f7e9','#396338','#91442e','#1c291f','#b0d991','#ffb092'],
+  sakura: ['#fff2f5','#91395e','#74458c','#30202c','#ffafce','#dbb7ff']
+}
+function readerStyle(id) {
+  const p = readerPalettes[id] || readerPalettes.matcha
+  return Object.fromEntries(['surface','teal','red'].map((key,i) =>
+    ['--'+key, 'light-dark('+p[i]+','+p[i+3]+')']))
+}
 export const themes = [
   ['night', '深夜', '#556e9e','#233858','#fff2cc','#86cec4','#ff9997','#cf636a','#edcb7d','#c45c66','#bdca6b'],
   ['sunset', '黄昏', '#f99556','#512d46','#fff0ce','#ffc183','#ffaaa0','#fa835c','#ffbc70','#bd514d','#ea8d56'],
@@ -22,7 +35,7 @@ export const themes = [
   ['matcha', '抹茶', '#91b270','#dbe3c3','#294737','#356148','#8b3c27','#bb5a41','#e2ae4f','#95b480','#bc694d'],
   ['sakura', '樱花', '#ed9fba','#f8dce1','#612b47','#804265','#9f264d','#d45978','#fff4cc','#dc8c9e','#a68ba8']
 ].map(([id, name, ...palette]) => ({
-  id, name, swatch:palette[0],
+  id, name, swatch:palette[0], readerStyle:readerStyle(id),
   style:Object.fromEntries(colors.map((key, i) => ['--poster-'+key,palette[i]]))
 }))
 
