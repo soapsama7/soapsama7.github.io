@@ -128,7 +128,7 @@ function openList() {
 </script>
 
 <template>
-  <aside v-if="tracks.length" :class="compact ? 'reader-audio' : 'music'" aria-label="音乐播放器">
+  <aside v-if="tracks.length" :class="compact ? 'reader-audio' : 'music'" :data-playing="playing || undefined" aria-label="音乐播放器">
     <audio ref="audio" @playing="started" @timeupdate="tick" @pause="playing=false"
       @ended="select(mode===2 ? index : next(1))"/>
     <button v-if="compact && (playing || pending)" @click="pause" aria-label="暂停背景音乐">Ⅱ 暂停音乐</button>

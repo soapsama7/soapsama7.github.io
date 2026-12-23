@@ -62,16 +62,24 @@ onUnmounted(() => {
         </defs>
         <circle cx="500" cy="270" r="217" fill="none" stroke="var(--poster-accent)" stroke-opacity=".6"/>
         <circle cx="500" cy="270" r="209" fill="none" stroke="currentColor" stroke-dasharray="1 10" opacity=".65"/>
-        <circle cx="500" cy="270" r="226" fill="none" stroke="var(--poster-accent)" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
+        <circle class="dial" cx="500" cy="270" r="226" fill="none" stroke="var(--poster-accent)" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
         <g transform="translate(99 0)" fill="var(--poster-moon)">
           <path id="crescent" d="M536 80a194 194 0 0 1 0 380A222 222 0 0 0 536 80"/>
           <use href="#crescent" x="8" y="1" fill="var(--poster-planet)" opacity=".3"/>
           <path fill="url(#dots)" opacity=".65" d="M536 80a194 194 0 0 1 0 380A208 208 0 0 0 536 80"/>
         </g>
-        <circle cx="367" cy="113" r="40" fill="url(#hatch)"/>
-        <circle cx="349" cy="98" r="39" fill="var(--poster-planet)"/>
-        <circle cx="346" cy="96" r="39" fill="none" stroke="currentColor" stroke-opacity=".68"/>
-        <path d="M319 73a39 39 0 0 1 54-6l-59 48a39 39 0 0 1 5-42" fill="url(#dots)" opacity=".34"/>
+        <g class="planet">
+          <g class="bob">
+            <circle cx="367" cy="113" r="40" fill="url(#hatch)"/>
+            <circle cx="349" cy="98" r="39" fill="var(--poster-planet)"/>
+            <circle cx="346" cy="96" r="39" fill="none" stroke="currentColor" stroke-opacity=".68"/>
+            <path class="surface" d="M319 73a39 39 0 0 1 54-6l-59 48a39 39 0 0 1 5-42" fill="url(#dots)" opacity=".52"/>
+            <g class="waves" fill="none" stroke="var(--poster-planet)">
+              <circle cx="349" cy="98" r="42"/>
+              <circle cx="349" cy="98" r="42"/>
+            </g>
+          </g>
+        </g>
         <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
         <text class="arc" fill="var(--poster-accent)"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
         <g class="stars" fill="currentColor">
@@ -182,16 +190,30 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
   offset-distance:4%;
 }
 .coral {offset-distance:56%}
+.waves {display:none}
 @media(prefers-reduced-motion:no-preference){
   .sky {--dx:0px;--dy:0px}
-  .sky svg,.stars,.flight,.orbit {
+  .sky svg,.stars,.flight,.orbit,.planet {
     transform:translate(calc(var(--dx) * var(--depth)),calc(var(--dy) * var(--depth)));
     transition:transform .65s cubic-bezier(.2,.7,.25,1)
   }
   .sky svg {--depth:3}
-  .stars {--depth:13}
-  .flight {--depth:10}
-  .orbit {--depth:5}
+  .stars {--depth:21}
+  .flight {--depth:15}
+  .orbit {--depth:7}
+  .planet {--depth:-14}
+  .bob {animation:bob 6s ease-in-out infinite}
+  .surface {transform-origin:349px 98px;animation:turn 32s linear infinite}
+  .dial {transform-origin:500px 270px;animation:turn 96s linear infinite reverse}
+  :global(.stage:has(.music[data-playing]) .poster .waves) {display:inline}
+  .waves circle {transform-origin:349px 98px;animation:pulse 1.8s ease-out infinite}
+  .waves circle+circle {animation-delay:-.9s}
+  @keyframes pulse {from{opacity:.8}to{opacity:0;transform:scale(1.6)}}
+  @keyframes turn {to{transform:rotate(360deg)}}
+  @keyframes bob {
+    0%,100% {transform:translate(-3px,8px)}
+    50% {transform:translate(4px,-10px)}
+  }
   .satellite {animation:revolve 84s linear -3.36s infinite}
   .coral {animation-duration:112s;animation-delay:-62.72s}
   .stars use {animation:glint 6s ease-in-out infinite;transform-origin:0 0}
@@ -199,7 +221,7 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
   .stars g:nth-child(3) use {animation-delay:-1.5s}
   .stars g:nth-child(4) use {animation-delay:-4.5s}
   .plane {animation:float 4s ease-in-out infinite alternate}
-  .orbit ellipse {animation:drift 60s linear infinite}
+  .orbit ellipse {animation:drift 16s linear infinite}
   .intro .flight>g {animation:arrive 1.2s cubic-bezier(.24,.75,.32,1) both}
   .intro .orbit {animation:trace 1.1s ease-out both}
   .intro h1 span {animation:unfold .75s ease-out both}
@@ -213,7 +235,11 @@ nav a:is(:hover,:focus-visible) svg {transform:translateY(-3px) rotate(-7deg)}
     9%,19%,62%,71% {opacity:.36}
     to {offset-distance:100%}
   }
-  @keyframes glint {0%,70%,100%{opacity:.84}85%{opacity:1;transform:scale(1.25)}}
+  @keyframes glint {
+    0%,60%,100% {opacity:.64;transform:scale(.85)}
+    72% {opacity:1;transform:scale(1.45) rotate(12deg)}
+    86% {opacity:.9;transform:scale(1)}
+  }
   @keyframes trace {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
   @keyframes arrive {
     0% {transform:translate(460px,220px) rotate(-26deg);opacity:0}
