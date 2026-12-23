@@ -3,7 +3,7 @@ import { readPosition } from '../utils/reading'
 
 import { contents } from '../../data/structure'
 import { cover } from '../../data/cover'
-import { isArchived } from '../../data/volumes'
+import { isArchived, resolveDir } from '../../data/volumes'
 const flow = cover.layout === 'poster'
 const sectionLink = path => to => ({
   name: 'cover', query: { ...to.query, section: path.slice(1), volume: to.params.volume }
@@ -81,6 +81,14 @@ const router = createRouter({
 });
 
 router.beforeEach(to => {
+  const dir = resolveDir(to.params.volume)
+  if (dir !== to.params.volume) {
+    return { name:to.name, params:{...to.params, volume:dir}, query:to.query, hash:to.hash }
+  }
+  const query = { ...to.query }
+  for (const field of ['volume','archiveVolume']) query[field] = resolveDir(query[field])
+  if (query.volume !== to.query.volume || query.archiveVolume !== to.query.archiveVolume)
+    return { path:to.path, query, hash:to.hash }
   const volume = to.name === 'volume' ? to.params.volume : to.query.volume
   if ((to.name === 'cover' || to.name === 'volume') && isArchived(volume)) {
     return { name:'archive', query:{ volume, p:to.query.p } }

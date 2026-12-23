@@ -24,7 +24,7 @@ function toList (value) {
 
 export const posts = Object.entries(modules)
   .map(([path, post]) => {
-    // "../../data/article/旧稿/xxx.md" → ["旧稿", "xxx"]
+    // "../../data/article/old/xxx.md" → ["old", "xxx"]
     const matched = /\/([^/]+)\/([^/]+)\.md$/.exec(path)
     if (!matched || !post) return null
 

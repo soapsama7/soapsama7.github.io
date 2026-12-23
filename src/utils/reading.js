@@ -1,10 +1,23 @@
+import { getVolume } from '../../data/volumes'
+
 function key({ volume, slug }) {
   return 'journal.position.v1:' + JSON.stringify([volume, slug])
 }
 
 export function readPosition(params) {
   try {
-    const entry = JSON.parse(localStorage.getItem(key(params)))
+    const current = key(params)
+    let raw = localStorage.getItem(current)
+    const previous = getVolume(params.volume)?.previousDir
+    if (previous && !raw) {
+      const oldKey = key({ ...params, volume: previous })
+      raw = localStorage.getItem(oldKey)
+      if (raw) {
+        localStorage.setItem(current, raw)
+        localStorage.removeItem(oldKey)
+      }
+    }
+    const entry = JSON.parse(raw)
     if (entry?.ratio > 0 && entry.ratio < 1 && Array.isArray(entry.open)) return entry
   } catch {}
   return { ratio: 0, open: [] }

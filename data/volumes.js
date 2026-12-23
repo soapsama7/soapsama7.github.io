@@ -12,13 +12,15 @@
 
 export const volumes = [
   {
-    dir: '本編',
+    dir: 'present',
+    previousDir: '本編',
     title: '本編',
     desc: '现在写的东西。读书、散步，以及代码里卡住过的地方。',
     cover: 'journal/sea.webp'
   },
   {
-    dir: '旧稿',
+    dir: 'old',
+    previousDir: '旧稿',
     title: '旧稿',
     desc: '建站之前写在别处的东西，原样收着。',
     cover: 'journal/night.webp',
@@ -26,6 +28,10 @@ export const volumes = [
     archiveOnly: true
   }
 ]
+
+export function resolveDir(dir) {
+  return volumes.find(item => item.previousDir && item.previousDir === dir)?.dir ?? dir
+}
 
 export function getVolume (dir) {
   return volumes.find((volume) => volume.dir === dir)

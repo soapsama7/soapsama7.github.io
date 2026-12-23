@@ -156,7 +156,8 @@ function blogMarkdown () {
 
         // 同一个文件名不能出现在两个册里，否则地址打架
         const previous = seenSlugs.get(slug)
-        if (previous && previous !== cleanId) {
+        // 开发时移动目录后，旧路径可能仍在缓存中。
+        if (previous && previous !== cleanId && fs.existsSync(previous)) {
           errors.push(
             `slug「${slug}」和 ${path.basename(previous)} 重复了，两篇不能同名`
           )
