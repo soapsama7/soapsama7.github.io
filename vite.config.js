@@ -190,11 +190,15 @@ function blogMarkdown () {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({command}) => ({
+  // 构建时让本地预览的 glob 匹配空目录，避免 Vite 输出私人原图。
+  resolve: { alias: {
+    '@preview': path.join(ARTICLE_ROOT, '..', command === 'serve' ? 'photos/maimai' : '.no-preview')
+  }},
   plugins: [blogMarkdown(), vue()],
   // 相对路径，保证之后部署到 GitHub Pages 的子路径下也能正常加载资源
   base: './',
   server: {
     port: 5173
   }
-})
+}))

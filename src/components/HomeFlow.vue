@@ -151,7 +151,6 @@ onMounted(() => {
   .chapter :deep(.mast){margin-left:0}
 }
 @media(min-width:580px){
-  .chapter :deep(.contact-sheet img){max-height:calc(30dvh - 42px)}
   .chapter :deep(.print-list a){padding-block:min(1em,2vh)}
 }
 @media(prefers-reduced-motion:no-preference) {
