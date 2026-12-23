@@ -2,7 +2,12 @@
 import { reactive } from 'vue'
 import { formatDate } from '../utils/posts'
 import { asset } from '../../data/cover'
-defineProps({list:Array,page:Number,archive:Boolean,compact:Boolean,tag:String})
+const props = defineProps({list:Array,page:Number,archive:Boolean,compact:Boolean,tag:String,query:String})
+function parts(text) {
+  if (!props.query) return [text]
+  const pattern = props.query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.split(new RegExp('(' + pattern + ')', 'ig'))
+}
 defineEmits(['filter'])
 const broken = reactive(new Set())
 </script>
@@ -17,11 +22,11 @@ const broken = reactive(new Set())
         </div>
         <h2>
           <RouterLink :to="{name:'article',params:{volume:post.volume,slug:post.slug}}">
-            <span>{{post.title}}</span>
+            <span><template v-for="(part,j) in parts(post.title)" :key="j"><mark v-if="j%2">{{part}}</mark><template v-else>{{part}}</template></template></span>
           </RouterLink>
         </h2>
         <template v-if="!archive && !compact">
-          <p v-if="post.summary">{{post.summary}}</p>
+          <p v-if="post.summary"><template v-for="(part,j) in parts(post.summary)" :key="j"><mark v-if="j%2">{{part}}</mark><template v-else>{{part}}</template></template></p>
           <div v-if="post.tags.length" class="keywords">
             <button v-for="t in post.tags" :key="t" :aria-pressed="tag===t" @click="$emit('filter',tag===t?'':t)">#{{t}}</button>
           </div>
@@ -36,6 +41,7 @@ const broken = reactive(new Set())
 </template>
 <style scoped>
 .entries {list-style:none;padding:0;margin:0;container-type:inline-size}
+mark {background:var(--ink);color:var(--poster-paper)}
 li {position:relative;display:flex;align-items:flex-start;gap:clamp(12px,3cqw,24px);padding:24px 0;border-bottom:1px solid var(--rule)}
 .number {font:italic 20px/1 Georgia,serif;color:var(--mint)}
 .entry-body {flex:1;min-width:0;overflow-wrap:anywhere}

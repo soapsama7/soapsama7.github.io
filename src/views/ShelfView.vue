@@ -38,6 +38,7 @@ function createFilters(forArchive) {
 const articles = createFilters(false)
 const archives = createFilters(true)
 const filters = computed(() => archive.value ? archives : articles)
+const filtered = computed(() => Object.values(filters.value).some(Boolean))
 const tags = computed(() => [...new Set(source.value.flatMap(p => p.tags))])
 const years = computed(() => [...new Set(source.value.map(p => p.date.slice(0,4)).filter(Boolean))].sort().reverse())
 const list = computed(() => {
@@ -62,8 +63,8 @@ function reset(folder = '') {
     :reset-key="JSON.stringify(filters)" :total="Math.ceil(list.length/5)">
     <template #tools>
       <nav v-if="folders.length" class="print-tools" :aria-label="archive ? '归档范围' : '文章分类'">
-        <button :aria-pressed="!filters.folder" @click="reset()">全部 <small>{{source.length}}</small></button>
-        <button v-for="dir in folders" :key="dir" :aria-pressed="filters.folder===dir" @click="reset(dir)">
+        <button :aria-pressed="!filters.folder" @click="filters.folder=''">全部 <small>{{source.length}}</small></button>
+        <button v-for="dir in folders" :key="dir" :aria-pressed="filters.folder===dir" @click="filters.folder=filters.folder===dir?'':dir">
           {{getVolume(dir)?.title || dir}} <small>{{postsOf(dir).length}}</small>
         </button>
       </nav>
@@ -72,7 +73,12 @@ function reset(folder = '') {
     </template>
     <template #default="{page}">
       <div v-if="source.length" class="search">
-        <input type="search" v-model="filters.query" placeholder="搜索标题、标签或正文" :aria-label="archive ? '搜索归档' : '搜索文集'">
+        <label class="query">
+          <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/>
+          </svg>
+          <input type="search" v-model="filters.query" placeholder="搜索标题、标签或正文" :aria-label="archive ? '搜索归档' : '搜索文集'">
+        </label>
         <select v-if="years.length>1" v-model="filters.year" aria-label="按年份筛选">
           <option value="">全部年份</option>
           <option v-for="year in years" :key="year">{{year}}</option>
@@ -81,6 +87,13 @@ function reset(folder = '') {
           <option value="">全部标签</option>
           <option v-for="tag in tags" :key="tag">{{tag}}</option>
         </select>
+      </div>
+      <div v-if="filtered" class="filters">
+        <button v-if="filters.folder" @click="filters.folder=''">{{getVolume(filters.folder)?.title || filters.folder}} ×</button>
+        <button v-if="filters.tag" @click="filters.tag=''">#{{filters.tag}} ×</button>
+        <button v-if="filters.year" @click="filters.year=''">{{filters.year}} ×</button>
+        <button v-if="filters.query" @click="filters.query=''">“{{filters.query}}” ×</button>
+        <button class="clear" @click="reset()">清除筛选</button>
       </div>
       <div class="print-caption" aria-live="polite">
         {{getVolume(filters.folder)?.title || filters.folder || (archive ? '全部归档' : '全部文章')}}
@@ -93,7 +106,7 @@ function reset(folder = '') {
         </button>
       </div>
       <ArticleIndex v-if="list.length" :list="list" :page="page" :archive="archive"
-        :compact="compact" :tag="filters.tag" @filter="filters.tag=$event"/>
+        :compact="compact" :tag="filters.tag" :query="filters.query.trim()" @filter="filters.tag=$event"/>
       <button v-else-if="source.length" class="print-empty" @click="reset()">没有找到文章，清除筛选 ↺</button>
       <div v-else class="blank">
         <svg viewBox="0 0 280 90" aria-hidden="true">
@@ -111,18 +124,32 @@ function reset(folder = '') {
 .print-caption {align-items:center;justify-content:flex-start}
 .print-caption small {margin-left:auto}
 .layout-switch {display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.08em;padding:4px 0 4px 12px;border-left:1px solid var(--rule)}
-.print-tools button {padding:5px 0;letter-spacing:.1em}
-.print-tools [aria-pressed=true] {border-bottom:2px solid var(--rose)}
+.print-tools button {padding:5px 0;letter-spacing:.1em;background:linear-gradient(var(--rose),var(--rose)) left bottom/0 2px no-repeat}
+.print-tools button:is(:hover,[aria-pressed=true]) {background-size:100% 2px}
+.filters {display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 20px;font-size:13px}
+.filters button {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:5px 9px;background:color-mix(in srgb,var(--mint) 11%,transparent)}
+.filters button:hover {background:var(--ink);color:var(--poster-paper)}
+.filters .clear {background:none;color:var(--rose)}
 .search {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
-.search input,.search select {padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:var(--poster-paper);color:inherit;font:inherit;min-width:0}
-.search input {flex:1 1 9em}
+.query,.search select {padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:var(--poster-paper);color:inherit;font:inherit;min-width:0}
+.query {display:flex;gap:9px;align-items:center;flex:1 1 12em}
+.query svg {color:var(--mint);flex:none}
+.query:focus-within {border-color:var(--rose);box-shadow:0 1px var(--rose)}
+.search input {flex:1;border:0;outline:none;min-width:0;background:none;color:inherit;font:inherit}
+.search input:focus-visible {outline:none}
+.search select:focus {border-color:var(--rose)}
+@media(prefers-reduced-motion:no-preference) {
+  .print-tools button {transition:background-size .25s}
+  .query,.filters button {transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+}
 .search input::placeholder {color:var(--mint)}
 .search select {max-width:40%}
 @media (min-width:580px) and (max-width:950px) {
   .search {flex-wrap:nowrap;font-size:14px;gap:8px;margin-bottom:16px}
   .search select {max-width:26%}
-  .search input {flex:1}
+  .query {flex:1}
 }
+@media(max-width:579px) {.query {flex-basis:100%}.search select {max-width:48%;flex:1}.search {margin-bottom:16px}}
 .blank {text-align:center;padding:clamp(28px,6vh,70px) 0;border-bottom:1px solid var(--rule);letter-spacing:.2em}
 .blank svg {width:min(70%,280px);color:var(--mint)}
 </style>
