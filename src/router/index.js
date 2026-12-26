@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import { readPosition } from '../utils/reading'
+import { connectReadingViews } from './readingTransition'
 
 import { contents } from '../../data/structure'
 import { setPageTitle } from '../nav'
@@ -87,4 +88,5 @@ router.afterEach((to, from) => {
   if (to.path !== from.path || !from.matched.length) setPageTitle(to.meta.chapter)
 })
 
+connectReadingViews(router)
 export default router

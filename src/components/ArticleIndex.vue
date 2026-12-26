@@ -17,7 +17,7 @@ const rows = computed(() => props.list.slice((props.page-1)*5,props.page*5).map(
         <h2>
           <b v-if="post.draft">草稿</b>
           <b v-else-if="!archive && post.pinned">置顶</b>
-          <span>{{post.title}}</span>
+          <span :data-story="post.volume + '/' + post.slug">{{post.title}}</span>
         </h2>
         <div class="meta">
           <time>{{archive ? formatDate(post.date).slice(5) : formatDate(post.date)}}</time>

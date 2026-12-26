@@ -289,7 +289,7 @@ onMounted(()=>{
           <b v-if="post.draft">草稿</b>
           <time v-if="post.date">{{formatDate(post.date)}}</time>
         </div>
-        <h1>{{post.title}}</h1>
+        <h1><span :data-story="volume + '/' + slug">{{post.title}}</span></h1>
         <div class="byline">
           <span>{{words.toLocaleString()}} 字</span>
           <span>约 {{Math.max(1, Math.ceil(words / 350))}} 分钟</span>

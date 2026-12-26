@@ -41,6 +41,20 @@ a {
   text-decoration: none;
 }
 
+@media (min-width:721px) {
+  [data-story] { display:inline-block; max-width:100% }
+}
+html.reading-transition::view-transition-group(root),
+html.reading-transition::view-transition-group(story-title) {
+  animation-duration: .42s;
+  animation-timing-function: cubic-bezier(.22,.72,.22,1);
+}
+html.reading-transition::view-transition-old(story-title),
+html.reading-transition::view-transition-new(story-title) {
+  height:100%;
+  object-fit:fill;
+}
+
 .stage {
   isolation: isolate;
   background: var(--poster-paper);
