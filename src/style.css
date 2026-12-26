@@ -449,7 +449,7 @@ a {
 }
 
 /* ============================================================
-   占位块 & 关于页信息表
+   占位块
    ============================================================ */
 .stub {
   margin-top: 26px;
@@ -463,33 +463,6 @@ a {
 
 .stub + .stub {
   margin-top: 18px;
-}
-
-.info {
-  width: 100%;
-  margin-top: 28px;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.info th,
-.info td {
-  padding: 12px 14px;
-  border-top: 1px dashed var(--ink);
-  text-align: left;
-  font-weight: 400;
-  line-height: 1.9;
-}
-
-.info th {
-  width: 30%;
-  background: rgba(196, 92, 102, 0.14);
-  letter-spacing: 0.14em;
-}
-
-.info tr:last-child th,
-.info tr:last-child td {
-  border-bottom: 1px dashed var(--ink);
 }
 
 /* ============================================================

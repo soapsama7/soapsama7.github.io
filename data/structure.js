@@ -8,8 +8,7 @@ export const contents = [
   { title: '友链', path: '/friends', tab: '#dfb879', desc: '偶然路过的站点', type: 'links',
     items: friends
   },
-  { title: '归档', path: '/archive', desc: '按年份、标签和关键词找文章' },
-  { title: '关于', path: '/colophon', desc: '作者与站点信息' }
+  { title: '归档', path: '/archive', desc: '按年份、标签和关键词找文章' }
 ]
 
 export function pageOf (path) {

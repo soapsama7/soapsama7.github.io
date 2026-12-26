@@ -55,12 +55,6 @@ const routes = [
     component: () => import("../views/ArticleView.vue"),
     meta: { chapter: "文章" },
   },
-  {
-    path: "/colophon",
-    name: "colophon",
-    component: () => import("../views/ColophonView.vue"),
-    meta: { chapter: '关于', folio: true },
-  },
   // 旧地址，别让老链接 404
   { path: "/articles", redirect: "/shelf" },
   { path: "/:pathMatch(.*)*", redirect: "/" },
