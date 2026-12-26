@@ -3,6 +3,7 @@ import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'v
 import { readPosition, savePosition } from '../utils/reading'
 import { useRoute, useRouter } from 'vue-router'
 import { theme } from '../themes'
+import { setPageTitle } from '../nav'
 import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import { cover, asset } from '../../data/cover'
@@ -215,7 +216,7 @@ onMounted(()=>{
   window.addEventListener('resize',track)
   resize.observe(document.body)
   if (!post) return
-  document.title = post.title + ' ｜ 夜の手帖'
+  setPageTitle(post.title)
   headings.value = [...article.value.querySelectorAll('h1,h2,h3,h4,h5,h6')]
   if (headings.value.length) {
     linkHeadings()

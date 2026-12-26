@@ -5,6 +5,7 @@ let previousVisit
 <script setup>
 import { onMounted, onBeforeUnmount, ref, provide, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import { setPageTitle } from '../nav'
 import Poster from './Poster.vue'
 import ShelfView from '../views/ShelfView.vue'
 import GalleryView from '../views/GalleryView.vue'
@@ -20,7 +21,7 @@ const titles = ref({})
 watchEffect(() => {
   const section = sections[active.value - 1]
   const title = titles.value[section?.path] || section?.title || '封面'
-  document.title = title + ' ｜ 夜の手帖'
+  setPageTitle(title)
 })
 const start = sections.findIndex(s => s.path.slice(1) === route.query.section) + 1
 // 浏览器后退时恢复分区和页码；点“封面”新建的历史记录仍从头开始。

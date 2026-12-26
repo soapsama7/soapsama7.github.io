@@ -1,9 +1,10 @@
 <script setup>
 import PrintPage from '../components/PrintPage.vue'
+import { siteTitle } from '../nav'
 </script>
 <template>
   <PrintPage title="后记" subtitle="あとがき">
-    <div class="print-caption">夜の手帖 <small>私家版</small></div>
+    <div class="print-caption">{{ siteTitle }} <small>私家版</small></div>
     <div class="afterword">
       <p>我是 soap。</p>
       <p>这里收着写代码时的笔记、比赛后的复盘，还有一些想留住的日子。</p>
