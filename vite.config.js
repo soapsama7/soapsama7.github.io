@@ -67,8 +67,8 @@ function validate (data, volume) {
   // 所有册都至少要有个标题，否则书架上和列表里都是空的
   if (!data.title) errors.push('缺少必填字段：title')
 
-  // 旧文章不回头改，只查上面那一条
-  if (!book || book.legacy) return errors
+  // 未注册的目录也严格校验，只有明确标为旧稿的分册例外。
+  if (book?.legacy === true) return errors
 
   if (!data.published) {
     errors.push('缺少必填字段：published')

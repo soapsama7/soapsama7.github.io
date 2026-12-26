@@ -40,7 +40,15 @@ draft: false
 
 文集只展示公开分册，支持置顶。归档按日期列出全部非草稿文章，可以筛选年份。`data/article/old/` 的旧稿只在归档展示，仍可通过链接阅读。
 
-新增分册时，在 `data/article/` 建一级子目录。在 `data/volumes.js` 注册目录可设置显示名称、启用严格校验或指定 `archiveOnly`。用 `volumes: [notes]` 将文章同时收录在其他已注册的分册中。
+在 `data/article/` 建一级子目录即可新增分册。未注册的分册也默认严格校验。用 `volumes: [notes]` 将文章同时收录在其他已注册的分册中。
+
+导入旧稿时，可在 `data/volumes.js` 的 `volumes` 数组中添加一项，`dir` 与文件夹名一致。例如：
+
+```js
+{ dir: 'legacy-notes', title: '旧笔记', legacy: true, archiveOnly: true },
+```
+
+`legacy: true` 让整个分册的元数据只校验标题，不能在单篇 Markdown 中设置。`archiveOnly: true` 控制文章只在归档中列出。两项互相独立。
 
 ## 新增相册
 
