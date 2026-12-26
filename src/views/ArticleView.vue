@@ -310,7 +310,6 @@ onMounted(()=>{
           <RouterLink class="return-list" :to="back">返回{{post.archived ? '归档' : '文集'}}　↩</RouterLink>
         </footer>
       </template>
-      <h1 v-else>找不到这一页</h1>
     </div>
     <button v-if="post && showTop" class="back-top"
       aria-label="返回顶部" title="返回顶部" @click="toTop">↑</button>

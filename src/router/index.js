@@ -34,7 +34,11 @@ const routes = [
   },
   // 旧地址，别让老链接 404
   { path: "/articles", redirect: "/shelf" },
-  { path: "/:pathMatch(.*)*", redirect: "/" },
+  {
+    path: "/:pathMatch(.*)*", name: "missing",
+    component: () => import("../views/NotFound.vue"),
+    meta: { chapter: "404 · 找不到这一页" },
+  },
 ];
 
 const router = createRouter({
@@ -58,10 +62,16 @@ const router = createRouter({
   },
 });
 
-router.beforeEach(to => {
+router.beforeEach(async to => {
   const dir = resolveDir(to.params.volume)
   if (dir !== to.params.volume) {
     return { name:to.name, params:{...to.params, volume:dir}, query:to.query, hash:to.hash }
+  }
+  if (to.name === 'article') {
+    const { getPost } = await import('../utils/posts')
+    if (!getPost(dir, to.params.slug)) {
+      return { name: 'missing', params: { pathMatch: ['article', dir, to.params.slug] }, query: to.query, hash: to.hash }
+    }
   }
   const query = { ...to.query }
   for (const field of ['volume','archiveVolume']) query[field] = resolveDir(query[field])
