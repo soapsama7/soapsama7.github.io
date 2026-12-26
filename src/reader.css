@@ -55,12 +55,25 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
   overflow-wrap:anywhere;min-height:calc(100dvh - var(--bar))
 }
 .reader.wide .reader-body {max-width:none}
-.reader-body>h1 {font-size:clamp(28px,3.3vw,44px);font-weight:600;line-height:1.42;letter-spacing:.025em;margin:0 0 .45em}
-.article-date {display:flex;align-items:center;gap:12px;color:var(--teal);font:600 13px var(--mono);letter-spacing:.13em;margin-bottom:16px}
-.article-date:before {content:'';width:34px;height:3px;background:currentColor}
+.reader-body>h1 {
+  margin:0 0 .48em;font:600 clamp(28px,3.45vw,46px)/1.38 var(--serif);
+  letter-spacing:.055em;text-wrap:balance
+}
+.article-date {
+  position:relative;display:flex;align-items:center;gap:12px;color:var(--teal);
+  font:600 13px var(--mono);letter-spacing:.14em;margin-bottom:20px
+}
+.article-date:before {
+  content:'';width:39px;height:10px;
+  background:linear-gradient(currentColor 0 0) left center/23px 2px no-repeat,
+    repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 5px) right/11px 100% no-repeat
+}
+.article-date b {font:500 13px var(--serif);color:var(--red)}
+.title-petals {position:absolute;right:0;width:min(26%,112px);fill:currentColor}
 .reader .byline {display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px;line-height:1.8;padding-bottom:25px;margin-bottom:2.2em;border-bottom:1px solid var(--line)}
 .byline span:nth-child(2):before {content:'·';margin-right:14px}
-.reader .byline .article-tag {color:var(--teal);background:color-mix(in srgb,currentColor 8%,transparent);padding:1px 8px;border-radius:3px}
+.article-tag {color:var(--teal);letter-spacing:.035em}
+.byline span:nth-child(2) + .article-tag {margin-left:4px}
 .end-mark {display:flex;justify-content:center;align-items:center;gap:14px;margin:4em auto 2em;color:var(--teal)}
 .end-mark:before,.end-mark:after {content:'';width:54px;height:1px;background:var(--line)}
 .chapter-menu {position:fixed;right:clamp(10px,4vw,76px);top:var(--bar);max-height:65dvh;overflow:auto;

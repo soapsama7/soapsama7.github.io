@@ -285,8 +285,14 @@ onMounted(()=>{
     <div class="reader-body" @click="(!canDock.matches || wide) && (expanded=false)">
       <template v-if="post">
         <div class="article-date">
-          <b v-if="post.draft">草稿</b>
           <time v-if="post.date">{{formatDate(post.date)}}</time>
+          <b v-if="post.draft">草稿</b>
+          <svg class="title-petals" viewBox="0 0 120 48" aria-hidden="true">
+            <path d="M3 36Q20 45 50 32T106 11" fill="none" stroke="currentColor" stroke-dasharray="1 5" stroke-linecap="round" opacity=".38"/>
+            <path d="M29 20Q34 10 45 12L42 15L46 16Q41 22 29 20Z" opacity=".65"/>
+            <path d="M65 32Q73 15 87 17L84 21L89 22Q82 33 65 32Z"/>
+            <path d="M96 4Q106 3 113 12L109 11L110 15Q99 13 96 4Z" fill="var(--red)" opacity=".72"/>
+          </svg>
         </div>
         <h1>{{post.title}}</h1>
         <div class="byline">
