@@ -285,7 +285,10 @@ onMounted(()=>{
     </nav>
     <div class="reader-body" @click="(!canDock.matches || wide) && (expanded=false)">
       <template v-if="post">
-        <div class="article-date"><time>{{formatDate(post.date)}}</time></div>
+        <div class="article-date">
+          <b v-if="post.draft">草稿</b>
+          <time v-if="post.date">{{formatDate(post.date)}}</time>
+        </div>
         <h1>{{post.title}}</h1>
         <div class="byline">
           <span>{{words.toLocaleString()}} 字</span>

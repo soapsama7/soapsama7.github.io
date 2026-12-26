@@ -32,6 +32,7 @@ export const posts = Object.entries(modules)
     return {
       volume: matched[1], // 主册
       archived: isArchived(matched[1]),
+      draft: String(data.draft) === 'true',
       pinned: String(data.pinned) === 'true',
       slug: matched[2], // 地址里的那一段
       title: data.title || '（無題）',

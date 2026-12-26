@@ -14,7 +14,11 @@ const rows = computed(() => props.list.slice((props.page-1)*5,props.page*5).map(
     <li v-for="({post,percent},i) in rows" :key="post.volume+'/'+post.slug" :style="{'--order':i}">
       <RouterLink :to="{name:'article',params:{volume:post.volume,slug:post.slug}}">
         <span class="number">{{archive ? formatDate(post.date).slice(0,4) : String((page-1)*5+i+1).padStart(2,'0')}}</span>
-        <h2><b v-if="!archive && post.pinned">置顶</b><span>{{post.title}}</span></h2>
+        <h2>
+          <b v-if="post.draft">草稿</b>
+          <b v-else-if="!archive && post.pinned">置顶</b>
+          <span>{{post.title}}</span>
+        </h2>
         <div class="meta">
           <time>{{archive ? formatDate(post.date).slice(5) : formatDate(post.date)}}</time>
           <small v-if="percent">读至 {{percent}}%</small>

@@ -123,6 +123,7 @@ function validate (data, volume) {
 // 解析器只在打包时跑，产物里只有 HTML 字符串，浏览器不下这个包。
 function blogMarkdown () {
   const seenSlugs = new Map()
+  let previewDrafts = false
 
   return {
     name: 'blog-markdown',
@@ -142,6 +143,7 @@ function blogMarkdown () {
     },
 
     configureServer (server) {
+      previewDrafts = true
       // dev 期间往 data/article/ 根上丢文件，也要立刻提醒
       server.watcher.on('add', (file) => {
         if (file.endsWith('.md') && path.dirname(path.resolve(file)) === ARTICLE_ROOT) {
@@ -158,9 +160,10 @@ function blogMarkdown () {
 
       const matched = /[\\/]article[\\/]([^\\/]+)[\\/]([^\\/]+)\.md$/.exec(cleanId)
       const { data, body } = parseFrontmatter(code)
-      if (String(data.draft) === 'true') return { code: 'export default null', map: null }
+      const draft = String(data.draft) === 'true'
+      if (draft && !previewDrafts) return { code: 'export default null', map: null }
 
-      if (matched) {
+      if (matched && !draft) {
         const [, volume, slug] = matched
         const errors = validate(data, volume)
 
