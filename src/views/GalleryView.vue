@@ -6,7 +6,7 @@ import { collectAlbums } from '../albums'
 
 const {section} = defineProps({section:Object})
 const emit = defineEmits(['section-title'])
-const albums = collectAlbums(section)
+const albums = collectAlbums()
 const album = shallowRef(null)
 const items = computed(() => album.value?.items || [])
 const number = n => String(n).padStart(2,'0')
@@ -91,7 +91,7 @@ function details(book) {
           <span class="stack">
             <img v-for="photo in book.items.slice(0,book.items.length > 9 ? 4 : 3).reverse()" :key="photo.src" :src="photo.src" alt="" decoding="async">
           </span>
-          <span class="caption">{{book.title}}<small>{{book.example ? '示例 · ' : ''}}{{book.items.length}} 张</small></span>
+          <span class="caption">{{book.title}}<small>{{book.items.length}} 张</small></span>
           <span v-if="book.description || book.date || book.location" class="description">{{[book.date,book.location,book.description].filter(Boolean).join(' · ')}}</span>
         </button>
       </div>

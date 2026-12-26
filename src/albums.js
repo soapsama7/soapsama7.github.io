@@ -1,5 +1,3 @@
-import { asset } from '../data/cover'
-
 const images = import.meta.glob(['../data/photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', '!../data/photos/maimai/**'], {
   eager: true, import: 'default'
 })
@@ -10,7 +8,7 @@ const settings = import.meta.glob(['../data/photos/*/album.js', '!../data/photos
 const preview = import.meta.glob('@preview/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', { eager:true, import:'default' })
 const previewSettings = import.meta.glob('@preview/album.js', { eager:true, import:'default' })
 
-export function collectAlbums(section) {
+export function collectAlbums() {
   const folders = new Map()
   for (const [path, src] of Object.entries({...images, ...preview})) {
     const dir = path.slice(0, path.lastIndexOf('/'))
@@ -30,12 +28,5 @@ export function collectAlbums(section) {
     albums.push({ ...config, id:dir, title, items })
   }
   albums.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')))
-  const extra = section.items?.length ? section.items : section.examples
-  if (extra?.length && (section.items?.length || !albums.length || (import.meta.env.DEV && albums.length === 1))) {
-    albums.push({
-      id:'illustrations', title:section.desc, example:!section.items?.length,
-      items:extra.map(item => ({ ...item, src:item.src || asset(item.image) }))
-    })
-  }
   return albums
 }
