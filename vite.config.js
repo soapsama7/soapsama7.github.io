@@ -48,7 +48,16 @@ function parseFrontmatter (raw) {
   return { data, body: raw.slice(matched[0].length) }
 }
 
-const DATE_RE = /^\d{4}-\d{1,2}-\d{1,2}([ T]\d{1,2}:\d{1,2}(:\d{1,2})?)?$/
+function validPublished(value) {
+  if (typeof value !== 'string') return false
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/.exec(value)
+  if (!match) return false
+  const [year, month, day, hour, minute, second] = match.slice(1).map(part => Number(part ?? 0))
+  if (!year || month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return day >= 1 && day <= days[month - 1]
+}
 
 // 返回这一篇的问题清单。空数组 = 合规。
 function validate (data, volume) {
@@ -63,8 +72,8 @@ function validate (data, volume) {
 
   if (!data.published) {
     errors.push('缺少必填字段：published')
-  } else if (!DATE_RE.test(String(data.published))) {
-    errors.push(`published 不是合法日期："${data.published}"，应写成 2026-11-03 或 2026-11-03 12:00:00`)
+  } else if (!validPublished(data.published)) {
+    errors.push(`published 日期或时间无效："${data.published}"，请检查当月天数和 24 小时制时间，例如 2026-11-03 或 2026-11-03 12:00:00`)
   }
 
   if (!data.description) {
