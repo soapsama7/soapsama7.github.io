@@ -9,7 +9,7 @@ import { themes, theme, chooseTheme } from '../themes'
 import { quote, typeset } from '../utils/quotes'
 defineEmits(['explore'])
 
-const { lines, size } = typeset(quote || cover.quote)
+const { lines, size } = typeset(quote || cover.quote) ?? { lines:[], size:'0' }
 const intro = !visited
 const sky = ref(null)
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
