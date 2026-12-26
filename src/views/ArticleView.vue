@@ -225,6 +225,7 @@ onMounted(()=>{
   window.addEventListener('scroll',onScroll,{ passive:true })
   window.addEventListener('pagehide',remember)
   window.addEventListener('resize',track)
+  // 首次排版完成后由 ResizeObserver 统一更新进度和目录，避免装饰代码块前后重复测量。
   resize.observe(document.body)
   if (!post) return
   setPageTitle(post.title)
@@ -237,7 +238,6 @@ onMounted(()=>{
     nextTick(() => {
       if (outline.value) menuResize.observe(outline.value)
     })
-    track()
   }
   readPosition({volume, slug}).open.forEach(i => openBlocks.add(i))
   article.value.querySelectorAll('pre').forEach(decorateCode)
@@ -254,7 +254,6 @@ onMounted(()=>{
       }
     }
   })
-  track()
 })
 </script>
 
@@ -289,7 +288,7 @@ onMounted(()=>{
           <b v-if="post.draft">草稿</b>
           <time v-if="post.date">{{formatDate(post.date)}}</time>
         </div>
-        <h1><span :data-story="volume + '/' + slug">{{post.title}}</span></h1>
+        <h1>{{post.title}}</h1>
         <div class="byline">
           <span>{{words.toLocaleString()}} 字</span>
           <span>约 {{Math.max(1, Math.ceil(words / 350))}} 分钟</span>

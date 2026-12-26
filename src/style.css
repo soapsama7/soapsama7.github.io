@@ -41,18 +41,16 @@ a {
   text-decoration: none;
 }
 
-@media (min-width:721px) {
-  [data-story] { display:inline-block; max-width:100% }
+.reading-veil {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  pointer-events:none;
+  animation:paper-fade 280ms ease-out forwards;
 }
-html.reading-transition::view-transition-group(root),
-html.reading-transition::view-transition-group(story-title) {
-  animation-duration: .42s;
-  animation-timing-function: cubic-bezier(.22,.72,.22,1);
-}
-html.reading-transition::view-transition-old(story-title),
-html.reading-transition::view-transition-new(story-title) {
-  height:100%;
-  object-fit:fill;
+@keyframes paper-fade {
+  from { opacity:.72 }
+  to { opacity:0 }
 }
 
 .stage {

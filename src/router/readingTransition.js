@@ -1,49 +1,53 @@
-function markTitle(key) {
-  const title = document.querySelector('[data-story="' + CSS.escape(key) + '"]')
-  if (!title) return
-  const rect = title.getBoundingClientRect()
-  const top = document.querySelector('.reader header')?.getBoundingClientRect().bottom ?? 0
-  const singleLine = rect.height <= parseFloat(getComputedStyle(title).lineHeight) + 4
-  if (singleLine && rect.width && rect.top >= top && rect.bottom <= innerHeight) {
-    title.style.viewTransitionName = 'story-title'
-    return title
-  }
-}
+import { nextTick } from 'vue'
+
+export const loadReader = () => import('../views/ArticleView.vue')
 
 export function connectReadingViews(router) {
-  const desktop = matchMedia('(min-width: 721px) and (prefers-reduced-motion: no-preference)')
-  router.beforeResolve((to, from) => {
-    const entering = from.name === 'cover' && to.name === 'article'
-    const leaving = from.name === 'article' && to.name === 'cover'
-    if (!(entering || leaving) || !desktop.matches || !document.startViewTransition ||
-        document.documentElement.classList.contains('reading-transition')) return
+  const desktop = matchMedia('(min-width: 721px)')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let warmed = false
+  let veil
 
-    const { volume, slug } = (entering ? to : from).params
-    const key = volume + '/' + slug
-    const root = document.documentElement
-    const oldTitle = markTitle(key)
-    let newTitle
-    root.classList.add('reading-transition')
+  router.afterEach((to, from, failure) => {
+    if (failure) return
+    veil?.remove()
+    if (!desktop.matches) return
 
-    // 先截取当前页，再放行路由，等滚动位置恢复后截取下一页。
-    return new Promise(proceed => {
-      const transition = document.startViewTransition(async () => {
-        proceed()
-        // 路由提交、Vue 更新和 scrollBehavior 都在本轮微任务中完成。
-        await new Promise(resolve => setTimeout(resolve, 0))
-        // 返回列表时直接展示整页，避免条目再次依次入场。
-        if (leaving) {
-          for (const row of document.querySelectorAll('.chapter[data-active] .entries li')) {
-            row.getAnimations().forEach(animation => animation.finish())
+    // 首页空闲时加载阅读组件和样式，失败时仍由正常导航处理。
+    if (to.name === 'cover' && !warmed) {
+      warmed = true
+      const warm = () => loadReader().then(async () => {
+        const { published } = await import('../utils/posts')
+        if (published.some(post => post.html.includes('class="katex"'))) {
+          for (const font of ['16px KaTeX_Main', 'italic 16px KaTeX_Math', '16px KaTeX_AMS']) {
+            document.fonts.load(font).catch(() => {})
           }
         }
-        if (oldTitle) newTitle = markTitle(key)
-      })
-      transition.finished.finally(() => {
-        oldTitle?.style.removeProperty('view-transition-name')
-        newTitle?.style.removeProperty('view-transition-name')
-        root.classList.remove('reading-transition')
-      })
+      }).catch(() => { warmed = false })
+      if (to.query.section === 'shelf') warm()
+      else if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 1200 })
+      else setTimeout(warm, 300)
+    }
+
+    const entering = from.name === 'cover' && to.name === 'article'
+    const leaving = from.name === 'article' && to.name === 'cover'
+    if ((!entering && !leaving) || reduced.matches) return
+
+    // 只淡出上一页的纸色，不截取页面，也不阻塞导航或滚动恢复。
+    const previous = document.querySelector(entering ? '.stage' : '.reader')
+    if (!previous) return
+    const layer = document.createElement('div')
+    layer.className = 'reading-veil'
+    layer.style.backgroundColor = getComputedStyle(previous).backgroundColor
+    veil = layer
+    document.body.append(layer)
+    layer.addEventListener('animationend', () => layer.remove(), { once: true })
+    layer.addEventListener('animationcancel', () => layer.remove(), { once: true })
+
+    if (leaving) nextTick(() => {
+      for (const row of document.querySelectorAll('.chapter[data-active] .entries li')) {
+        row.getAnimations().forEach(animation => animation.finish())
+      }
     })
   })
 }

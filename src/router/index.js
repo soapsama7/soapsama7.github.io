@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import { readPosition } from '../utils/reading'
-import { connectReadingViews } from './readingTransition'
+import { connectReadingViews, loadReader } from './readingTransition'
 
 import { contents } from '../../data/structure'
 import { setPageTitle } from '../nav'
@@ -30,7 +30,7 @@ const routes = [
   {
     path: "/article/:volume/:slug",
     name: "article",
-    component: () => import("../views/ArticleView.vue"),
+    component: loadReader,
     meta: { chapter: "文章" },
   },
   // 旧地址，别让老链接 404
