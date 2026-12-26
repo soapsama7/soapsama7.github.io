@@ -1,4 +1,6 @@
 <script setup>
+import { ref } from 'vue'
+import FriendLetter from '../components/FriendLetter.vue'
 import PrintPage from '../components/PrintPage.vue'
 import { asset } from '../../data/cover'
 
@@ -6,14 +8,26 @@ const {section} = defineProps({section:Object})
 const pages = import.meta.glob('../../data/pages/*.md', {eager:true,import:'default'})
 const items = section.items || []
 const links = section.type === 'links'
+const exchange = ref(false)
 function domain(url) {
   try { return new URL(url).hostname } catch { return url }
 }
 </script>
 <template>
-  <PrintPage :section-path="section.path" :title="section.title" :subtitle="links ? '隣の窓' : ''" :total="Math.ceil(items.length/4)">
+  <PrintPage :section-path="section.path" :title="section.title" :subtitle="links ? '隣の窓' : ''" :total="exchange ? 1 : Math.ceil(items.length/4)">
     <template #tools>
       <p class="print-aside">{{section.desc}}<span v-if="links">　·　{{items.length}} 站</span></p>
+      <button v-if="links" class="print-action exchange" :aria-expanded="exchange" @click="exchange=!exchange">
+        <template v-if="exchange">← 返回友链</template>
+        <template v-else>
+          <svg width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+            <rect x="1" y="3" width="22" height="15" rx="1"/>
+            <path d="M1 18l8-8m6 0 8 8"/>
+            <path class="flap" d="M1 3l11 9 11-9" fill="var(--poster-paper)"/>
+          </svg>
+          交换友链 →
+        </template>
+      </button>
     </template>
     <template #default="{page}">
       <template v-if="links">
@@ -27,7 +41,8 @@ function domain(url) {
             <path d="M-16 25L-12 5L-3 15Z" fill="var(--poster-corner)"/>
           </g>
         </svg>
-        <div v-if="items.length" class="stations">
+        <FriendLetter v-if="exchange"/>
+        <div v-else-if="items.length" class="stations">
           <a v-for="(item,i) in items.slice((page-1)*4,page*4)" :key="item.url" :href="item.url"
             target="_blank" rel="noopener noreferrer" :style="{'--stamp':item.color || 'var(--poster-accent)'}">
             <span class="stamp" aria-hidden="true">
@@ -54,6 +69,17 @@ function domain(url) {
   </PrintPage>
 </template>
 <style scoped>
+.exchange {display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.exchange svg {overflow:visible}
+.exchange:is(:hover,:focus-visible) {color:var(--rose)}
+@media(prefers-reduced-motion:no-preference) {
+  .flap {transform-origin:center 3px;transition:transform .32s}
+  .exchange:is(:hover,:focus-visible) .flap {transform:scaleY(-.82)}
+}
+@media(max-width:579px){
+  .print-aside:has(+.exchange) {display:none}
+  .exchange {float:right;margin-top:24px}
+}
 .airmail {display:block;width:100%;max-height:15dvh;color:var(--mint);margin-bottom:1vh}
 .stations {border-top:1px solid var(--cream);container-type:inline-size}
 .stations a {position:relative;display:flex;gap:4%;align-items:center;padding:clamp(14px,2.3vh,26px) 1%;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
