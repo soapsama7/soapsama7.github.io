@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40">
-  <g fill="#f78eac" stroke="#9f264d" stroke-width="1.3" stroke-linejoin="round">
-    <path id="petal" d="M0 0C-6-4-10-14-3.4-18.5L0-15 3.4-18.5C10-14 6-4 0 0Z"/>
-    <use href="#petal" transform="rotate(72)"/>
-    <use href="#petal" transform="rotate(144)"/>
-    <use href="#petal" transform="rotate(216)"/>
-    <use href="#petal" transform="rotate(288)"/>
-  </g>
-  <circle r="4" fill="#fff4cc" stroke="#9f264d" stroke-width="1.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <path fill="#ed86a3" d="M5 27C7 18 11 13 18 13L16 17L21 16C21 23 14 28 5 27Z"/>
+  <path fill="#cd597f" d="M5 27Q14 24 18 19Q16 26 5 27Z"/>
+  <path fill="#f3a6b9" d="M23 12Q25 5 32 5L31 7L34 7Q32 13 23 12Z"/>
+  <path fill="#df7098" d="M22 26Q30 26 32 32L29 31L29 34Q24 33 22 26Z"/>
 </svg>
