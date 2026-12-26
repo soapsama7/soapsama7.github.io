@@ -3,6 +3,7 @@ title: 把一场雨装进终端
 published: 2026-12-23
 description: 用几行 Python 画一扇下雨的窗，从一滴雨开始，慢慢让整座城市湿起来。
 tags: [Python, 小实验]
+draft: true
 ---
 
 ## 一扇黑色的窗
