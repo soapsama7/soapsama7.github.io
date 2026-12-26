@@ -29,6 +29,15 @@ const page = Math.floor(Math.max(index,0)/5)+1
 const back = post?.archived
   ? { name:'archive', query:{volume,p:page} }
   : { name:'volume', params:{volume}, query:{p:page} }
+function switchArticle(event) {
+  if (!post || !['ArrowLeft','ArrowRight'].includes(event.key) || event.defaultPrevented ||
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.target.closest?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return
+  const previous = event.key === 'ArrowLeft'
+  const target = list[index + (previous ? -1 : 1)]
+  if (target) router.push({name:'article',params:{volume:target.volume,slug:target.slug}})
+  else if (previous) router.push(back)
+}
 const article = ref(null)
 const viewer = ref(null)
 const headings = ref([])
@@ -109,6 +118,7 @@ onUnmounted(() => {
   menuResize.disconnect()
   resize.disconnect()
   canDock.removeEventListener('change', updateDock)
+  window.removeEventListener('keydown',switchArticle)
   window.removeEventListener('scroll',onScroll)
   window.removeEventListener('pagehide',remember)
   window.removeEventListener('resize',track)
@@ -211,6 +221,7 @@ async function copy(button, code) {
   setTimeout(()=>{ button.textContent = '复制' },1800)
 }
 onMounted(()=>{
+  window.addEventListener('keydown',switchArticle)
   window.addEventListener('scroll',onScroll,{ passive:true })
   window.addEventListener('pagehide',remember)
   window.addEventListener('resize',track)

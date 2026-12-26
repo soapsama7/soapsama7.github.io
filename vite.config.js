@@ -144,12 +144,8 @@ function blogMarkdown () {
     },
 
     transform (code, id) {
-      const [cleanId, rawQuery = ''] = id.split('?')
+      const [cleanId] = id.split('?')
       if (!cleanId.endsWith('.md')) return
-
-      // 带 ?meta 的请求只要 frontmatter（几 KB），不要正文。
-      // 列表、页码、翻页方向都只需要元数据，不该为它们背上十几万字正文。
-      const wantsMeta = rawQuery.split('&').includes('meta')
 
       const matched = /[\\/]article[\\/]([^\\/]+)[\\/]([^\\/]+)\.md$/.exec(cleanId)
       const { data, body } = parseFrontmatter(code)
@@ -181,9 +177,7 @@ function blogMarkdown () {
       }
 
       return {
-        code: wantsMeta
-          ? `export default ${JSON.stringify(data)}`
-          : `export default ${JSON.stringify({ data, html: md.render(body) })}`,
+        code: `export default ${JSON.stringify({ data, html: md.render(body) })}`,
         map: null
       }
     }

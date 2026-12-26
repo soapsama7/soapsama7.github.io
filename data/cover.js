@@ -1,20 +1,8 @@
-// 图片及音频都从 public/ 开始填写，也可以使用完整 https 地址。
-// 直接用同名文件替换，无需改配置。左右插画建议使用透明底 PNG 或 WebP。
+// 图片路径相对 public/，也可以使用完整的 https 地址。
 export const cover = {
-  // poster 为平面版，改成 journal 可恢复原来的手帐扉页
-  layout: 'poster',
   posterImage: '', // 可选，例如 'images/cover/my-picture.jpg'，留空只使用版式和色块
   readerBackground: 'images/reader/background.jpg',
-  background: 'images/cover/room.webp',
-  position: 'center center',
-  mobilePosition: '12% center',
-  shade: 0.08,          // 背景压暗程度 0～1
-  paper: 'images/cover/paper.webp',
-  opacity: 0.95,        // 纸张不透明度 0～1
-  photo: 'images/cover/station.webp',
-  photoPosition: 'center',
-  leftArt: 'images/cover/flower.webp',
-  rightArt: 'images/cover/train.webp',
+  position: 'center center', // 阅读页背景位置
   quote: '夜が明けるまで、もう少しだけ。'
 }
 

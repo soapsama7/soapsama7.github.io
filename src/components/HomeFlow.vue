@@ -10,10 +10,9 @@ import Poster from './Poster.vue'
 import ShelfView from '../views/ShelfView.vue'
 import GalleryView from '../views/GalleryView.vue'
 import SectionView from '../views/SectionView.vue'
-import { contents } from '../../data/structure'
+import { contents as sections } from '../../data/structure'
 
-const sections = contents.filter(item => item.tab)
-const views = { gallery: GalleryView, links: SectionView }
+const views = { shelf: ShelfView, gallery: GalleryView }
 const flow = ref(null)
 const active = ref(0)
 const route = useRoute()
@@ -94,7 +93,7 @@ onMounted(() => {
     </div>
     <div v-for="(section,i) in sections" :key="section.path" tabindex="-1"
       class="scene chapter" :data-active="active===i+1 || undefined">
-      <component :is="section.path==='/shelf' ? ShelfView : views[section.type] || SectionView"
+      <component :is="views[section.type] || SectionView"
         @section-title="titles[section.path]=$event"
         :section="section"/>
       <div class="tail">
@@ -118,10 +117,6 @@ onMounted(() => {
 .scene {position:relative;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;outline:none}
 .chapter {display:flex;flex-direction:column;padding:max(98px,14vh) 0 0}
 .chapter:nth-child(odd){background:color-mix(in srgb,var(--poster-paper) 96%,#10192a)}
-.chapter :deep(.print-page){position:relative;inset:auto;flex:1;min-height:0;background:none}
-.chapter :deep(.print-page:before),.chapter :deep(.print-page:after){display:none}
-.chapter :deep(.print-scroll){margin:0 1vw;min-height:0}
-.chapter :deep(.print-layout){padding-block:2vh;margin:auto}
 .tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid color-mix(in srgb,var(--poster-type) 25%,transparent);padding-top:6px;letter-spacing:.12em;color:var(--poster-accent);font-size:14px}
 .tail span {font:italic 14px Georgia,serif}
 .chapter:has(.shelf)::before {
@@ -163,9 +158,6 @@ onMounted(() => {
 @media(min-width:580px) and (max-width:850px){
   .chapter :deep(.print-layout){display:grid;grid-template-columns:27% minmax(0,1fr);gap:7%}
   .chapter :deep(.mast){margin-left:0}
-}
-@media(min-width:580px){
-  .chapter :deep(.print-list a){padding-block:min(1em,2vh)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .flow {scroll-behavior:smooth}

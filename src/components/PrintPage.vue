@@ -1,32 +1,20 @@
 <script setup>
-import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { contents } from '../../data/structure'
+import { inject, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({sectionPath:String, title:String, subtitle:String, resetKey:String, total:{type:Number, default:1}})
-const route = useRoute()
-const router = useRouter()
 const sheet = ref(null)
-const links = contents.filter(item => item.tab)
-const activePath = route.name === 'volume' ? '/shelf' : route.path
-const home = inject('homeFlow', null)
+const home = inject('homeFlow')
 const pageKey = props.sectionPath
-const localPage = ref(Math.max(1, Math.min(props.total,Math.trunc(home?.get(pageKey)) || 1)))
+const page = ref(Math.max(1, Math.min(props.total, Math.trunc(home.get(pageKey)) || 1)))
 watch(()=>props.resetKey,()=>{
-  if(home) {
-    localPage.value = 1
-    home.set(pageKey,1)
-  } else if (route.query.p) router.replace({query:{...route.query,p:undefined}})
+  page.value = 1
+  home.set(pageKey,1)
 })
-const page = computed(()=>home ? localPage.value : Math.max(1, Math.min(props.total,parseInt(route.query.p) || 1)))
 function flip(step) {
   const p = page.value + step
-  if(p < 1 || p > props.total) return
-  if(home) {
-    localPage.value = p
-    home.set(pageKey, p)
-  }
-  else router.push({query:{...route.query,p}})
+  if (p < 1 || p > props.total) return
+  page.value = p
+  home.set(pageKey,p)
 }
 defineExpose({ goToPage: target => flip(target - page.value) })
 let touch
@@ -47,7 +35,7 @@ function finishSwipe(event) {
   flip(dx < 0 ? 1 : -1)
 }
 function keys(e) {
-  if(home && !sheet.value.closest('[data-active]')) return
+  if(!sheet.value.closest('[data-active]')) return
   if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('input,textarea,select,dialog,[contenteditable]') || document.querySelector('dialog[open]')) return
   if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault()
@@ -61,12 +49,7 @@ onMounted(()=>document.addEventListener('keydown',keys))
 onUnmounted(()=>document.removeEventListener('keydown',keys))
 </script>
 <template>
-  <component :is="home ? 'section' : 'main'" class="print-page" :aria-label="title">
-    <header v-if="!home">
-      <RouterLink to="/">封面</RouterLink>
-      <RouterLink v-for="item in links" :key="item.path" :to="item.path" :class="{chosen:item.path===activePath}">{{item.title}}</RouterLink>
-      <RouterLink to="/contents" :class="{chosen:route.path==='/contents'}">目次 ☰</RouterLink>
-    </header>
+  <section class="print-page" :aria-label="title">
     <div class="print-scroll" ref="sheet">
       <div class="print-layout">
         <slot name="ornament"/>
@@ -89,6 +72,6 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
         </section>
       </div>
     </div>
-  </component>
+  </section>
 </template>
 <style src="../print.css"></style>

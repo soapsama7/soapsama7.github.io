@@ -7,10 +7,10 @@ import { getVolume, isArchived } from '../../data/volumes'
 import { posts, published, postsOf } from '../utils/posts'
 
 const route = useRoute()
-const home = inject('homeFlow', null)
+const home = inject('homeFlow')
 const router = useRouter()
 const directArchive = route.query.archive === '1'
-const archive = ref(home?.get('archiveOpen') ?? directArchive)
+const archive = ref(home.get('archiveOpen') ?? directArchive)
 const emit = defineEmits(['section-title'])
 watch(archive, value => emit('section-title',value ? '归档' : '文集'), {immediate:true})
 const publicFolders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
@@ -21,13 +21,13 @@ const source = computed(() => archive.value ? posts : published)
 function createFilters(forArchive) {
   const key = forArchive ? 'archiveFilters' : 'articleFilters'
   const initial = forArchive === directArchive
-  const category = forArchive ? route.query.archiveVolume : route.params.volume || route.query.volume
+  const category = forArchive ? route.query.archiveVolume : route.query.volume
   const choices = forArchive ? archivedFolders : publicFolders
-  const state = reactive(home?.get(key) || {
+  const state = reactive(home.get(key) || {
     folder:initial && choices.includes(category) ? category : '',
     year:''
   })
-  home?.set(key,state)
+  home.set(key,state)
   return state
 }
 const articles = createFilters(false)
@@ -41,7 +41,7 @@ const list = computed(() => {
 
 function switchList() {
   archive.value = !archive.value
-  home?.set('archiveOpen', archive.value)
+  home.set('archiveOpen', archive.value)
   if (directArchive && !archive.value) router.replace('/shelf')
 }
 function reset() {
@@ -144,7 +144,6 @@ function reset() {
   .satellite {width:8px}
 }
 @media(max-height:680px),(max-width:579px) {.trajectory {display:none}}
-@media(max-width:579px) {.shelf :deep(.print-layout) {margin-block:0}}
 .print-action {display:block}
 .print-caption {align-items:center;justify-content:flex-start}
 .print-caption small {margin-left:auto}

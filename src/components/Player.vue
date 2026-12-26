@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { asset } from '../../data/cover'
-defineProps({ compact: Boolean, poster: Boolean })
+defineProps({ compact: Boolean })
 
 const audio = ref(null)
 const panel = ref(null)

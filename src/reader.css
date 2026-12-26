@@ -1,4 +1,4 @@
-/* Article routes use native document scrolling, outside the journal. */
+/* 阅读页使用浏览器原生滚动。 */
 html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .reader-root {background:#fbfaf7}
 .reader {
