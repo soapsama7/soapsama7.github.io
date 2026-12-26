@@ -24,7 +24,7 @@ const readerPalettes = {
   sakura: ['#fff2f5','#91395e','#74458c','#30202c','#ffafce','#dbb7ff']
 }
 function readerStyle(id) {
-  const p = readerPalettes[id] || readerPalettes.matcha
+  const p = readerPalettes[id] || readerPalettes.sakura
   return Object.fromEntries(['surface','teal','red'].map((key,i) =>
     ['--'+key, 'light-dark('+p[i]+','+p[i+3]+')']))
 }
@@ -42,7 +42,7 @@ export const themes = [
 const storageKey = 'journal.poster.theme'
 let initial
 try { initial = localStorage.getItem(storageKey) } catch {}
-const defaultTheme = themes.find(t => t.id === 'matcha')
+const defaultTheme = themes.find(t => t.id === 'sakura')
 export const theme = ref(themes.find(t => t.id === initial) || defaultTheme)
 const browserColor = document.querySelector('meta[name="theme-color"]')
 watch(theme, item => {
