@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { theme } from './themes'
 import Player from './components/Player.vue'
+import SiteBackground from './components/SiteBackground.vue'
 
 const route = useRoute()
 const readingArticle = computed(() => route.name === 'article')
@@ -11,6 +12,7 @@ const viewKey = computed(() => readingArticle.value ? route.path : route.fullPat
 
 <template>
   <div :class="readingArticle ? 'reader-root' : 'stage'" :style="readingArticle ? null : theme.style">
+    <SiteBackground v-if="!readingArticle"/>
     <Player :compact="readingArticle"/>
     <RouterView :key="viewKey"/>
   </div>

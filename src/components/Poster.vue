@@ -6,6 +6,7 @@ let visited = false
 import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset, socials } from '../../data/cover'
 import { themes, theme, chooseTheme } from '../themes'
+import { transparent } from '../background'
 import { quote, typeset } from '../utils/quotes'
 defineEmits(['explore'])
 
@@ -40,13 +41,20 @@ onUnmounted(() => {
         <path d="M0 9.5h6m3.5-9.5v6M15 9.5h15M9.5 15v15"/>
       </svg>
     </div>
-    <img v-if="cover.posterImage" class="poster-art" :src="asset(cover.posterImage)" alt="">
     <div class="margin-note" aria-hidden="true">Night Journal</div>
-    <div class="inks" role="group" aria-label="主题配色">
+    <div class="inks" role="group" aria-label="主题与背景">
       <button v-for="item in themes" :key="item.id" :aria-label="item.name"
         :aria-pressed="theme.id===item.id" :style="{'--sample':item.swatch}"
         @click="chooseTheme(item)">
         <span>{{item.name}}</span>
+      </button>
+      <button class="background-toggle" aria-label="背景透明" :aria-pressed="transparent"
+        @click="transparent=!transparent">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>
+        </svg>
+        <span>{{transparent ? '切换为不透明' : '切换为透明'}}</span>
       </button>
     </div>
     <div class="sky" ref="sky">
@@ -122,7 +130,7 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.poster {position:absolute;inset:0;background:var(--poster-paper);color:var(--poster-type);isolation:isolate;overflow:hidden}
+.poster {position:absolute;inset:0;color:var(--poster-type);isolation:isolate;overflow:hidden}
 .poster:before,.poster:after {content:"";position:absolute;pointer-events:none;z-index:-1}
 .poster:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
 .poster:after {inset:0;z-index:3;background:url('/images/cover/paper-grain.svg') repeat;opacity:.105}
@@ -132,7 +140,6 @@ onUnmounted(() => {
 .proof svg:nth-child(even) {right:-10px;scale:-1 1}
 .proof svg:nth-child(-n+2) {top:-10px}
 .proof svg:nth-child(n+3) {bottom:-10px;transform:scaleY(-1)}
-.poster-art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;z-index:-2}
 
 
 
@@ -144,6 +151,14 @@ onUnmounted(() => {
 .inks button:before {content:'';width:15px;height:100%;background:var(--sample);box-shadow:inset 0 0 0 1px #17283d24}
 .inks button[aria-pressed=true]:before {width:23px;outline:1px solid currentColor;outline-offset:2px}
 .inks button[aria-pressed=true] {z-index:1}
+.inks .background-toggle {margin-inline-start:12px;--sample:var(--poster-accent)}
+.inks .background-toggle:before {content:none}
+.background-toggle svg {width:21px;rotate:35deg}
+.background-toggle[aria-pressed=false] circle {fill:currentColor}
+@media(prefers-reduced-motion:no-preference) {
+  .background-toggle svg {transition:rotate .3s ease}
+  .background-toggle:hover svg {rotate:75deg}
+}
 .inks span {right:calc(100% + 5px);writing-mode:horizontal-tb;letter-spacing:.18em;border-left:4px solid var(--sample);translate:7px 0}
 .inks button:is(:focus-visible,:active) span {opacity:1;translate:0}
 .inks button:focus-visible:before {width:23px}

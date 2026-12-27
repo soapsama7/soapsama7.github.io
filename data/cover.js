@@ -1,8 +1,7 @@
 // 图片路径相对 public/，也可以使用完整的 https 地址。
 export const cover = {
-  posterImage: '', // 可选，例如 'images/cover/my-picture.jpg'，留空只使用版式和色块
-  readerBackground: 'images/reader/background.jpg',
-  position: 'center center', // 阅读页背景位置
+  background: 'images/reader/background.jpg',
+  position: 'center center', // 全站背景位置
   quote: '夜が明けるまで、もう少しだけ。'
 }
 

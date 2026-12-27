@@ -6,7 +6,8 @@ import { theme } from '../themes'
 import { setPageTitle } from '../nav'
 import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
-import { cover, asset } from '../../data/cover'
+import SiteBackground from '../components/SiteBackground.vue'
+import { transparent } from '../background'
 import 'highlight.js/styles/github.css'
 import 'katex/dist/katex.min.css'
 import '../reader.css'
@@ -87,12 +88,11 @@ const key = 'journal.reader.v1'
 let saved = {}
 try { saved = JSON.parse(localStorage.getItem(key)) || {} } catch {}
 const dark = ref(saved.dark ?? window.matchMedia('(prefers-color-scheme: dark)').matches)
-const transparent = ref(saved.transparent === true)
 const wide = ref(saved.wide === true)
 watch(wide,updateDock)
 const size = ref(Number.isInteger(saved.size) ? Math.max(14,Math.min(24,saved.size)) : 18)
-watch([dark,transparent,wide,size], ([dark,transparent,wide,size]) => {
-  try { localStorage.setItem(key,JSON.stringify({dark,transparent,wide,size})) } catch {}
+watch([dark,wide,size], ([dark,wide,size]) => {
+  try { localStorage.setItem(key,JSON.stringify({...saved,dark,wide,size})) } catch {}
 })
 
 function track() {
@@ -259,7 +259,7 @@ onMounted(()=>{
 
 <template>
   <main class="reader" :class="{dark, transparent, wide}" :style="theme.readerStyle" @keydown.esc="expanded=false">
-    <img v-if="transparent" class="reader-scenery" :src="asset(cover.readerBackground)" :style="{objectPosition: cover.position}" alt="">
+    <SiteBackground/>
     <header ref="toolbar">
       <RouterLink :to="back">← {{post?.archived ? '归档' : '文集'}}</RouterLink>
       <RouterLink to="/">封面</RouterLink>

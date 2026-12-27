@@ -113,10 +113,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:var(--poster-paper);color:var(--poster-type)}
+.flow {position:absolute;inset:0;overflow:auto;scroll-snap-type:y mandatory;scrollbar-width:none;color:var(--poster-type)}
 .scene {position:relative;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;outline:none}
 .chapter {display:flex;flex-direction:column;padding:max(98px,14vh) 0 0}
-.chapter:nth-child(odd){background:color-mix(in srgb,var(--poster-paper) 96%,#10192a)}
+.chapter:nth-child(odd){background:rgb(16 25 42 / 4%)}
 .tail {width:min(79vw,1140px);margin:0 auto 2vh;display:flex;align-items:center;justify-content:space-between;border-top:1px solid color-mix(in srgb,var(--poster-type) 25%,transparent);padding-top:6px;letter-spacing:.12em;color:var(--poster-accent);font-size:14px}
 .tail span {font:italic 14px Georgia,serif}
 .chapter:has(.shelf)::before {

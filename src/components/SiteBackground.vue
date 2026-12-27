@@ -1,0 +1,23 @@
+<script setup>
+import { cover, asset } from '../../data/cover'
+import { transparent } from '../background'
+</script>
+
+<template>
+  <Transition name="scenery">
+    <img v-if="transparent && cover.background" class="scenery" alt=""
+      :src="asset(cover.background)" :style="{ objectPosition: cover.position }">
+  </Transition>
+</template>
+
+<style scoped>
+.scenery {
+  position:fixed;inset:0;width:100%;height:100%;object-fit:cover;
+  z-index:-1;opacity:.18;pointer-events:none;user-select:none
+}
+.reader .scenery {opacity:.14}
+@media (prefers-reduced-motion:no-preference) {
+  .scenery-enter-active,.scenery-leave-active {transition:opacity .32s ease}
+  .scenery.scenery-enter-from,.scenery.scenery-leave-to {opacity:0}
+}
+</style>

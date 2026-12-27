@@ -8,14 +8,16 @@
 | --- | --- |
 | 博客名称 | `index.html` 中的 `<title>` |
 | 浏览器图标 | `public/images/logos/sakura.svg` |
-| 首页外链、可选配图和备用句 | `data/cover.js` |
+| 首页外链、全站背景配置和备用句 | `data/cover.js` |
 | 随机句子 | `data/quotes/quotes.js` |
 | 主题和默认配色 | `src/themes.js` |
-| 阅读页透明背景 | `public/images/reader/background.jpg` |
+| 全站背景图 | `public/images/reader/background.jpg` |
 | 友链 | `data/friends.js`，按数组顺序展示，每页四站 |
 | 交换友链说明 | `src/components/FriendLetter.vue` |
 
-图片路径相对 `public/`，也可使用完整的 HTTPS 网址。首页的 `posterImage` 留空时只显示平面图形。句子最多 24 字，最多两行，每行不超过 14 字。刷新时重新抽取，有多个可用句子时尽量不连续重复。
+替换上面的 `background.jpg` 即可更换全站背景。换文件名或使用图床时，修改 `data/cover.js` 中的 `background`（相对 `public/` 的路径或完整 HTTPS 网址）。`position` 控制裁切位置。首页色样旁的圆形按钮和阅读页工具栏共用透明开关，浏览器会记住选择。
+
+句子最多 24 字，最多两行，每行不超过 14 字。刷新时重新抽取，有多个可用句子时尽量不连续重复。
 
 ## 写文章
 
