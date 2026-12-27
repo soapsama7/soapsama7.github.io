@@ -141,14 +141,32 @@ function openList() {
         <i v-else class="missing" aria-hidden="true">♪</i>
       </button>
       <div>
-        <button class="label" aria-haspopup="dialog" @click="openList">正在听　≡</button>
+        <button class="label" aria-haspopup="dialog" @click="openList">
+          正在听
+          <i v-if="playing" class="wave" aria-hidden="true"><i/><i/><i/><i/><i/></i>
+          <svg v-else width="15" height="14" viewBox="0 0 15 14" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+            <path d="M1 3l13-.4M1 7h12M1 11l8-.3"/>
+          </svg>
+        </button>
         <span v-if="current" :title="current.title+' · '+current.artist">{{current.title}} · {{current.artist}}</span>
         <span v-else>选择歌曲 · {{tracks.length}} 首</span>
-        <input type="range" min="0" :max="duration || 1" :disabled="!duration" step=".1" :value="time" @input="seek" aria-label="播放进度">
+        <input class="seek" type="range" min="0" :max="duration || 1" :disabled="!duration" step=".1"
+          :style="{ '--played': (duration ? Math.min(100,100*time/duration) : 0) + '%' }"
+          :value="time" @input="seek" aria-label="播放进度" :aria-valuetext="fmt(time)+' / '+fmt(duration)">
         <div class="controls">
-          <button aria-label="上一首" @click="select(next(-1))">Ⅰ◀</button>
-          <button :aria-label="playing || pending ? '暂停' : '播放'" @click="toggle">{{pending ? '…' : playing ? 'Ⅱ' : '▶'}}</button>
-          <button aria-label="下一首" @click="select(next(1))">▶Ⅰ</button>
+          <button aria-label="上一首" @click="select(next(-1))">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l-.4 14M19 5Q12 8 8 12L19 19Z"/></svg>
+          </button>
+          <button :aria-label="playing || pending ? '暂停' : '播放'" @click="toggle">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path v-if="pending" stroke-width="3" d="M5 12h.1m6.9 0h.1m6.9 0h.1"/>
+              <path v-else-if="playing" stroke-width="3" d="M8 5l-.4 14M16 5l.3 14"/>
+              <path v-else d="M6 3.5Q14 7 20 12L6.5 20Q6 12 6 3.5Z"/>
+            </svg>
+          </button>
+          <button aria-label="下一首" @click="select(next(1))">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5l.4 14M5 5Q12 8 16 12L5 19Z"/></svg>
+          </button>
         </div>
         <small v-if="note" role="status">{{note}}</small>
       </div>
@@ -202,6 +220,34 @@ img {width:clamp(54px,10vh,100px);aspect-ratio:1;object-fit:cover;border-radius:
 span {display:block;font-size:.9em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-top:3px}
 input {width:100%;margin:0;accent-color:var(--poster-accent);cursor:pointer;height:16px;display:block}
 .controls {display:flex;justify-content:space-between}
+.controls button {display:grid;place-items:center;min-width:34px;min-height:28px}
+.controls svg {width:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.controls button:nth-child(2) svg {width:21px}
+.label {display:flex;align-items:center;gap:10px}
+.label svg,.wave {color:var(--poster-accent)}
+.wave {display:flex;align-items:center;gap:2px;height:14px}
+.wave i {width:2px;height:14px;border-radius:2px;background:currentColor}
+.wave i:nth-child(1) {height:7px;animation-delay:-.3s}
+.wave i:nth-child(2) {height:12px;animation-delay:-.6s}
+.wave i:nth-child(3) {height:9px;animation-delay:-.1s}
+.wave i:nth-child(5) {height:8px;animation-delay:-.45s}
+.seek {
+  appearance:none;color:var(--poster-accent);height:18px;
+  background:linear-gradient(to right,currentColor var(--played),color-mix(in srgb,currentColor 26%,transparent) var(--played)) center/100% 2px no-repeat
+}
+.seek:disabled {cursor:default}
+.seek::-webkit-slider-thumb {appearance:none;width:10px;height:10px;background:currentColor;border-radius:50%;opacity:var(--dot,0)}
+.seek::-moz-range-thumb {width:10px;height:10px;border:0;background:currentColor;border-radius:50%;opacity:var(--dot,0)}
+.seek:enabled:is(:hover,:focus-visible,:active) {--dot:1}
+@media(pointer:coarse) {.seek:enabled {--dot:1}}
+@media(prefers-reduced-motion:no-preference) {
+  .wave i {animation:pulse-bar .72s ease-in-out infinite alternate}
+  @keyframes pulse-bar {from{scale:1 .3}to{scale:1 1}}
+  .seek::-webkit-slider-thumb {transition:opacity .16s}
+  .seek::-moz-range-thumb {transition:opacity .16s}
+  .controls svg {transition:scale .16s}
+  .controls button:active svg {scale:.86}
+}
 button {font:12px sans-serif;letter-spacing:-.15em;padding:5px 9px;text-shadow:inherit}
 button:hover {color:var(--poster-highlight)}
 @media(max-height:680px),(max-width:650px){
