@@ -83,7 +83,7 @@ git commit (-m "注释信息")
 进行提交，形成一个新的版本，在这个版本中，所有暂存文件变为“未修改状态”
 
 大致如下：
-![image-20251213212820715](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512132128918.png)
+![image-20251213212820715](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512132128918.png)
 
 这里有关文件的四个状态牵扯出来另一个概念，有点绕，简单记录一下
 
@@ -113,21 +113,21 @@ git reset HEAD <name>
 git status (<name>)
 ```
 
-![image-20251215182914654](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151829731.png)
+![image-20251215182914654](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151829731.png)
 
 这个表示当前工作区没有任何文件被修改
 
-![image-20251215182959327](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151829369.png)
+![image-20251215182959327](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151829369.png)
 
 这个表示你只是在工作区修改了下列文件，但是没有`git add`它，因此这个时候如果你`git commit`，不会有任何改动，因为暂存区是空的
 
 这个时候可以`git add`它或者`git restore`，前者就是把它加到暂存区。后者就是撤销工作区此次修改，把它恢复到**暂存区的版本**，如果暂存区是空的，那么就恢复到**上一次commit的版本**
 
-![image-20251215183532256](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151835297.png)
+![image-20251215183532256](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151835297.png)
 
 这个表示**下列目录的文件被commit过且最新的修改已经存到暂存区里了，可以再次commit提交最新的修改**，此时工作区和暂存区的文件版本一致。如果想撤回可以用`git restore --staged`。注意，这个撤回的意思是撤回对暂存区的修改，也就是说会把暂存区的数据撤销，但工作区保持不变，举个例子，对于上述文件状态，如果执行`git restore --staged`再看看，会变为：
 
-![image-20251215183950522](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151839572.png)
+![image-20251215183950522](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151839572.png)
 
 ### 查看文件具体哪些地方被修改
 
@@ -137,7 +137,7 @@ git diff (<name>)
 
 这个命令的效果是**对比工作区中未加入暂存区的修改，显示出工作区与暂存区对应内容之间的差异**
 
-![image-20251215184708398](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151847444.png)
+![image-20251215184708398](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151847444.png)
 
 此时我在本地工作区修改了test.txt，但没有`git add`它，才可以用`git diff`看到，如果`git add`了的话这个命令就看不到差异了，但可以用这个看
 
@@ -145,7 +145,7 @@ git diff (<name>)
 git diff --staged
 ```
 
-![image-20251215185819595](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512151858643.png)
+![image-20251215185819595](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512151858643.png)
 
 这个看的是**当前暂存区与上一次提交之间的差异**
 
@@ -159,11 +159,11 @@ git log (--pretty)
 
 如`git log --pretty=oneline`可以把输出简化到一行（会损失一些信息）
 
-![image-20251215202323489](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512152023546.png)
+![image-20251215202323489](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512152023546.png)
 
 还可以自定义输出格式，用某些占位符即可
 
-![image-20251215202447676](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512152024719.png)
+![image-20251215202447676](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512152024719.png)
 
 一些常用的占位符如下：
 
@@ -419,7 +419,7 @@ git stash apply
 git stash list
 ```
 
-![image-20251219212047147](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202512192120338.png)
+![image-20251219212047147](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202512192120338.png)
 
 0是最近一次的存储，以此类推
 

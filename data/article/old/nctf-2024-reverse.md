@@ -18,7 +18,7 @@ category: ctfWriteup
 
 怼着汇编看了半天，这⾥有个很典型的花指令（看到这个call有点莫名其妙，感觉是花指令，nop⼀下发现猜想是对的）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743129721-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743129721-image.png)
 
 还有⼏处这样的，全nop掉后再分析
 
@@ -30,7 +30,7 @@ category: ctfWriteup
 
 但RC4最后就是将密钥流和原文逐字节异或，那我直接提取出来密钥流不就⾏了吗？
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743129763-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743129763-image.png)
 
 也就是找到上图这个时候的al的值
 
@@ -38,7 +38,7 @@ category: ctfWriteup
 
 先导入程序进dosbox
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743129819-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743129819-image.png)
 
 debug调试即可
 
@@ -68,13 +68,13 @@ for i in range(len(a)):
 
 和上题一样的输入->加密->验证逻辑，密文也直接硬编码在内存里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130268-image-1024x458.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130268-image-1024x458.png)
 
 sub\_1400019D0函数这一大串加密是个SM4，每次传入16个字符原文，分两次加密flag前后16个字符
 
 密钥也在程序里面
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130417-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130417-image.png)
 
 做题的时候感觉应该没这么简单，cyberchef了一下，答案果然是错的
 
@@ -82,7 +82,7 @@ sub\_1400019D0函数这一大串加密是个SM4，每次传入16个字符原文�
 
 但是在main函数开头下断点，会报错并无法继续调试
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130488-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130488-image.png)
 
 应该是某种反调试，那就在\_\_scrt\_common\_main\_seh开头下断点看看
 
@@ -94,23 +94,23 @@ sub\_1400019D0函数这一大串加密是个SM4，每次传入16个字符原文�
 
 按要求输入一个长度为38的字符串，进入到加密逻辑
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130718-image-1024x331.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130718-image-1024x331.png)
 
 这里我试过很多次，用汇编窗口分析更好一点
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130803-image-1024x269.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130803-image-1024x269.png)
 
 这里有个除0异常，做题的时候我其实误打误撞的，没怎么在乎，但赛后看到其它大佬的wp，这里应该调用了这个函数：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130857-image-1024x331.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130857-image-1024x331.png)
 
 把上面的密钥更改了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130883-image-1024x331.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130883-image-1024x331.png)
 
 同时更改了SM4加密的S盒
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743130929-image-1024x331.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743130929-image-1024x331.png)
 
 自己在比赛的时候其实还不是太熟悉SM4，这里调了一段时间，重试了很多次，最后误打误撞才发现这两处地方似乎被修改了，然后去了解了一下SM4，才知道这个情况
 
@@ -291,17 +291,17 @@ go+虚拟机逆向+多线程，给萌新难傻了，比赛第二天做了8个多
 
 恢复后就可以找到main函数main\_main了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743297844-image-1024x373.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743297844-image-1024x373.png)
 
 没怎么接触过go，查了半天资料了解了一下，它里面的很多字符串的特性以及函数的调用都和其它语言有挺大差距的，一些常见的像print这样的函数长得比较奇怪，不过ida整体反汇编出来的代码和c其实相差不大，看不懂可以动态调试
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743298386-image-1024x458.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743298386-image-1024x458.png)
 
 这个区域开始就是加密的主要逻辑
 
 这道题的程序是多线程，动态调试的时候会在两个线程之间来回跳转，但这里不能被这些东西吓到
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743298471-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743298471-image.png)
 
 经过一阵折腾找到了这个函数，其实这个加密逻辑就是把40个字符的flag按前后分成20个字符，分两个线程并发地加密（这里我的代码对某些有意义的值重命名过）
 
@@ -378,7 +378,7 @@ var instructionSetB = map\[byte\]handler{
 那么现在的问题就变得很简单（?），就是根据opcode对应的操作码映射为汇编代码，这样就可以分析了，由于是两个线程并发进行且它们共用一个opcode，因此可以分开讨论，把两个线程分开解析，这样不容易搞混  
 我做题的时候就卡在这一步了，因为正常的opcode应该是这样的（hgame2023 vm）：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743299283-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743299283-image.png)
 
 也就是说，opcode里面的每一个字节，对应着一个指令或不进行操作，并且可以很方便地创建结构体，以便于看出汇编指令所操作的各寄存器
 
@@ -388,7 +388,7 @@ var instructionSetB = map\[byte\]handler{
 
 赛后看了官方的wp，其实很容易理解，这个opcode以四个字节为单位执行一个汇编语言，那么根据这些汇编语言的语法，四个字节都可以很容易地找到它们的含义是什么
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743300509-image-1024x466.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743300509-image-1024x466.png)
 
 以第一块为例，‘2A’对应init\_0的mov指令，‘0’对应寄存器（这里分析了一下，发现有好几个寄存器，分别以0，1，2，3.....来表示，这里是R0），后面的‘37’、‘9e’对应的就是操作数，于是这段指令就可以翻译为：
 
@@ -685,23 +685,23 @@ NCTF{H4rd\_VM\_with\_Gor0ut1n3\_5fc4b0be7ad}
 
 先说这个把我吓跑的反调试和反root
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743339710-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743339710-image.png)
 
 这里官方题解写到“apktool解包修改smali代码，再重新签名打包。”（常规解法）
 
 其实这个东西不管它也行，反正用不上动态调试，把模拟器root关了先进去看看
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743340479-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743340479-image.png)
 
 就是输入->加密->校验的逻辑，找到username和password即可
 
 看mainactivity，这里有挺多很像base64的加密字符串
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743340555-image-1024x475.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743340555-image-1024x475.png)
 
 但是直接拿去解密不对，那就看看这个get方法干了什么
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743340605-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743340605-image.png)
 
 这就很像windows系统上面的DLL文件，是动态载入的，只不过在安卓系统上是so文件
 
@@ -713,7 +713,7 @@ NCTF{H4rd\_VM\_with\_Gor0ut1n3\_5fc4b0be7ad}
 
 把上面那个解密，得到
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743340822-image-1024x421.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743340822-image-1024x421.png)
 
 这显然是一个方法名，但是在jadx里面找不到，而且目前也没有看到我们在程序中输入错误用户名和密码时的错误输出：“Login Failed”，推测应该还有一个so文件被动态载入了
 
@@ -721,7 +721,7 @@ NCTF{H4rd\_VM\_with\_Gor0ut1n3\_5fc4b0be7ad}
 
 这个方法调用了Secure类，在反调试和反root里面也调用了这个，看一下这个类里面有什么东西
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743341050-image-1024x542.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743341050-image-1024x542.png)
 
 这里的密文解密出来是native，lib里面还有另一个so文件就是native，是在执行
 
@@ -737,7 +737,7 @@ InMemoryDexClassLoader(ByteBuffer.wrap(Secure.loadDex(getApplicationContext(), D
 
 将dex头前面的字节全部删掉，再修改后缀为dex，丢入jadx分析
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743341530-image-1024x680.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743341530-image-1024x680.png)
 
 有前面出现的check方法和一些提示信息，这里就是程序以及加密执行的主要逻辑
 
@@ -749,11 +749,11 @@ InMemoryDexClassLoader(ByteBuffer.wrap(Secure.loadDex(getApplicationContext(), D
 
 加密后的密码也硬编码在内存里了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743341739-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743341739-image.png)
 
 直接cyberchef解密就行
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1743341757-image-1024x418.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1743341757-image-1024x418.png)
 
 ↑这个图是错的，笨比后来才发现，这里需要注意一个坑，原程序的3DES使用的是分三次DES算法，即加密->解密->加密的过程（两次加密密钥相同），因此所用的密钥和生成的密文严格遵守小端序
 

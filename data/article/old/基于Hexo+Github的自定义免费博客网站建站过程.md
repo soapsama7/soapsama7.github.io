@@ -58,7 +58,7 @@ hexo server
 
 这样你就可以在本地访问你的博客了
 
-![image-20251101195108462](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500392.png)
+![image-20251101195108462](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500392.png)
 
 这里展示的是Hexo的自带主题，接下来我们换一个主题
 
@@ -81,7 +81,7 @@ theme: shoka
 
 现在再启动hexo并进入，就可以看到博客已经大变样了
 
-![image-20251101211252478](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500917.png)
+![image-20251101211252478](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500917.png)
 
 这个主题用的插件、渲染等比较丰富，所以进去的时候有点慢。之后如果想更加个性化，可以看看上面的文档，里面有yml配置文件的各个说明，可以根据自己喜欢来配置，这里不赘述了
 
@@ -127,7 +127,7 @@ hexo d
 访问我的网站：soapsama7.github.io
 可以正常看到：
 
-![image-20251102122631880](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500560.png)
+![image-20251102122631880](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500560.png)
 
 如果没有看到，多等一会或者重启下浏览器，这里可能要加载一段时间
 
@@ -137,7 +137,7 @@ hexo d
 
 这是因为主题用的是渣浪图库，当你部署到网络上面后，这个图库会禁止你向他请求图片，所以图片都消失了
 
-![image-20251102125624131](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500996.png)
+![image-20251102125624131](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500996.png)
 
 这个时候你可以按一下F12->网络，然后可以看到你的博客请求图片的时候，发生了403错误
 
@@ -147,7 +147,7 @@ hexo d
 
 这里我设置完PicGo，想上传一张图片试试，出现了
 
-![image-20251102140008999](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500714.png)
+![image-20251102140008999](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500714.png)
 
 经过我的一阵排查，最终发现是我的Token有问题：PicGo **不支持 Fine-grained Token（细粒度 token）**，必须使用 **“classic token”**
 
@@ -161,13 +161,13 @@ hexo d
 
 总算成功了
 
-![image-20251102143457881](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021500798.png)
+![image-20251102143457881](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021500798.png)
 
 到这里这个图床算是创建完毕了，后面自己上传一些好看的图片，然后把博客的随机图片地址配到这里就可以，后面再讲，现在先设置一下Typora让文本中的图片通过PicGo上传到图床中，这是比较有必要的，因为在typora里面写的markdown的图片是保存在本地的，如果上传到服务器之后可能会因为访问路径错误导致看不到文件
 
 在Typora的文件->偏好设置->图像里面设置成这样
 
-![image-20251102145556958](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021455019.png)
+![image-20251102145556958](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021455019.png)
 
 然后需要注意，这里上传的图片也是上传到之前的Github仓库，为了不让我们文章的图片和我们的随机二次元图片混在一起，我们需要先打开PicGo的设置目录，路径一般是：
 
@@ -201,7 +201,7 @@ hexo d
 
 媒体库要登入宝塔面板后台，从后台的文件->wp-content->upload里面，选择你要下载的媒体文件，记得应该点”创建压缩“，不然找不到下载按钮，必须要先压缩再下载
 
-![image-20251102163719540](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511021637620.png)
+![image-20251102163719540](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511021637620.png)
 
 参考上面的文章下载完之后，可以在本地博客文件夹的source/_posts里面发现文章已经导入了
 

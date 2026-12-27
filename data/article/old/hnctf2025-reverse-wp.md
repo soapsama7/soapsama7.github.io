@@ -66,13 +66,13 @@ else:
 
 拷打ai找到我们输入的数字和程序做的事的对应规则（
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810626-image-1024x571.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810626-image-1024x571.png)
 
 动调发现输入1 + ASCII 可以直接追加一个字符，但是只能用一次
 
 不太会写代码，一边手算一边拷打ai出结果了（ 然后本地测试过再远程连一下就出flag了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810638-image-1024x525.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810638-image-1024x525.png)
 
 ## **HNDRIVER**
 
@@ -82,21 +82,21 @@ else:
 
 看校验，跟踪sub\_140001000函数，找到主逻辑部分
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810673-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810673-image.png)
 
 看来started应该就是程序会执行的东西，大于0表示执行成功，那么就看started里面的函数都在做什么
 
 一开始我没发现，因为ConnectNotifyCallback函数里面东西挺多，有一些很长的函数，我以为是什么块加密（结果是copy函数），怼着它看了半天，还以为有什么文件操作，后面无功而返，就回去看了下Registration\_，发现它好像是个结构体
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810698-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810698-image.png)
 
 这里面也有几个函数，最后摸半天，因为这个函数非常可疑
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810705-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810705-image.png)
 
 所以摸到了这里，然后看一下sub\_1400010C0这不就base64吗
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810725-image-1024x459.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810725-image-1024x459.png)
 
 其它参数我看不懂，但是这个v29就是前面那个函数操作过的，我照着那个函数写一下，把v29打印出来
 
@@ -121,7 +121,7 @@ for i in a:
 
 好像就是标准base64的表被换了之后的样子，想到原来的main函数里面有一大串base64编码，拉去解码一下成了  
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749810762-image-1024x567.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749810762-image-1024x567.png)
 
 ## xxxR01d（复现）
 
@@ -131,37 +131,37 @@ java层有混淆，jadx分析会出问题，用jeb可以正常分析
 
 这里调用native方法Tungtungtungsahur对传入的flag进行加密然后经过validateEncryptedData函数校验
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819125-image-1024x416.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819125-image-1024x416.png)
 
 这里注意密钥会被改变，经过这里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819289-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819289-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819312-image-1024x416.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819312-image-1024x416.png)
 
 方法比较复杂但没有要解密的部分，可以抄下来运行，但是fridahook应该是更简单的方法，但这道题有混淆，这就是这道题的难点，看native层，可以在
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819378-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819378-image.png)
 
 \_init\_array段是一个初始化段，在动态链接库被应用程序加载完毕后，它就已经执行完了，而应用程序一运行就会加载这个动态链接库
 
 看到函数
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819387-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819387-image.png)
 
 这里的pthread\_create就是创建一个线程，然后执行函数start\_routine，执行完线程就没啥用了
 
 这个函数里面有这样一段
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749819420-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749819420-image.png)
 
 也就是说我们正常的frida代码一注入，程序就会立刻退出。所以要绕过它再进行我们接下来的操作。先不管这个，分析一下加密函数的逻辑先。值得一提的是这道题在程序里面内置了解密函数
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749820088-image-1024x171.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749820088-image-1024x171.png)
 
 先看加密函数吧
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749820157-image-1024x457.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749820157-image-1024x457.png)
 
 猜测sub\_16830动态创建了密钥v23，然后在sub\_16C50里面实现加密逻辑
 
@@ -169,7 +169,7 @@ java层有混淆，jadx分析会出问题，用jeb可以正常分析
 
 可是密钥生成部分却用到了随机数，应该要动态调试才能获得
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749820398-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749820398-image.png)
 
 比赛的时候我就一直卡在找动调的方法了，因为init段的反调试，动调始终没成功，frida我也不是很熟悉，也没成功绕过
 
@@ -373,7 +373,7 @@ Java.perform(function () {
 
 使用frida -U -f com.aaron.xxxr01d -l E:\\edge\\study1.js注入
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749821839-image-1024x290.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749821839-image-1024x290.png)
 
 我删掉的代码是无效的，因为它们注入的太晚了，没有得到执行。或是没有起到绕过的作用。那为什么这段代码却有用并且成功绕过反调试了？
 
@@ -407,7 +407,7 @@ if (fgetsPtr) {
 
 我添加 console.log('2222222222222222222222222222222222'); 输出，发现当我的frida注入，程序运行的时候，如果我不输入flag，它会一直输出
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749822241-image-1024x524.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749822241-image-1024x524.png)
 
 这里的111111111是我在删掉的这一段里面加的
 
@@ -433,7 +433,7 @@ if (connectPtr) {
 
 这表明只要程序在运行，这两段代码就会一直执行。我们跟进看一下反调试的那个地方，也可以发现它是无限循环，而且它是另起的线程，因此它会一直执行并检测frida
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749822315-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749822315-image.png)
 
 而上面的代码的作用就是把反调试函数中读到的敏感字符串一直改变，也就是让这个if判断永远无法成立，所以它才是绕过反调试的核心，我注释掉的三段代码其实都没用。上面两个得不到执行，而下面那个是监听端口的，也就是反ida这类调试器动态调试的
 
@@ -453,7 +453,7 @@ if (connectPtr) {
 
 这段代码直接把原程序的C73ck19unt，也就是check函数全部替换，原函数为
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749823098-image-1024x416.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749823098-image-1024x416.png)
 
 把它替换成了我们自己的解密函数，手动加载调用了内置的解密函数
 
@@ -467,7 +467,7 @@ if (connectPtr) {
 
 是一个mac逆向题，没法动态调试，但是这里base64换表又出现了time随机数
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749838355-image-1024x457.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749838355-image-1024x457.png)
 
 比赛的时候我甚至去尝试装mac虚拟机（ 但无功而返，折腾半天最后也是没搞出来
 
@@ -570,15 +570,15 @@ if \_\_name\_\_ == "\_\_main\_\_":
 
 值得一提的是直接爆出来的并不是我们想要的，因为原题目这里是这样的：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749839023-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749839023-image.png)
 
 这个len每次就只+1而不是+4，也就是说它对那四个字符的操作是这样：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749839091-image-1024x469.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749839091-image-1024x469.png)
 
 运行如下：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1749838978-image-1024x123.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1749838978-image-1024x123.png)
 
 得到了原文被base64编码的密文，接下来只要搞到base64表就可以了，我们知道flag的前缀是H&NCTF{
 

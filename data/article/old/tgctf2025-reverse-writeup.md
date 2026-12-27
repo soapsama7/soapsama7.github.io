@@ -67,7 +67,7 @@ print(a)
 
 具体来说，在最后的索引步骤中，将得到的索引值+24后再对64取余，才是这道题真正的索引值
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744723548-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744723548-image.png)
 
 那么解码的时候也要注意这一点
 
@@ -87,7 +87,7 @@ print(a)
 
 前面有一个反调试会影响随机种子，直接过掉就行
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744766206-image-1024x300.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744766206-image-1024x300.png)
 
 输入长度为32的字符串，经循环解析成长度为8，数据为int类型的数组v10，再经tea加密
 
@@ -136,7 +136,7 @@ print(a)
 
 挺常规的python逆向，看原代码就行，逻辑不难理解，但我踩坑了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744771719-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744771719-image.png)
 
 具体来说，上面这段代码，从源程序反编译出来的for循环后面是没有东西的，需要补充我们输入的flag
 
@@ -148,7 +148,7 @@ print(a)
 
 ## exchange（复现）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744849720-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744849720-image.png)
 
 将我们输入的长度为41的字符串，先去掉前后缀HZNUCTF{}，再对中间的32个字符进行加密操作，具体操作为：以每两位字符为单位，先转成ASCII值，再进行一种“置换”
 
@@ -156,11 +156,11 @@ print(a)
 
 sub\_7FF6EDF713ED函数实现了一个魔改的DES并进行原文加密后的验证操作
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744849761-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744849761-image.png)
 
 那么主要就是看这个DES加密了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744849786-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744849786-image.png)
 
 这里上面是DES，下面是三DES（密钥相同），给出了一个DES解密函数，但加密逻辑只会走上面（这里上面的应该是DES\_encrypt）
 
@@ -190,11 +190,11 @@ print(f"Successfully written {len(data)} bytes at {hex(start_addr)}")
 
 然后运行到这个地方，把encrypt函数直接变成decrypt函数就行，它们的参数都一样，前面产生密钥流的函数也一样
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744850119-image-1024x341.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744850119-image-1024x341.png)
 
 运行出来后看Src，可以看到已经被改变了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744850172-image-1024x341.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744850172-image-1024x341.png)
 
 提取出来，再按照前面的逻辑修改
 
@@ -219,15 +219,15 @@ for i in range(0,len(b),2):
 
 但官方的wp给出的S盒似乎与标准的S盒不太一致，这个地方我学习了一下（ds的回答）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744865222-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744865222-image.png)
 
 具体来说，反编译出来的这个S盒里面的数据，对应了所有的6位二进制数字输入所得到的输出，等价于标准DES加密的这一部分
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744869202-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744869202-image.png)
 
 对于反编译所得到的S盒，我们只需要将前面异或得到的48位原文传入，进行一些位运算，就可以直接得到32位的输出，不再进行标准DES加密的流程，这与反编译得到的代码一致，但本质都是DES加密，只是执行的过程不一样，使用标准的DES解密也可以得到正确输出
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744869416-image-1024x331.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744869416-image-1024x331.png)
 
 可以直接复制原反编译的加密代码修改一下，然后直接从内存里提取出来生成的密钥流解密即可（抄了liv佬的代码）
 
@@ -470,7 +470,7 @@ int main()
 
 这道题虽然混淆严重，代码可读性极差，但函数名却没有作任何混淆
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744879296-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744879296-image.png)
 
 因此可以得知，这道题应该就是一个魔改的RC4加密，那么只要知道在哪魔改了就行，但由于混淆严重，代码特别难看，找到魔改的地方并不算容易
 
@@ -478,7 +478,7 @@ int main()
 
 同时应该注意到，标准的RC4属于对称加密，即输入原文得到密文，输入密文得到原文，那这里就应该验证一下这道题的RC4是否具有对称性，借用一下Liv佬的博客
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744880050-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744880050-image.png)
 
 经过验证可以得知，在随机数rand一致的情况下，程序内部的RC4函数具有对称性。若输入密文，可以自解密出原文，那么我应该可以通过某种方式来调用这个程序内部的RC4函数帮助我直接把密文还原回flag，就不再需要去理解RC4内部实现的细节了
 
@@ -523,27 +523,27 @@ int main()
 
 这里使用了一个[https://github.com/IchildYu/load-elf](https://github.com/IchildYu/load-elf) 库，可以加载elf文件并让我们能够调用它的内部函数，这里就调用RC4，那么接下来我们需要patch改一下程序然后转储（dump）下来，再调用上面那个代码自解密就行，具体更改逻辑也不赘述，都抄大佬的（（（
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744944598-image-1024x341.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744944598-image-1024x341.png)
 
 这里有个地方我进行了一些不一样的操作，在模仿patch后，我发现生成的elf无法运行，会直接报段错误
 
 原因是init函数会在之前被调用，而我们却修改了init函数，因此在调用的这个地方一定会出问题导致程序无法运行，所以我把它直接nop掉，不调用init函数了。在源程序中，这个函数对于flag的加密仅仅只有提供密钥的作用，但由于我们可以直接提取出密钥，所以在解密中，这个函数没有任何作用，可以直接nop掉
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744985790-image-1024x587.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744985790-image-1024x587.png)
 
 可以看到现在这个程序可以正常运行，没有问题，但和原程序相比会少输出一段密钥的内容
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744986237-image-1024x112.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744986237-image-1024x112.png)
 
 但接下来的代码执行阶段才是重点，我先是抄了liv佬的代码，正常编译（使用gcc）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744986376-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744986376-image.png)
 
 （几乎完全没用过命令行编译，对linux也不熟悉，这一步操作我搜+问AI搞了很久，一直报错报错报错才改对）
 
 接下来运行
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744986474-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744986474-image.png)
 
 由于过于若至，这一步硬控我几个小时，最后我直接加liv佬好友问了一下才出的结果，记录一下我的排查流程：
 
@@ -557,13 +557,13 @@ int main()
 
 这个时候我又开始想，是我系统的问题吗？也许我的系统某些设置导致了解密程序运行错误。我找到原库的GitHub官网一顿乱翻，我把官网的一个“Hello cpp”的例子拿来运行，运行结果甚至错的一模一样
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744987277-0d83be757b53b73b0825aaf5c6a5583b.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744987277-0d83be757b53b73b0825aaf5c6a5583b.png)
 
 到这我真有点没辙了，官网给的这么简单的示例也能报段错误，看来既不是原程序的问题，也不是我解密代码的问题。如果真的是系统的问题，我感觉以我现在的水平恐怕也很难解决（况且这个概率也很小）
 
 后来直接去问了一下liv佬，他给我编译后的解密程序，可以直接跑出正确的结果
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744987411-ffbfe05cece54fbed7c4bdb68817dfa9.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744987411-ffbfe05cece54fbed7c4bdb68817dfa9.png)
 
 并且得知是我的编译有问题，应该用make命令来编译而不是gcc编译
 
@@ -577,7 +577,7 @@ int main()
 
 折腾半天总算是把解密程序编译出来了，运行一下得到正确答案
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1744988646-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1744988646-image.png)
 
 到这里结束吧，这道题折磨我一整天，复现两种解法的时候出现各种问题，不知道重复多少次相同的操作（对着题解照抄->报错/看不懂为什么->查资料问AI->改错->报另一个错->查资料问AI）
 
@@ -585,7 +585,7 @@ int main()
 
 ## randomsystem（复现）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745132255-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745132255-image.png)
 
 前面需要我们输入一些东西，经过加密后再校验，这个东西后面会作为加密用的密钥
 
@@ -596,25 +596,25 @@ int main()
 
 前面这一段的两个函数都比较短，就不赘述分析流程了，继续往下看主要的部分
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745134786-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745134786-image.png)
 
 这部分和输入没有关系，是程序内部自带的初始化列表，不用分析
 
 之后是五次加密及验证，其中前四个函数都有花指令
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745134831-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745134831-image.png)
 
 其实都是很基础的花指令，但是我对花指令相对陌生，且我确实很容易被陌生的一些东西唬住，不想耐心分析，这里不赘述去花过程（真的还不太会。。。），之后会写一篇学习花指令的文章，把这个当例题
 
 去花后的四个函数为（官方wp）
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745137016-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745137016-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745137033-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745137033-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745137041-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745137041-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1745137052-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1745137052-image.png)
 
 各个函数的作用也不再赘述，各个大佬的wp都写过，这些函数都得出来了，这题差不多就已经解决
 
@@ -640,7 +640,7 @@ int main()
 
 找到主函数如下：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1747036834-image-1024x544.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1747036834-image-1024x544.png)
 
 （不得不说感觉没ida好看...）
 
@@ -681,7 +681,7 @@ for i in enc:
 
 对于乱序算法，这里有些地方要注意
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1747300067-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1747300067-image.png)
 
 这里的unnamed\_function\_16实际上对应rand()，即随机数生成，种子前面也有，因此这里是固定排序，可以模拟
 

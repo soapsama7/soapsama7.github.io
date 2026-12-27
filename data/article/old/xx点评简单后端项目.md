@@ -57,7 +57,7 @@ spring:
 
 第一个功能模块是做手机号-短信验证码登录的功能
 
-![image-20260108152319856](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601081523962.png)
+![image-20260108152319856](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601081523962.png)
 
 前端这里，当用户输入手机号并点击“发送验证码”的时候需要向后端请求验证码，验证码发送之后点击“登录”，又需要发送到后端进行验证
 
@@ -172,7 +172,7 @@ String token = request.getHeader("Authorization");
 
 由于redis的读写速度极快，因此可以用作客户端-服务端-数据库之间的缓存区域，具体模型如下：
 
-![image-20260109141417298](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091414401.png)
+![image-20260109141417298](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091414401.png)
 
 简单写段代码，然后在前端刷新页面，可以发现第一次查询和第二次查询的请求时间明显降低，从秒级到了毫秒级
 
@@ -189,11 +189,11 @@ String token = request.getHeader("Authorization");
 
 如果数据库的数据更新了但缓存的数据还是老数据，就会导致客户端查询到的数据与数据库的数据出现差异，因此需要及时更新缓存中的数据，常见的缓存更新思路包括先删除缓存再更新数据库、先更新数据库再删除缓存等方式。在并发读写场景下，由于数据库操作与缓存操作之间不存在原子性，可能会出现短暂的数据不一致问题，导致客户端拿到的数据有误
 
-![image-20260109162211859](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091622924.png)
+![image-20260109162211859](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091622924.png)
 
-![image-20260109161458731](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091614970.png)
+![image-20260109161458731](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091614970.png)
 
-![image-20260109162044800](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091620876.png)
+![image-20260109162044800](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091620876.png)
 
 大致思路如上，**缓存一致性问题主要来源于并发时序问题（读写竞争）和分布式环境下的操作非原子性，像现在写的单体系统不用在意太多，先了解一下即可**。尤其注意一下第三张图的并发问题，相对于缓存操作来说，数据库操作速度极慢。因此先更新数据库再删除缓存，虽然仍存在并发读写导致短暂不一致的可能，但在实际应用中出现概率较低，且可通过缓存过期时间进行最终一致性兜底，故在项目中常用第二种方案
 
@@ -207,7 +207,7 @@ String token = request.getHeader("Authorization");
 
 1. 缓存空对象
 
-   ![image-20260109175744723](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091757798.png)
+   ![image-20260109175744723](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091757798.png)
 
    - 具体实现方法为：如果用户发送的请求在缓存和数据库中都不存在，那么也会缓存一个null数据到缓存中
 
@@ -218,7 +218,7 @@ String token = request.getHeader("Authorization");
 
    这个东西暂时不用深入了解原理，大致知道它是用**哈希算法**进行的，不用真正存储数据库所有数据的一种方法即可
 
-   ![image-20260109180034742](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091800801.png)
+   ![image-20260109180034742](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091800801.png)
    
    - 优点是占用内存较少，不用存储多余的key
    - 缺点是实现复杂且有误判可能（若被布隆过滤器识别为存在不一定是真的存在，这样的话仍可能出现穿透现象）
@@ -280,15 +280,15 @@ String token = request.getHeader("Authorization");
 
 **缓存业务重建较为复杂**指的是某些数据不仅仅是查一个数据库而得，可能需要多表查询甚至进行大量计算才可以得到，缓存重建的时间比较久的一种情况。此时它又是一个热点key，有大量并发线程来访问，那么就会出现这种情况：
 
-![image-20260109185036688](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601091850785.png)
+![image-20260109185036688](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601091850785.png)
 
 在重建缓存过程中，大量线程都会未命中缓存，导致大量线程同时查询数据库并进行缓存重建，这一超高爆发对数据库会带来极大冲击
 
 解决方法有两个：互斥锁和逻辑过期
 
-![image-20260109214318273](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601092143505.png)
+![image-20260109214318273](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601092143505.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601092144192.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601092144192.png)
 
 要解决的问题只有一个：防止多个线程一块去查询数据库导致数据库访问量过多而崩溃。只能让一个线程去查数据库
 
@@ -300,7 +300,7 @@ String token = request.getHeader("Authorization");
 
 这里没有用Java提供的lock机制，而是通过redis的`setnx`关键字来实现简单自定义互斥锁，具体操作看代码即可，大致思路为
 
-![image-20260110161526883](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601101615015.png)
+![image-20260110161526883](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601101615015.png)
 
 一开始写的原始代码长这样：
 
@@ -485,7 +485,7 @@ stringRedisTemplate.execute(
 
 #### 逻辑过期 
 
-![image-20260117112839749](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601171128905.png)
+![image-20260117112839749](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601171128905.png)
 
 这里默认一定命中，若未命中则认为不是热点key，不需要处理
 
@@ -662,11 +662,11 @@ shop:
 
 因此要生成“全局ID”，保证全局内的id都一致，且id必须无规律
 
-![image-20260120205315430](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601202053552.png)
+![image-20260120205315430](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601202053552.png)
 
-![image-20260120205229212](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601202052327.png)
+![image-20260120205229212](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601202052327.png)
 
-![image-20260120221716067](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601202217224.png)
+![image-20260120221716067](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601202217224.png)
 
 
 
@@ -840,7 +840,7 @@ public class SeckillVoucher implements Serializable {
 }
 ```
 
-理解了之后，先测试一下现有的添加秒杀券功能`addSeckillVoucher`![image-20260125112647118](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601251126351.png)
+理解了之后，先测试一下现有的添加秒杀券功能`addSeckillVoucher`![image-20260125112647118](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601251126351.png)
 
 由于MvcConfig那里放行过了，因此这里不需要登录也能正常发出请求
 
@@ -941,25 +941,25 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
 
 这里涉及到的超卖问题也是经典的线程安全问题
 
-![image-20260126225754717](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601262258917.png)
+![image-20260126225754717](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601262258917.png)
 
 简单来说，无法保证多个线程的执行顺序如我们所愿，根据执行顺序不同，它们可能会产生很多奇葩的错误结果
 
 多线程并发问题解决方案一般来说就是加锁，而锁的设计理念分为悲观锁和乐观锁：
 
-![image-20260126230125155](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601262301290.png)
+![image-20260126230125155](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601262301290.png)
 
 对于高并发而言，悲观锁的性能较差，不太适合作为解决方案，这里学习的是乐观锁
 
 乐观锁的核心设计问题就在于如何“在更新数据时去判断有没有其它线程对数据做了修改”，有很多实现的方案，这里我采用的是加一个“版本号”，辅助以SQL条件判断，用于鉴别当前操作的数据是否和之前查到的一致
 
-![image-20260126230520840](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601262305969.png)
+![image-20260126230520840](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601262305969.png)
 
 版本号是一个数据库字段，每次操作数据的时候就要把它做一个变化，以表示这个数据被操作了
 
 而同时可以发现，stock字段被操作的时候就会做一个变化，那么在现在这个场景下，我们就可以用这个数据本身去做它的版本号而不用引入新的字段，本质上是 CAS（Compare And Swap）思想在数据库层的体现
 
-![image-20260126230640590](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601262306717.png)
+![image-20260126230640590](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601262306717.png)
 
 结合上述分析，这里要修改一下代码
 
@@ -991,7 +991,7 @@ boolean success = seckillVoucherService.update()
 
 根据实际业务需求，有代码思路如下：
 
-![image-20260128113050654](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601281130838.png)
+![image-20260128113050654](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601281130838.png)
 
 这里仍然会涉及多线程并发安全问题，所以需要加锁。由于乐观锁是在更新过程中适用，因此这里用到的是悲观锁。由于这里我还没怎么学过多线程，也没有搞过分布式集群，所以下面都是**基于单服务器**来理解的
 
@@ -1269,19 +1269,19 @@ synchronized (userId.toString().intern()) {
 
 但是对于多进程的集群而言每个进程都有自己的锁监视器，也就是说锁无法再限制多个线程了，如下图：
 
-![image-20260128181209590](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202601281812913.png)
+![image-20260128181209590](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202601281812913.png)
 
 那么理所应当的可以想到解决方案，用一个所有进程共同的锁监视器即可
 
-![image-20260212025938934](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602120259169.png)
+![image-20260212025938934](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602120259169.png)
 
 继续转换问题，那么现在就要寻找到一个共同锁监视器的实现对象，它应该满足以下几点：
 
-![image-20260212030207740](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602120302878.png)
+![image-20260212030207740](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602120302878.png)
 
 redis、mysql都可以作为实现对象，还有一个不熟悉的zookeeper（是一个分布式协调服务，暂时不用在意）。分析比较一下它们实现上述功能的方案差异
 
-![image-20260212030732441](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602120307585.png)
+![image-20260212030732441](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602120307585.png)
 
 这个教程主要是学习redis的，因此后面的分布式锁实现方案也用的是redis
 
@@ -1291,7 +1291,7 @@ redis、mysql都可以作为实现对象，还有一个不熟悉的zookeeper（�
 
 ##### 基于SETNX实现
 
-![image-20260212131139839](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602121311079.png)
+![image-20260212131139839](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602121311079.png)
 
 这里用`SET lock thread1 NX EX 10`而不用`SETNX lock thread1` + `expire lock 10`的原因是为了保证**获取锁和加过期时间这两步操作的原子性**
 
@@ -1303,7 +1303,7 @@ redis、mysql都可以作为实现对象，还有一个不熟悉的zookeeper（�
 
 按照上面的思想，定义出接口，然后用类去实现
 
-![image-20260212221202208](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602122212474.png)
+![image-20260212221202208](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602122212474.png)
 
 这里就可以写出来一段能用的简略代码了。首先写一个管理锁的生成和释放的类：
 
@@ -1379,11 +1379,11 @@ synchronized (userId.toString().intern()) {
 ---
 
 但是可以发现这个时候的代码还会存在一个问题，具体如下面的极端情况示例：
-![image-20260212223121629](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602122231766.png)
+![image-20260212223121629](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602122231766.png)
 
 核心问题就是一个线程在释放锁的时候没有进行检查，可能释放的并不是自己的锁。解决方法也很简单，在释放锁之前进行一次检查即可。那么流程就变成如下这样：
 
-![image-20260212223359465](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602122233592.png)
+![image-20260212223359465](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602122233592.png)
 
 也就是说，要给每个JVM的每个线程添加的锁给上一个特定的标识。在集群式环境下会有多个JVM，那么最开始单纯地用线程ID来作为线程标识就不可行了（因为线程ID是有规律的，多个JVM可能会产生相同的线程ID）。因此这里采用UUID+线程ID来做标识，保证了锁的唯一性
 
@@ -1441,7 +1441,7 @@ public class SimpleRedisLock implements ILock{
 
 即使做了判断，这里仍然会有某些极端情况导致误删，如下图所示，若线程1在判断锁标识成功之后恰好因为JVM的原因（一般来说是JVM的垃圾回收机制GC导致的STW停顿，在高并发场景下停十几秒是很常见的）而阻塞，导致释放锁的操作没有完成。**若此时阻塞的时间过长导致锁自动超时释放，其它线程可以获取锁，当线程1阻塞解除之后再次释放锁，就会发生误删问题**
 
-![image-20260215110024925](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602151100216.png)
+![image-20260215110024925](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602151100216.png)
 
 这个问题出现的根本原因是判断锁标识和释放锁是分开操作的，若能保证它们是原子性操作则可以解决这个问题。这里用到前面互斥锁那里用过的Lua脚本，那次用是直接AI给的代码，这次再来详细复习它的相关函数API
 
@@ -1468,7 +1468,7 @@ eval "return redis.call('set', 'name', 'jack')" 0
 后面的0表示key类型的参数有0个（在这里参数分为key类型参数和其它类型参数），控制台会返回“OK”，然后可以看到name被存进去了
 
 还可以在Lua脚本里面加参数，具体规则和例子如下图：
-![image-20260215154233470](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602151542736.png)
+![image-20260215154233470](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602151542736.png)
 
 **Lua里面数组的角标是从1开始的而非0**
 
@@ -1488,7 +1488,7 @@ return 0
 ---
 
 Java调用Lua脚本，可以用`StringRedisTemplete`提供的API：
-![image-20260215155847364](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602151558549.png)
+![image-20260215155847364](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602151558549.png)
 
 将Lua脚本写到`resources`文件夹下的新建文件`unlock.lua`，尽量减少代码耦合度，最终代码改为：
 
@@ -1556,7 +1556,7 @@ public class SimpleRedisLock implements ILock{
 
 2. 在IDEA开两个端口，然后打个断点：
 
-   ![image-20260215181228462](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602151812765.png)
+   ![image-20260215181228462](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602151812765.png)
    用postman分别发送两个POST请求（Header中记得带上token)，路径分别为
    `http://localhost:8081/voucher-order/seckill/11`，`http://localhost:8082/voucher-order/seckill/11`
 
@@ -1576,13 +1576,13 @@ public class SimpleRedisLock implements ILock{
 
 实际上，基于SETNX实现的锁还存在很多问题：
 
-![image-20260225162703431](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602251627638.png)
+![image-20260225162703431](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602251627638.png)
 
 ~~其实随便想想就知道，正常项目开发怎么可能会用自己写的这么简单的锁~~
 
 有一个专门的项目提供了许多分布式服务，其中也包括各种分布式锁的实现：
 
-![image-20260225162923395](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602251629564.png)
+![image-20260225162923395](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602251629564.png)
 
 ---
 
@@ -1632,7 +1632,7 @@ public class SimpleRedisLock implements ILock{
 
 去对应的地方改一下即可，代码里都写了注释，这里不赘述
 
-![image-20260309183316465](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603091833713.png)
+![image-20260309183316465](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603091833713.png)
 
 
 
@@ -1642,7 +1642,7 @@ public class SimpleRedisLock implements ILock{
 
 用线程名来作为特定的锁标识，锁标识相同则认为是同一个线程在使用锁，仅对锁计数器操作，当锁计数器重新变为0时释放锁，原理图 如下（左侧为举例代码，右侧为原理图）
 
-![image-20260309184416692](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603091844886.png)
+![image-20260309184416692](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603091844886.png)
 
 **锁标识指的是线程名，同一个线程则锁标识相同**
 
@@ -1650,17 +1650,17 @@ public class SimpleRedisLock implements ILock{
 
 获取锁：
 
-![image-20260309185838123](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603091858345.png)
+![image-20260309185838123](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603091858345.png)
 
 释放锁：
 
-![image-20260309185758227](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603091857445.png)
+![image-20260309185758227](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603091857445.png)
 
 
 
  貌似源码里面也是蛮简单的，释放锁：
 
-![image-20260309193215851](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603091932033.png)
+![image-20260309193215851](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603091932033.png)
 
 ---
 
@@ -1668,11 +1668,11 @@ public class SimpleRedisLock implements ILock{
 
 看了一下redisson的分布式锁原理以及是怎么解决那几个问题的（即不可重入、不可重试、超时问题等），感觉没什么记的必要，这里就不过多赘述，随便贴贴吧
 
-![image-20260309203644688](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603092036864.png)
+![image-20260309203644688](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603092036864.png)
 
 
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603092035655.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603092035655.png)
 
 至于redisson对于主从一致性的解决方案和源码分析这里也不赘述了，感觉没什么必要（
 
@@ -1680,7 +1680,7 @@ public class SimpleRedisLock implements ILock{
 
 #### 分布式锁相关实现总结
 
-![image-20260309205859202](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603092058353.png) 
+![image-20260309205859202](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603092058353.png)
 
 
 
@@ -1700,13 +1700,13 @@ public class SimpleRedisLock implements ILock{
 
 同时也可以将redis引入，把判断秒杀库存和校验一人一单这种简单的逻辑缓存进redis，这样就不用让每一个请求都去查询数据库（因为是秒杀业务，优惠券信息不会太大，redis足以存储）
 
-![image-20260310141023532](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603101410704.png)
+![image-20260310141023532](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603101410704.png)
 
 
 
 我们把库存和该用户是否购买过的信息存到redis里面，先用Lua脚本执行相关逻辑筛选一部分请求。筛选之后的请求异步对数据库进行操作，这样也就不会导致JVM阻塞了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603101418225.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603101418225.png)
 
 
 
@@ -1714,7 +1714,7 @@ public class SimpleRedisLock implements ILock{
 
 把上面的流程图简化为需求如下：
 
-![image-20260310143353655](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603101433763.png)
+![image-20260310143353655](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603101433763.png)
 
 只记一点不太清楚的地方
 
@@ -1974,7 +1974,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
 
 **消息队列**更类似于”快递柜“的一种中间媒介，它不仅仅是”保存“数据，更起到”管理“数据的作用，模型如下：
 
-![image-20260314205842774](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142058987.png)
+![image-20260314205842774](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142058987.png)
 
 *消息队列有更专业的如Rocket MQ、kafka等实现，这里简要学习就先用Redis来做*
 
@@ -1992,22 +1992,22 @@ ID                 fields
 
 发送、读取消息以及一个缺点如下：
 
-![image-20260314212647005](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142126214.png)
+![image-20260314212647005](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142126214.png)
 
-![image-20260314213121642](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142131826.png)
+![image-20260314213121642](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142131826.png)
 
-![image-20260314213629078](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142136258.png)
+![image-20260314213629078](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142136258.png)
 
-![image-20260314213547763](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142135908.png)
+![image-20260314213547763](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142135908.png)
 
 效果不错，但现在要解决消息漏读的那个缺点，这里引入**消费者组**的概念，其特点如下：
-![image-20260314214013326](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142140486.png)
+![image-20260314214013326](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142140486.png)
 
 相关操作命令如下：
 
-![image-20260314214154499](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142141672.png)
+![image-20260314214154499](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142141672.png)
 
-![image-20260314215220182](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603142152361.png)
+![image-20260314215220182](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603142152361.png)
 
 到这里为止的命令参数有点多也有点复杂，举几个例子方便理解和辨析
 
@@ -2098,7 +2098,7 @@ OK
 >
 > 这里的“消费者组”其实真正重要的并不是“一堆消费者组在一起处理消息”（实际上大部分项目的消费者组也就只有一个消费者），而是**一套独立的消费状态与可靠消费机制，group的本质也就是一套独立的消费状态**。用`消费进度 last-delivered-id`表示这个 group 已经发到哪条消息、用`未确认消息 PEL`表示哪些消息以及发出但没有ACK。其实更应该翻译成类似于**消费状态组**之类的东西，但因为历史遗留之类的原因还叫消费者组
 
-![image-20260315102235873](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603151022052.png)
+![image-20260315102235873](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603151022052.png)
 
 然后改一下代码，主要得修改之前的`seckiil.lua`和`VoucherOrderServiceImpl`里面的处理，这里只记录一些测试的过程以及一些注意事项
 
@@ -2106,7 +2106,7 @@ OK
 
 - 登录获取token，然后用postman模拟购买优惠券，可以发现限购、redis缓存等都可以正常运行：
 
-![image-20260315121451613](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603151214817.png)
+![image-20260315121451613](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603151214817.png)
 
 用测试代码模拟99个不同用户来下单：
 
@@ -2155,7 +2155,7 @@ OK
 
 把库存再加到100，现在测试1000个用户（包括上面测试过的99个），再来看看结果：
 
-![image-20260315122459784](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603151225117.png)
+![image-20260315122459784](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603151225117.png)
 
 有的成功有的失败，失败原因也符合预期，这里就认为可以了吧。现在再来测一下PEL能不能处理异常消息，往消费代码的`handleVoucherOrder(voucherOrder);`后面加一行：
 
@@ -2167,9 +2167,9 @@ if(true) throw new RuntimeException();
 
 把上面的测试代码改成50个线程测试看看：
 
-![image-20260315123522148](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603151235459.png)
+![image-20260315123522148](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603151235459.png)
 
-![image-20260315123541717](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603151235018.png)
+![image-20260315123541717](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603151235018.png)
 
 看起来好像没啥问题了，如果上了多线程异步多消费者处理的话可能会更麻烦一点，但现在秒杀相关就到这里为止
 
@@ -2380,26 +2380,26 @@ Java里面的mp写法：
 
 Feed流有三种实现方案：
 
-![image-20260318110019105](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603181100363.png)
+![image-20260318110019105](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603181100363.png)
 
-![image-20260318110229544](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603181102700.png)
+![image-20260318110229544](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603181102700.png)
 
-![image-20260318110442213](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603181104389.png)
+![image-20260318110442213](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603181104389.png)
 
-![image-20260318110520800](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603181105955.png)
+![image-20260318110520800](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603181105955.png)
 
 这个点评项目也没什么用户量~~（其实根本没有）~~，写个简单的推模式得了，需求如下：
 
-![image-20260318110721009](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603181107151.png)
+![image-20260318110721009](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603181107151.png)
 
 这里涉及的问题主要有：
 
 - 作为收件箱的Redis选取怎样的数据结构（`List`和`sortedset`都可以排序）
 - 收件箱如何做到分页查询
 
-![image-20260319112854004](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603191129191.png)
+![image-20260319112854004](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603191129191.png)
 
-![image-20260319113158978](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603191131115.png)
+![image-20260319113158978](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603191131115.png)
 
 根据这里的分析，Redis的数据结构应该选`sortedset`，每当有人发布新的笔记时就将其存到Redis中
 
@@ -2416,7 +2416,7 @@ count：分页大小（这里为3）
 
 相关需求：
 
-![image-20260319155635281](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603191556425.png)
+![image-20260319155635281](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603191556425.png)
 
 感觉没什么好记的，直接过吧
 
@@ -2426,11 +2426,11 @@ count：分页大小（这里为3）
 
 ### GEO数据结构
 
-![image-20260319164826999](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603191648141.png)
+![image-20260319164826999](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603191648141.png)
 
 业务需求：
 
-![image-20260319211053063](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192110321.png)
+![image-20260319211053063](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192110321.png)
 
 写个测试方法（方便运行），把数据库中的商户数据添加到redis的GEO数据结构中
 
@@ -2466,15 +2466,15 @@ count：分页大小（这里为3）
 
 签到这里我觉得主要有一个对BitMap用法以及其解决这类问题的相关思路就行
 
-![image-20260319215952226](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192159397.png)
+![image-20260319215952226](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192159397.png)
 
-![image-20260319220204280](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192202399.png)
+![image-20260319220204280](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192202399.png)
 
-![image-20260319220410313](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192204436.png)
+![image-20260319220410313](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192204436.png)
 
-![image-20260319221624265](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192216409.png)
+![image-20260319221624265](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192216409.png)
 
-![image-20260319224041798](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603192240944.png)
+![image-20260319224041798](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603192240944.png)
 
 至于相关代码就不写了，前端也没有相应的签到功能，就这样吧，跟随视频敲的就到此为止，下面是一些自己后续的修改和回顾
 
@@ -2730,7 +2730,7 @@ aaa80d3c672a   mysql:5.7                     "docker-entrypoint.s…"   7 minute
 ```
 
 访问8080，可以看到前端页面，再看看网络请求是都没问题的：
-![image-20260326123426056](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603261234224.png)
+![image-20260326123426056](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603261234224.png)
 
 可是这里依然会报服务器异常，也没法正确使用项目，这里要解决两个问题，不然项目没法跑起来
 
@@ -2871,7 +2871,7 @@ mysql> show tables;
 
 然后再看看，页面可以正常展示了：
 
-![image-20260326124719023](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202603261247449.png)
+![image-20260326124719023](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202603261247449.png)
 
 不过我这边没做发验证码的逻辑，就不登录了
 

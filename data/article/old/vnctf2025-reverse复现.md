@@ -11,39 +11,39 @@ category: ctfWriteup
 
 题目给出一个exe和dll文件，先看看exe
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752390879-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752390879-image.png)
 
 先加载这个dll文件，若加载成功则提示我们需要完成三个小游戏，然后进入函数sub\_140001490，那么跟进它看看
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752390987-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752390987-image.png)
 
 第一个小游戏就在sub\_140001270内，是一个猜数字小游戏
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752391088-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752391088-image.png)
 
 原本想动调的，但这道题似乎搞了挺多反调试，找不到怎么解决，强行运行吧，前面的猜数字和贪吃蛇玩一下就过了，到最后这里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752392408-image-1024x525.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752392408-image-1024x525.png)
 
 对应dll文件里面是
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752392484-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752392484-image.png)
 
 这里让我们输入密钥，下面的sub\_180001650是个AES加密，跟进看可以发现
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752393579-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752393579-image.png)
 
 这里有一大串赋值语句，应该就是密钥，跟进这些byte\_xxxx就可以发现这个函数：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752392997-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752392997-image.png)
 
 它就是生成密钥的函数，而这个函数还有花指令，简单去花，就是这一段，它用rax寄存器混淆ida，使ida错误判断程序执行流，全nop即可：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752393053-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752393053-image.png)
 
 这里在中间设置了随机种子，改变了前面16个赋值过的byte，把它作为密钥赋值，再回去看那个AES函数，它有调试检测，若检测到调试则执行流会进if块，那么正确解密肯定要看else块
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752393685-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752393685-image.png)
 
 这里把他们都异或了一个0x17，那么根据上述信息就可以得到密钥了
 
@@ -65,27 +65,27 @@ int main(){
 
 再根据后面的比对处拿到密文，AES解密即可
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752394705-image-1024x336.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752394705-image-1024x336.png)
 
 ## hook\_fish
 
 apk文件，拖进jadx看到oncreate函数
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752396516-image-1024x311.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752396516-image-1024x311.png)
 
 这里无论怎样也钓不到鱼，但特别强调要联网，需要注意一下。同时注意看encrypt和fish这两个方法
 
 encrypt这个方法里边是对我们输入的东西进行一些加密，但没有看到比对函数和密文
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752396873-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752396873-image.png)
 
 fish方法则是从一个URL地址下载一个dex文件，这个地址可以在程序里面找到：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752396833-image-1024x544.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752396833-image-1024x544.png)
 
 后面的这些方法也都是根据这个dex文件来工作的
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752397279-image-1024x401.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752397279-image-1024x401.png)
 
 所以应该要分析一下这个dex文件，里面有一些其他的信息，不过这个下载地址已经失效了，等搞到这个dex再复现吧（
 
@@ -95,17 +95,17 @@ fish方法则是从一个URL地址下载一个dex文件，这个地址可以在�
 
 从xml看到的mainactivity里面其实是应用的第一层，即
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752459958-image-1024x576.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752459958-image-1024x576.png)
 
 但从mainactivity里面慢慢找太费时间，而且也不好找，里面有很多关于compose框架的无用代码
 
 但运行一下，可以直接在jadx里面搜字符串快速定位关键逻辑
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752459877-image-1024x401.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752459877-image-1024x401.png)
 
 分析这里，可以得知是AES/GCM/NoPadding加密方式，这里可以直接看到iv和密文，但还不知道key，往前看，交叉引用check函数，定位到这里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752461214-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752461214-image.png)
 
 那么key就得知了
 
@@ -121,7 +121,7 @@ for i in key2:
 
 信息还没完全获取，继续跟进sec函数里面的参数：SearchActivityKt$sec$1，找到这里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752461648-image-1024x471.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752461648-image-1024x471.png)
 
 这里可以看到base64编码，符合密文的格式，然后再看到这一行：  
 string encode$default = Base64.encode$default(Base64.INSTANCE, ArraysKt.plus(generateIV, doFinal), 0, 0, 6, **null**);  
@@ -133,11 +133,11 @@ string encode$default = Base64.encode$default(Base64.INSTANCE, ArraysKt.plus(gen
 
 但突然发现如果用encrypt的话，不需要这两个参数也能解出来（
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752462848-image-1024x569.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752462848-image-1024x569.png)
 
 去了解了一下AES/GCM加密方式：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752546979-image-1024x405.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752546979-image-1024x405.png)
 
 也就是说，GCM分为两个模块：加密和校验
 
@@ -145,11 +145,11 @@ string encode$default = Base64.encode$default(Base64.INSTANCE, ArraysKt.plus(gen
 
 但是，我现在解密密文，不需要关心数据是不是对的（他肯定是对的），所以我只要解密就好了，不需要关心AAD和Tag这两个参数。而GCM方式解密的底层逻辑是CTR模式，这个模式的工作原理简单概述：  
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752547493-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752547493-image.png)
 
 这里的随机数（Nonce）就是iv向量，而计数器是
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752547545-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752547545-image.png)
 
 先要知道，AES的不同模式都不会改变AES本身的加密数学运算，正常的ECB模式是把原文简单分割成128位的小块，然后分组加密。而CTR模式则是加密Nonce + Counter（如上图，这里的示例不太规范，AES只会接收128位的原文），然后输出128位的密文，这128位的密文，再直接与原文进行异或（原文也按128位拆分）
 
@@ -157,35 +157,35 @@ string encode$default = Base64.encode$default(Base64.INSTANCE, ArraysKt.plus(gen
 
 可是直接用CTR模式解密就不行，会提示iv向量长度不够，原因是：
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752548268-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752548268-image.png)
 
 ## 幸运转盘
 
 鸿蒙逆向，去华为官网下个DevEco Studio，然后运行一下模拟器可以运行这个程序
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752633858-image-1024x491.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752633858-image-1024x491.png)
 
 随便输一个字符串就能进入第二页面
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752633907-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752633907-image.png)
 
 但这里转盘会失败，并输出一段字符串
 
 解压hap文件得到abc文件，把abc文件拖入jadx-dev-all.jar可以分析，但很难看，搜索上面转盘提示的错误字符串也没东西
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752632834-image-1024x544.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752632834-image-1024x544.png)
 
 没什么好的办法，只能硬看，在MyPage这里找到一个数组，比较可疑，就追着这个数组看看
 
 然后找到这两坨
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752634414-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752634414-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752634423-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752634423-image.png)
 
 这个arg0就是我们在上面页面输入的flag，怎么来的？看看index
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752634561-image-1024x544.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752634561-image-1024x544.png)
 
 这里的index和mypage实际上就对应了两个页面，index是接收输入的页面，mypage就是转盘页面
 
@@ -200,23 +200,23 @@ for i in a:
 
 然后反编译这个libhello.so并找到MyCry函数，定位到这里
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752637554-image-1024x457.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752637554-image-1024x457.png)
 
 先看前面
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752638284-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752638284-image.png)
 
 这里对传入的明文逐字节+3
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752638349-image-1024x429.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752638349-image-1024x429.png)
 
 这里的v5是根据x、y计算的，x和y看到java层的调用处
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752638398-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752638398-image.png)
 
 一个是输入的长度，一个是24，这个v5的复杂函数其实就是计算平方和开根
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1752638484-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1752638484-image.png)
 
 根据前面得到的密文，长度为44，所以v5不应该等于40，也就是说应该走下面的sub\_i111iIlii逻辑，这个逻辑是标准的rc4，在最后异或的地方多异或了一个0x18
 
@@ -252,29 +252,29 @@ for i in range(len(flag)):
 
 apk文件，arm64架构模拟器打不开，先jadx分析，找到主逻辑
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753241595-image-1024x469.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753241595-image-1024x469.png)
 
 这里接收flag，然后通过connectAndSendLocalSocketServer连接一个不知道什么东西，跟进一下connectAndSendLocalSocketServer看到
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753241656-image-1024x577.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753241656-image-1024x577.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753241710-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753241710-image.png)
 
 这里有神秘数字（
 
 应该是把我们输入的flag发给一个服务器，然后在那个地方进行校验。这个apk不联网，那服务器肯定在本地，解压apk乱翻一下，最后在asset里面发现env文件，这是个压缩包，解压发现
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753241789-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753241789-image.png)
 
 这好像就是一个小linux系统，去root文件夹里面可以找到env这个elf文件，反编译一下
 
 有点花指令，查一下资料了解一下arm64汇编，可以识别出来这里是花指令：  
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753242368-image-1024x466.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753242368-image-1024x466.png)
 
 一共有两处，全nop掉就可以分析
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753242458-image-1024x457.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753242458-image-1024x457.png)
 
 是个魔改base64，但解出来的flag不对
 
@@ -297,13 +297,13 @@ apk文件，arm64架构模拟器打不开，先jadx分析，找到主逻辑
 
 果然，它hook了read和strncmp两个函数
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753245208-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753245208-image.png)
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753245216-image-1024x457.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753245216-image-1024x457.png)
 
 一个是异或1，一个是根据不同的字符进行加减13的操作然后再比较，回到原来的主逻辑可以发现
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/1753245280-image.png)
+![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1753245280-image.png)
 
 read出现在base64之前，strncmp在base64之后
 

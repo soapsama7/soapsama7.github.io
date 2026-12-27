@@ -19,7 +19,7 @@ draft: false
 
 IDA SHIFT+F12查看字符串即可
 
-![image-20251103210843793](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032108934.png)
+![image-20251103210843793](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032108934.png)
 
 因为字符串是硬编码在程序内部，因此用记事本、winhex等文本编辑工具其实也能看（
 
@@ -29,7 +29,7 @@ IDA SHIFT+F12查看字符串即可
 
 一般遇到不认识的文件，先扔到DIE或者其它的文件查询工具里面查查看
 
-![image-20251103210933579](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032109694.png)
+![image-20251103210933579](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032109694.png)
 
 这里可以看到是ELF文件，什么是ELF文件可以在网上搜搜，总之IDA也可以分析它
 
@@ -52,11 +52,11 @@ for i in range(len(enc)):
 
 但实际上可以注意到这里的比对是拿我们的输入去和解密出来的字符串比较，因此在程序运行的时候其实flag就在程序内部，我们要做的其实只是让程序“停”在某个位置，然后查看一下解出来的v6，这个就是flag
 
-![image-20251103210956676](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032109807.png)
+![image-20251103210956676](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032109807.png)
 
 这里就用到IDA的动态调试，在if判断这里下一个断点，然后启动调试，查看内存即可（具体操作可以自行搜索，网上教程很多）
 
-![image-20251103211019305](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032110426.png)
+![image-20251103211019305](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032110426.png)
 
 顺便提一嘴密钥实际上是b站的某个视频，感兴趣可以去看看（
 
@@ -72,7 +72,7 @@ for i in range(len(enc)):
 
 总之脱壳后，再拖入ida查看就可以看到正确的代码，实际上就是一个简单的base64编码，解码即可
 
-![image-20251103211057061](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032110198.png)
+![image-20251103211057061](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032110198.png)
 
 ## Week2
 
@@ -80,7 +80,7 @@ for i in range(len(enc)):
 
 运行一下可以发现
 
-![image-20251107141532359](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511071415469.png)
+![image-20251107141532359](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511071415469.png)
 
 因为这个是16位的应用程序，是由汇编语言直接编写再编译的，现代操作系统一般都无法直接运行，但它还是二进制文件，ida可以分析，不过F5一键出伪代码就没法用了
 
@@ -90,7 +90,7 @@ for i in range(len(enc)):
 
 第二种是可以配置一下dosbox，直接运行这个程序就可以出flag了
 
-![image-20251103211214472](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032112582.png)
+![image-20251103211214472](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032112582.png)
 
 dosbox相当于一个模拟器，可以在现代操作系统上面模拟出来dos环境，可以正常运行16位的程序，学汇编的话一般都会下，具体的操作流程网上也可以搜到
 
@@ -106,11 +106,11 @@ JAR 文件就是一个把 Java 程序及其资源打包在一起、方便运行�
 
 java逆向一般都是用jadx、jeb等工具，直接把文件拖进去就可以看到逻辑
 
-![image-20251103211255017](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032112156.png)
+![image-20251103211255017](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032112156.png)
 
 如果有搞java开发的师傅，也可以把jar文件先解压，里面只有两个class字节码文件，这个是java文件编译后得到的，IDEA可以直接反编译class文件，效果还是挺好的
 
-![image-20251103211343267](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032113467.png)
+![image-20251103211343267](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032113467.png)
 
 逻辑都很简单，反编译之后审计代码即可，解密的类如下：
 
@@ -152,17 +152,17 @@ upx执行脱壳逻辑的时候，会先识别一下文件内部的upx标识，�
 
 正常的elf文件加壳后头部是这样：
 
-![image-20251103211510119](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032115242.png)
+![image-20251103211510119](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032115242.png)
 
 可以看到右下角的"UPX"标识，而本题把它改成了"X1c"，从而导致upx自动脱壳失败
 
-![image-20251103211525217](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032115332.png)
+![image-20251103211525217](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032115332.png)
 
 把它改回UPX再脱壳就可以了。这也是最常见、最简单的一种upx魔改。exe的文件结构和elf不同，upx标识的位置和数量等也不一样，elf文件的标识确实相对exe来说更加隐蔽，而且比较少见
 
 正常脱壳后就可以用ida分析了，但这道题实际上还有一个小细节
 
-![image-20251103211542944](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032115041.png)
+![image-20251103211542944](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032115041.png)
 
 这里可以注意到，密钥是动态生成的，若需要得到密钥则需要动态调试，但本题是elf文件，动态调试需要远程挂linux（具体操作可以自行搜索学习）
 
@@ -314,15 +314,15 @@ int main() {
 
 用c++写的，程序反编译出来很难看
 
-![image-20251103211612565](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032116701.png)
+![image-20251103211612565](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032116701.png)
 
 但实际上大部分都是语言底层的一些函数操作，和题目没什么关系，动态调试耐心一点看就可以了
 
 第一个密钥段，函数名提示了是“KeyGenerate”，只要让程序运行到这里，密钥就会自动解出来，从内存抓取即可.直接分析密钥生成函数来解也可以，密钥生成的逻辑是xxtea
 
-![image-20251103211637865](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032116990.png)
+![image-20251103211637865](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032116990.png)
 
-![image-20251103211700188](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032117315.png)
+![image-20251103211700188](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032117315.png)
 
 之后输入flag并校验，加密的逻辑就是一个小魔改rc4，多异或了一个7，虽然代码很难看，但耐心点分析还是能看出来的，然后动态调试到后面的比对部分就能提取出来密文，解密即可：
 
@@ -638,7 +638,7 @@ int main(void) {
 
 直接反编译是一段很简单的代码，一个简单的猜数字，猜错了输出一个假的flag，猜对了会调用MessageBoxA函数，输出一段话
 
-![image-20251103211728314](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032117439.png)
+![image-20251103211728314](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032117439.png)
 
 这里其实很明显是程序运行的时候动态地改变了MessageBoxA函数的地址，跳转到了一个自定义的函数逻辑，那里才是真正的加密，只要动态调试就能跟进。
 
@@ -648,39 +648,39 @@ int main(void) {
 
 跳转到加密函数后，可以看到有很多的这种无意义字符串+异或7的操作
 
-![image-20251103211758908](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032117044.png)
+![image-20251103211758908](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032117044.png)
 
 这里实际上是把输出语句先做了个加密，程序运行的时候动态改回去，本意就是引导师傅们动调这道题慢慢分析的（顺便也起到了隐藏函数的作用）
 
 题目加密的顺序是xxtea->base64解码->乱序->异或0x45，师傅们可以根据源码对照着看，下面写一些我的分析
 
-![image-20251103211813812](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032118910.png)
+![image-20251103211813812](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032118910.png)
 
 这里实际上是对输入的flag进行长度校验，若长度不足44则输出长度错误，然后程序退出。v55、v6都是地址值
 
-![image-20251103211833338](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032118469.png)
+![image-20251103211833338](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032118469.png)
 
 这里是按照小端序把输入的字符串转化为每个元素为32bit数字的数组，便于接下来的xxtea计算
 
-![image-20251103211852722](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032118843.png)
+![image-20251103211852722](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032118843.png)
 
 这里就是标准的xxtea，密钥、delta都已经给出了
 
-![image-20251103211915196](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032119309.png)
+![image-20251103211915196](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032119309.png)
 
 这里是把前面xxtea加密生成的密文数组再转换回字符串格式，接下来是很标准的base64，不细说了
 
-![image-20251103211938020](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032119135.png)
+![image-20251103211938020](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032119135.png)
 
 这段是用固定随机数序列乱序加密过程，接下来就是一段异或0x45（这一段异或主要是为了去除base64加密所会产生的可读字符串，防止shift+F12直接定位密文， 进而找到这个函数，还是为了隐藏）
 
 然后进行比对，这里的v57是最前面赋值过的
 
-![image-20251103211951368](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032119476.png)
+![image-20251103211951368](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032119476.png)
 
 后记：没想到这题的解这么少。。。。按理来说这么大且复杂的代码量不应该是新生赛出的东西，但现在基本上都在用ai工具。我测试过，如果直接把这一大串加密代码全部扔给GPT（完全直接把hook跳转的代码复制粘贴给它），它可以完全正确地分析出来流程
 
-![image-20251103212018937](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032120058.png)
+![image-20251103212018937](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032120058.png)
 
 所以我认为即使是只做过前两周re的新生，也完全有能力做出来这题，因此这题出的应该不算过分（  毕竟现在打ctf基本都在用ai
 
@@ -706,15 +706,15 @@ unity的小游戏，希望师傅们玩的开心:)
 
 C#写的unity小游戏，且采用了mono编译（与之对应的是li2cpp编译），可以用dnspy分析
 
-![image-20251103212200958](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032122098.png)
+![image-20251103212200958](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032122098.png)
 
 其中主要逻辑在Assembly-CSharp.dll里面，可以在EnemyStats-WinFlag里面找到flag解密逻辑
 
-![image-20251103212225490](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032122620.png)
+![image-20251103212225490](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032122620.png)
 
 解密逻辑实际上就是一个标准的rsa，私钥和密文都已经给出了：
 
-![image-20251103212249933](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511032122070.png)
+![image-20251103212249933](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511032122070.png)
 
 找ai梭一个脚本就能解
 
@@ -758,7 +758,7 @@ print(plaintext)
 
 找到这里：
 
-![image-20251104111503669](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202511041115864.png)
+![image-20251104111503669](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202511041115864.png)
 
 这里的返回值就是player和boss的血条，但由于boss的体质值更高，所以她的血条更厚一点，直接把返回值改为1，进去戳一下boss就似了（但需要注意boss戳一下player也似了）
 

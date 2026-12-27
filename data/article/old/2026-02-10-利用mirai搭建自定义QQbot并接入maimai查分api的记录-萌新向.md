@@ -43,7 +43,7 @@ category: QQbot
 
 MCL即纯控制台的Mirai Console 启动器（Mirai Console Loader），可以在其Github项目地址里面下载。也有图形界面版本，但是那个不太稳定，所以这里用MCL。我这里下的版本为
 
-![image-20260210154510879](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101545942.png)
+![image-20260210154510879](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101545942.png)
 
 中的`[mcl-installer-ae9f946-windows-x86.exe](https://github.com/iTXTech/mcl-installer/releases/download/ae9f946/mcl-installer-ae9f946-windows-x86.exe)`
 
@@ -54,11 +54,11 @@ MCL即纯控制台的Mirai Console 启动器（Mirai Console Loader），可以�
 
 如果你跟我一样电脑里有Java环境，第一条就别下了，不然可能会出现版本冲突之类的问题，没有的话就输入`Y`下一个
 
-![image-20260210114938301](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101157595.png)
+![image-20260210114938301](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101157595.png)
 
 安装完是这样的
 
-![image-20260210150355528](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101503585.png)
+![image-20260210150355528](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101503585.png)
 
 然后运行mcl.cmd，应当直接安装成功的。但这里我始终报错，然后崩掉
 
@@ -75,10 +75,10 @@ MCL即纯控制台的Mirai Console 启动器（Mirai Console Loader），可以�
 
 然后再试试，成了
 
-![image-20260210155013904](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101550972.png)
+![image-20260210155013904](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101550972.png)
 
 到这里为止MCL就算是安装完成了，这个东西仅仅是一个启动器，本身不带有其它功能。要实现其他功能还需要装很多相应的插件。文件夹中的各个文件表示的内容如下：
-![image-20260210173540228](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101735300.png)
+![image-20260210173540228](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101735300.png)
 
 **将插件 JAR 放在 `plugins` 目录中，重启 Mirai Console 就会自动扫描并加载**
 
@@ -122,7 +122,7 @@ Mirai 官方只提供两个插件：
 
 好像已经装过了。。
 
-![image-20260210174433004](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602101744069.png)
+![image-20260210174433004](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602101744069.png)
 
 注意：插件有多个频道，`--channel maven-stable` 表示使用从 `maven` 更新的 `stable`（稳定）的频道。不同的插件可能会设置不同的频道， 具体需要使用哪个频道可参考特定插件的说明 (很多插件会单独说明要如何安装它们, 因此不必过多考虑)。
 
@@ -217,15 +217,15 @@ Mirai 官方只提供两个插件：
 
 用的是NapCat作为协议实现，看看官方文档：[使用 NapCat | AstrBot](https://docs.astrbot.app/deploy/platform/aiocqhttp/napcat.html)。或者说是这里：[Shell | NapCatQQ](https://napneko.github.io/guide/boot/Shell#napcat-shell-win手动启动教程)。跟着来就行，没什么bug
 
-唯一要注意的地方（不会只有我犯蠢吧....）就是这里的`launcher_astrbot_en.bat`别删了，这就是启动器（一开始我以为这是安装程序来着，运行完就删了）![image-20260211012957927](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602110129005.png)
+唯一要注意的地方（不会只有我犯蠢吧....）就是这里的`launcher_astrbot_en.bat`别删了，这就是启动器（一开始我以为这是安装程序来着，运行完就删了）![image-20260211012957927](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602110129005.png)
 
 然后接入astrbot，参考官方文档：[接入框架 | NapCatQQ](https://napneko.github.io/use/integration#astrbot)和[使用 NapCat | AstrBot](https://docs.astrbot.app/deploy/platform/aiocqhttp/napcat.html#连接到-astrbot)
 
-![image-20260211011233284](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602110112478.png)
+![image-20260211011233284](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602110112478.png)
 
 以防有人跟我一样不知道NapCat的WebUI地址是多少找了半天。。（就在运行`launcher.bat`的命令行最上面那一部分）
 
-![image-20260211014949359](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602110149429.png)
+![image-20260211014949359](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602110149429.png)
 
 然后照抄就成了
 
@@ -241,7 +241,7 @@ Mirai 官方只提供两个插件：
 
 经过前面几步已经搭建出来一个bot了，但要实现相应的功能还得添加一些插件，仪表盘里面就有插件市场
 
-巧合的是居然就有查分的插件（  不用自己写代码去对接水鱼api了，项目地址：[ZhiheZier/astrbot_plugin_maimaidx](https://github.com/ZhiheZier/astrbot_plugin_maimaidx)，下载下来的插件在data/plugins目录下，跟着文档操作就行（必看插件文档，不然会报错的）![image-20260211202850816](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602112028937.png)
+巧合的是居然就有查分的插件（  不用自己写代码去对接水鱼api了，项目地址：[ZhiheZier/astrbot_plugin_maimaidx](https://github.com/ZhiheZier/astrbot_plugin_maimaidx)，下载下来的插件在data/plugins目录下，跟着文档操作就行（必看插件文档，不然会报错的）![image-20260211202850816](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602112028937.png)
 
 如果在这里更新定数表和更新完成表的时候无论怎么搞都提示你不是超级管理员，建议重启整个bot和电脑再试试（  我这样就成了
 
@@ -257,15 +257,15 @@ KeyError: '镜'
 
 也就是镜代这个地方出了点问题，排查一下源代码，最终可以找到`astrbot_plugin_maimaidx`文件夹下的`__init__.py`代码中，可以看到这里
 
-![image-20260211205145940](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602112051349.png)
+![image-20260211205145940](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602112051349.png)
 
-![image-20260211205310908](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602112053312.png)
+![image-20260211205310908](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602112053312.png)
 
 dx版本都是两个牌子，这里应该是镜&彩，去它远程请求数据的地方也可以看到是镜&彩（可以从上面的报错信息中排查代码得知)[yuzuchan.moe/api/maimaidx/maimaidxplate](https://www.yuzuchan.moe/api/maimaidx/maimaidxplate)
 
 那么这里把镜改成镜&彩即可（毕竟国服也prism了....），然后就正常了
 
-![image-20260211205716899](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest//post/202602112057980.png)
+![image-20260211205716899](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/202602112057980.png)
 
 怕改错的话可以直接复制粘贴我的，已经通过测试了
 
