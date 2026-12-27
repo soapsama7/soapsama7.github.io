@@ -27,10 +27,10 @@ onUnmounted(() => clearTimeout(timer))
 
 <template>
   <section class="letter" aria-label="交换友链">
-    <h2>来交换友链吧！</h2>
-    <p>欢迎把你的小站介绍给我。填好下面这段信息，通过主页上的链接联系我就好。</p>
+    <h2>欢迎交换友链！</h2>
+    <p>请填好下面这段信息并联系我。</p>
     <div>
-      <span>来信格式</span>
+      <span>格式</span>
       <button aria-live="polite" @click="copy">{{status || '复制格式'}}</button>
     </div>
     <pre ref="code">{{template}}</pre>

@@ -4,5 +4,5 @@ import { friends } from './friends.js'
 export const contents = [
   { title: '文章', path: '/shelf', type: 'shelf' },
   { title: '相册', path: '/gallery', type: 'gallery' },
-  { title: '友链', path: '/friends', type: 'links', desc: '偶然路过的站点', items: friends }
+  { title: '友链', path: '/friends', type: 'links', desc: '偶然路过的站点', items: friends.filter(friend => !friend.hidden) }
 ]

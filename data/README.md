@@ -12,7 +12,7 @@
 | 随机句子 | `data/quotes.js` |
 | 主题和默认配色 | `src/composables/themes.js` |
 | 全站背景图 | `public/images/backgrounds/background.jpg` |
-| 友链 | `data/friends.js`，按数组顺序展示，每页四站 |
+| 友链 | `data/friends.js`，按数组顺序展示，每页四站。添加 `hidden: true` 可暂时隐藏某个站点 |
 | 交换友链说明 | `src/components/FriendLetter.vue` |
 
 替换上面的 `background.jpg` 即可更换全站背景。换文件名或使用图床时，修改 `data/cover.js` 中的 `background`（相对 `public/` 的路径或完整 HTTPS 网址）。`position` 控制裁切位置。首页色样旁的圆形按钮和阅读页工具栏共用透明开关，浏览器会记住选择。

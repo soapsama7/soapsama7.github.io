@@ -3,6 +3,7 @@
 export const friends = [
   {
     title: 'Spreng',
+    hidden: true, // 站点恢复后删除这一行
     url: 'https://spreng.top/',
     desc: 'Spreng的小屋',
     avatar: 'https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/post/1748020210-spreng.jpg'
@@ -18,12 +19,6 @@ export const friends = [
     url: 'https://sofish.top/',
     desc: '记录学习，分享美化',
     avatar: 'https://img.wjwj.top/2025/10/31/0643ca30556495e126d7f7dfc4cfa12e.webp'
-  },
-  {
-    title: "s3loy's blog",
-    url: 'https://blog.s3loy.tech/',
-    desc: 'noob in computer science',
-    avatar: 'https://blog.s3loy.tech/images/1.jpg'
   },
   {
     title: "futurefe's blog",
