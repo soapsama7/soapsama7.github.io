@@ -2,6 +2,8 @@
 export const cover = {
   background: 'images/backgrounds/background.jpg',
   position: 'center center', // 全站背景位置
+  backgroundOpacity: 0.18, // 0 到 1，越大图片越明显
+  readerOpacity: 0.14, // 阅读页单独调淡，方便阅读
   quote: '夜が明けるまで、もう少しだけ。'
 }
 
