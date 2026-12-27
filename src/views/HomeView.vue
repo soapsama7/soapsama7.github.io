@@ -54,6 +54,34 @@ function go(i) {
   target.focus({preventScroll:true})
   flow.value.scrollTo({top:target.offsetTop})
 }
+// 原生吸附在慢滑不足半屏时会退回原处。只补足从分区边界开始的单指纵向滑动。
+let swipe
+function startSwipe(event) {
+  swipe = null
+  const el = flow.value
+  if (event.touches.length !== 1 || window.visualViewport?.scale > 1 ||
+      event.target.closest('dialog,input,select,textarea,pre,table') ||
+      Math.abs(el.scrollTop - el.children[active.value].offsetTop) > 1) return
+  const inner = event.target.closest('.print-scroll')
+  swipe = {
+    point:event.touches[0], index:active.value,
+    canGoUp:!inner || inner.scrollTop <= 1,
+    canGoDown:!inner || inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1
+  }
+}
+function endSwipe(event) {
+  const start = swipe
+  swipe = null
+  if (!start || event.touches.length || window.visualViewport?.scale > 1) return
+  const dy = start.point.clientY - event.changedTouches[0].clientY
+  const dx = start.point.clientX - event.changedTouches[0].clientX
+  if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.5 ||
+      !(dy > 0 ? start.canGoDown : start.canGoUp)) return
+  const container = flow.value
+  requestAnimationFrame(() => {
+    if (container === flow.value) go(start.index + Math.sign(dy))
+  })
+}
 function wheel(e) {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !e.deltaY ||
       Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return
@@ -88,7 +116,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="flow" class="flow" tabindex="0" aria-label="首页分区" @scroll.passive="update">
+  <div ref="flow" class="flow" tabindex="0" aria-label="首页分区" @scroll.passive="update"
+    @touchstart.passive="startSwipe" @touchend.passive="endSwipe" @touchcancel="swipe=null">
     <div class="scene front" tabindex="-1">
       <Poster @explore="go(1)"/>
     </div>
