@@ -279,7 +279,7 @@ onMounted(()=>{
     <nav v-if="headings.length" v-show="expanded" id="outline" ref="outline" class="chapter-menu" aria-label="本文目录">
       <button v-for="(h,i) in headings" :key="i"
         :aria-current="active===i ? 'location' : undefined"
-        :style="{paddingLeft: (1 + (h.tagName[1]-minLevel)*.9)+'em'}"
+        :style="{ '--depth': h.tagName[1] - minLevel }"
         @click="jump(h)">{{h.textContent}}</button>
     </nav>
     <div class="reader-body" @click="(!canDock.matches || wide) && (expanded=false)">
