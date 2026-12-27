@@ -11,10 +11,9 @@ export function connectReadingViews(router) {
   router.afterEach((to, from, failure) => {
     if (failure) return
     veil?.remove()
-    if (!desktop.matches) return
 
     // 首页空闲时加载阅读组件和样式，失败时仍由正常导航处理。
-    if (to.name === 'cover' && !warmed) {
+    if (to.name === 'cover' && !warmed && (desktop.matches || to.query.section === 'shelf') && !navigator.connection?.saveData) {
       warmed = true
       const warm = () => loadReader().then(async () => {
         const { published } = await import('../utils/posts')

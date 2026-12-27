@@ -46,6 +46,8 @@ const expanded = ref(false)
 const active = ref(0)
 const outline = ref(null)
 const toolbar = ref(null)
+const barHidden = ref(false)
+let lastScroll = 0
 const linkNotice = ref('')
 let noticeTimer
 const minLevel = ref(1)
@@ -79,6 +81,11 @@ function remember() {
     savePosition({ volume, slug }, progress.value, [...openBlocks])
 }
 function onScroll() {
+  const y = Math.max(0, window.scrollY)
+  if (y < 60 || Math.abs(y - lastScroll) >= 12) {
+    barHidden.value = y > 75 && y > lastScroll
+    lastScroll = y
+  }
   track()
   clearTimeout(saveTimer)
   saveTimer = setTimeout(remember, 300)
@@ -260,7 +267,7 @@ onMounted(()=>{
 <template>
   <main class="reader" :class="{dark, transparent, wide}" :style="theme.readerStyle" @keydown.esc="expanded=false">
     <SiteBackground/>
-    <header ref="toolbar">
+    <header ref="toolbar" :class="{ 'bar-hidden': barHidden }">
       <RouterLink :to="back">← {{post?.archived ? '归档' : '文集'}}</RouterLink>
       <RouterLink to="/">封面</RouterLink>
       <button class="width-switch" :aria-pressed="wide" @click="wide=!wide">{{wide ? '标准宽度' : '宽版'}}</button>
@@ -269,7 +276,7 @@ onMounted(()=>{
       <button :disabled="size<=14" aria-label="减小字号" @click="size--">A−</button>
       <button :disabled="size>=24" aria-label="增大字号" @click="size++">A+</button>
       <button v-if="headings.length" class="toc-toggle" aria-controls="outline" :aria-expanded="expanded" @click="expanded=!expanded">
-        ☰ 目录 <small>{{active+1}} / {{headings.length}}</small>
+        <span aria-hidden="true">☰ </span>目录 <small>{{active+1}} / {{headings.length}}</small>
       </button>
       <div class="reading-meter" role="progressbar" aria-label="阅读进度"
         :aria-valuenow="Math.round(progress*100)" :style="{'--ink-color':theme.swatch}">
