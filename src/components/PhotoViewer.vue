@@ -158,4 +158,13 @@ button {font-size:23px;min-width:44px;min-height:44px}
 button:disabled {opacity:.35}
 .zoom-tools button:nth-child(2) {font:16px Georgia;min-width:64px}
 .close {position:absolute;right:2vw;font-size:30px}
+@media(pointer:coarse) {
+  dialog {overscroll-behavior:contain}
+  .caption button,.zoom-tools button {touch-action:manipulation}
+  .caption button:active,.zoom-tools button:active {opacity:.55}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .zoom-tools,.caption {padding-block:0;min-height:44px}
+  .caption span span {-webkit-line-clamp:1}
+}
 </style>

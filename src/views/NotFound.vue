@@ -42,4 +42,13 @@ p {margin:1.2em 0 2em;font-size:clamp(17px,1.55vw,26px);letter-spacing:.14em}
 nav {display:flex;justify-content:center;gap:clamp(24px,5vw,76px)}
 a {padding:9px 0;border-bottom:1px solid;letter-spacing:.08em;color:var(--poster-accent)}
 a:hover,a:focus-visible {color:var(--poster-highlight)}
+@media(pointer:coarse) {
+  a {display:grid;align-items:center;min-height:44px}
+  .missing {padding-top:86px}
+}
+@media(max-height:500px) {
+  .missing {padding:80px 0 8px}
+  h1 {width:min(52dvh,78vw);font-size:min(17dvh,25vw)}
+  p {margin:.6em 0}
+}
 </style>

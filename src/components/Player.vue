@@ -329,9 +329,37 @@ time {font:12px var(--mono);letter-spacing:.02em}
 footer {border-top:1px solid var(--poster-accent);padding-top:12px}
 .songs span {opacity:.76}
 @media(pointer:coarse),(max-width:650px){
-  input[type=search] {font-size:16px}
+  input[type=search] {font-size:16px;height:42px}
+  .seek {touch-action:pan-y}
+  .settings .seek {height:36px}
+  .settings button,.now button {min-height:42px}
+  .controls button {min-width:40px;min-height:40px}
+  .controls svg {width:20px}
+  .songs button {gap:7px}
+  .songs em {width:28px;flex:none}
+  .track a {padding:12px 2px}
   header button {min-width:40px;min-height:38px}
   .songs button {min-height:54px}
+}
+@media(max-width:579px) {
+  dialog {
+    inset:auto 0 0;width:100%;max-width:none;max-height:94dvh;
+    border:0;border-top:1px solid var(--poster-accent);border-radius:18px 18px 0 0
+  }
+  section {height:min(740px,86dvh);padding:12px 5vw max(15px,env(safe-area-inset-bottom));gap:6px}
+  .idle,.now {gap:12px}
+  .label {min-height:24px}
+  .songs {scroll-padding-block:8px}
+  .songs button {padding-inline:5px}
+  .settings {flex-wrap:wrap;gap:4px}
+  .settings label {gap:6px}
+  .settings input {width:min(28vw,110px)}
+  .controls button {padding-inline:6px}
+  .music>div>input {height:24px}
+  @media(prefers-reduced-motion:no-preference) {
+    dialog[open] {animation:sheet-in .24s ease-out}
+    @keyframes sheet-in {from{translate:0 36px;opacity:0}}
+  }
 }
 @media(max-height:500px) and (min-width:580px){
   dialog {width:min(760px,94vw)}
@@ -348,7 +376,10 @@ footer {border-top:1px solid var(--poster-accent);padding-top:12px}
   .songs {grid-column:2;grid-row:2/-1}
 }
 @media(max-height:500px) and (max-width:579px){
-  section {height:auto;max-height:none;padding:10px;gap:4px}
-  .songs {flex:none;height:40dvh}
+  section {height:92dvh;padding:6px 14px;gap:2px}
+  .idle,.now {display:none}
+  header {padding-bottom:0}
+  footer {padding-top:4px}
+  section:focus-within:has(input[type=search]:focus) .settings {display:none}
 }
 </style>
