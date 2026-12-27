@@ -172,22 +172,34 @@ function openList() {
       </div>
       <dialog ref="panel" aria-label="歌单" @keydown.stop @click.self="panel.close()" @close="query=''">
         <section>
-          <header><b>歌单　/　PLAYLIST</b><button aria-label="关闭歌单" @click="panel.close()">✕</button></header>
+          <header>
+            <b>歌单</b><em>PLAYLIST</em>
+            <button aria-label="关闭歌单" @click="panel.close()">✕</button>
+          </header>
           <div v-if="current" class="now">
-            <img :key="current.id" :src="asset(current.image)" referrerpolicy="no-referrer" alt="" @error="$event.target.style.visibility='hidden'">
-            <div><b>{{current.title}}</b><span>{{current.artist}}</span>{{fmt(time)}} / {{fmt(duration)}}</div>
+            <img v-if="current.image && brokenCover !== current.id" :key="current.id" :src="asset(current.image)" referrerpolicy="no-referrer" alt="" @error="brokenCover=current.id">
+            <i v-else class="missing" aria-hidden="true">♪</i>
+            <div><b>{{current.title}}</b><span>{{current.artist}}</span><time>{{fmt(time)}} / {{fmt(duration)}}</time></div>
             <button @click="toggle">{{playing || pending ? '暂停' : '播放'}}</button>
           </div>
-          <div v-else class="idle" aria-hidden="true"><i class="record"/>选择歌曲 · {{tracks.length}} 首</div>
+          <div v-else class="idle"><i class="record" aria-hidden="true"/><div><b>选择一首歌</b><span>从下面的曲目开始播放</span></div></div>
           <div class="settings">
             <button @click="mode=(mode+1)%3;save()">{{modes[mode]}} ↻</button>
-            <label>音量<input aria-label="音量" type="range" min="0" max="1" step=".01" v-model.number="volume" @input="audio.volume=+$event.target.value" @change="save"></label>
+            <label>音量<input class="seek" :style="{'--played':volume*100+'%'}" aria-label="音量" type="range" min="0" max="1" step=".01" v-model.number="volume" @input="audio.volume=+$event.target.value" @change="save"></label>
           </div>
-          <input type="search" v-model="query" placeholder="搜索歌名或歌手" aria-label="搜索歌单">
+          <div class="search">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/>
+            </svg>
+            <input type="search" v-model="query" placeholder="搜索歌名或歌手" aria-label="搜索歌单">
+          </div>
           <div class="songs">
             <div class="track" v-for="{song,i} in visible" :key="song.id">
             <button :aria-current="i===index?'true':undefined" @click="select(i)">
-              <em>{{i+1}}</em><div>{{song.title}}<span>{{song.artist}}</span></div>{{fmt(song.duration)}}
+              <em>{{String(i+1).padStart(2,'0')}}</em>
+              <div>{{song.title}}<span>{{song.artist}}</span></div>
+              <i v-if="i===index && playing" class="wave" aria-hidden="true"><i/><i/><i/><i/><i/></i>
+              <time>{{fmt(song.duration)}}</time>
             </button>
             <a v-if="failedLinks.has(song.id)" :href="'https://music.163.com/song?id='+song.id"
               target="_blank" rel="noopener noreferrer" :aria-label="'在网易云打开'+song.title"
@@ -203,7 +215,7 @@ function openList() {
 </template>
 <style scoped>
 .disc {width:clamp(44px,8vh,72px);flex:none}
-.missing {display:grid;place-items:center;aspect-ratio:1;background:#384560;font-size:24px;border-radius:4px}
+.missing {display:grid;place-items:center;aspect-ratio:1;background:var(--poster-accent);color:var(--poster-paper);font-size:24px;border-radius:4px}
 .disc img,.record {width:100%;display:block}
 .record {aspect-ratio:1;border-radius:50%;border:1px solid #efe6c9aa;
   background:radial-gradient(circle,#263857 4%,var(--poster-planet) 5% 27%,transparent 28%),
@@ -265,31 +277,57 @@ button {padding:9px}
 
 .disc,.label {padding:0;letter-spacing:.12em;font:inherit;font-weight:bold;text-align:left}
 small {grid-column:1/-1;color:var(--poster-highlight)}
-dialog {position:fixed;inset:0;margin:auto;width:min(420px,92vw);padding:0;background:var(--poster-paper);color:var(--poster-type);border:1px solid var(--poster-accent);font-size:14px;letter-spacing:.04em}
-dialog::backdrop {background:#0c1936aa}
-section {display:flex;flex-direction:column;height:min(620px,88dvh);padding:18px;gap:12px}
+dialog {
+  --line:color-mix(in srgb,var(--poster-accent) 27%,transparent);
+  position:fixed;inset:0;margin:auto;width:min(460px,92vw);max-height:96dvh;
+  padding:0;background:var(--poster-paper);color:var(--poster-type);text-shadow:none;
+  border:1px solid var(--poster-accent);box-shadow:0 18px 64px #12132833;font-size:14px;letter-spacing:.04em
+}
+dialog::backdrop {background:#10142a75}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open] {animation:sleeve-in .26s cubic-bezier(.2,.7,.2,1)}
+  dialog[open]::backdrop {animation:shade-in .22s ease-out}
+  @keyframes sleeve-in {from{opacity:0;translate:0 14px}}
+  @keyframes shade-in {from{opacity:0}}
+}
+section {display:flex;flex-direction:column;height:min(680px,88dvh);padding:16px clamp(16px,4vw,26px);gap:10px}
 header,.now,.settings,footer,label,.songs button {display:flex;align-items:center;justify-content:space-between;gap:10px}
-header,footer,em,.now span {color:var(--poster-accent)}
-dialog button {letter-spacing:inherit;padding:8px 0}
-dialog img {width:58px}
+header,footer,.now span,.idle span {color:var(--poster-accent)}
+header {border-bottom:1px solid currentColor;padding-bottom:6px}
+header b {font-size:22px;letter-spacing:.18em;color:var(--poster-type)}
+header em {margin-right:auto;font:italic 12px Georgia,serif;letter-spacing:.22em}
+dialog button {font:inherit;letter-spacing:inherit;padding:8px 0}
+header button {width:32px;margin-right:-8px}
+.idle,.now {display:flex;align-items:center;gap:16px;padding-top:6px}
+.idle .record,.now img,.now .missing {width:clamp(48px,9dvh,76px);flex:none}
+.idle b,.now b {font-size:17px}
+.now button {color:var(--poster-accent);border-bottom:1px solid currentColor;padding:4px 0}
+.settings {border-bottom:1px solid var(--line);font-size:13px}
 .now div,.songs div {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;line-height:1.45}
 .now div {font-size:12px}
-.now b,.songs div {font-size:14px}
+.songs div {font-size:14px}
 label,footer {font-size:12px}
-label input {width:96px}
-input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--poster-accent);font:inherit}
+label input {width:96px;--dot:1}
+.search {display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--poster-accent);color:var(--poster-accent)}
+.search:focus-within {color:var(--poster-highlight);border-color:currentColor}
+input[type=search] {height:36px;min-width:0;flex:1;cursor:text;background:transparent;color:var(--poster-type);border:0;outline:none;font:inherit}
 input::placeholder {color:color-mix(in srgb,var(--poster-type) 67%,transparent)}
-.songs {overflow:auto;flex:1}
-.track {display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--poster-type) 20%,transparent)}
+.songs {overflow:auto;flex:1;overscroll-behavior:contain}
+.track {display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .track a {color:var(--poster-accent);font-size:12px;padding:12px 4px;white-space:nowrap}
 .track a:hover {text-decoration:underline}
-.songs button {flex:1;min-width:0;padding-right:8px}
-.songs button[aria-current] {color:var(--poster-highlight)}
+.songs button {flex:1;min-width:0;padding:10px 8px}
+.songs button:hover {background:color-mix(in srgb,var(--poster-accent) 6%,transparent)}
+.songs button[aria-current] {
+  color:var(--poster-highlight);box-shadow:inset 2px 0 currentColor;
+  background:color-mix(in srgb,currentColor 9%,transparent)
+}
+.songs .wave {color:inherit}
+.songs em {width:30px;font:italic 16px Georgia,serif;text-align:left}
+time {font:12px var(--mono);letter-spacing:.02em}
+.now time {display:block;margin-top:6px}
+footer {border-top:1px solid var(--poster-accent);padding-top:12px}
 .songs span {opacity:.76}
-em {width:26px}
-dialog {max-height:96dvh}
-.songs {overscroll-behavior:contain}
-.idle {display:none}
 @media(pointer:coarse),(max-width:650px){
   input[type=search] {font-size:16px}
   header button {min-width:40px;min-height:38px}
@@ -306,7 +344,7 @@ dialog {max-height:96dvh}
   .idle .record {width:clamp(44px,22dvh,96px)}
   .settings {grid-row:3;flex-wrap:wrap;align-content:center;gap:4px}
   footer {grid-row:4;flex-wrap:wrap}
-  input[type=search] {grid-column:2;grid-row:1;min-width:0}
+  .search {grid-column:2;grid-row:1;min-width:0}
   .songs {grid-column:2;grid-row:2/-1}
 }
 @media(max-height:500px) and (max-width:579px){
