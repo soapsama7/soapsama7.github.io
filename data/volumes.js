@@ -1,4 +1,4 @@
-// 文集没有公开分册时，显示在标题下方。
+// 文集标题下方的题注，留空隐藏。归档不显示。
 export const shelfNote = '僕たちは眠りのなかで、幸せな夢を見る'
 
 // dir 对应 data/article 下的文件夹名。previousDir 用于兼容旧链接和阅读进度。

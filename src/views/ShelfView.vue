@@ -64,13 +64,13 @@ function reset() {
       </div>
     </template>
     <template #tools>
+      <p v-if="!archive && shelfNote" class="print-aside">{{ shelfNote }}</p>
       <nav v-if="folders.length > 1 || archive" class="print-tools" :aria-label="archive ? '归档范围' : '文章分类'">
         <button :aria-pressed="!filters.folder" @click="filters.folder=''">全部 <small>{{source.length}}</small></button>
         <button v-for="dir in folders" :key="dir" :aria-pressed="filters.folder===dir" @click="filters.folder=filters.folder===dir?'':dir">
           {{getVolume(dir)?.title || dir}} <small>{{postsOf(dir).length}}</small>
         </button>
       </nav>
-      <p v-else-if="!folders.length && shelfNote" class="print-aside">{{ shelfNote }}</p>
       <button class="print-action" @click="switchList">{{archive ? '← 返回文集' : '归档　→'}}</button>
     </template>
     <template #default="{page}">
