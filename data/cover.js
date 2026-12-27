@@ -1,6 +1,6 @@
 // 图片路径相对 public/，也可以使用完整的 https 地址。
 export const cover = {
-  background: 'images/reader/background.jpg',
+  background: 'images/backgrounds/background.jpg',
   position: 'center center', // 全站背景位置
   quote: '夜が明けるまで、もう少しだけ。'
 }

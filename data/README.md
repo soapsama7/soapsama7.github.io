@@ -11,7 +11,7 @@
 | 首页外链、全站背景配置和备用句 | `data/cover.js` |
 | 随机句子 | `data/quotes/quotes.js` |
 | 主题和默认配色 | `src/themes.js` |
-| 全站背景图 | `public/images/reader/background.jpg` |
+| 全站背景图 | `public/images/backgrounds/background.jpg` |
 | 友链 | `data/friends.js`，按数组顺序展示，每页四站 |
 | 交换友链说明 | `src/components/FriendLetter.vue` |
 
