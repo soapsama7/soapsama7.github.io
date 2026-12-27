@@ -3,7 +3,7 @@ import { computed, inject, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PrintPage from '../components/PrintPage.vue'
 import ArticleIndex from '../components/ArticleIndex.vue'
-import { getVolume, isArchived } from '../../data/volumes'
+import { getVolume, isArchived, shelfNote } from '../../data/volumes'
 import { posts, published, postsOf } from '../utils/posts'
 
 const route = useRoute()
@@ -70,7 +70,7 @@ function reset() {
           {{getVolume(dir)?.title || dir}} <small>{{postsOf(dir).length}}</small>
         </button>
       </nav>
-      <p v-else-if="!folders.length" class="print-aside">读书、散步，以及代码里卡住过的地方。</p>
+      <p v-else-if="!folders.length && shelfNote" class="print-aside">{{ shelfNote }}</p>
       <button class="print-action" @click="switchList">{{archive ? '← 返回文集' : '归档　→'}}</button>
     </template>
     <template #default="{page}">
