@@ -13,6 +13,11 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
   background:var(--surface);
   isolation:isolate;
 }
+.reader::selection, .reader *::selection {
+  color:var(--ink);
+  background-color:color-mix(in srgb,var(--teal) 30%,var(--surface));
+  text-shadow:none;
+}
 .reader.dark {
   color-scheme:dark;
   --code:color-mix(in srgb,var(--surface) 72%,black);

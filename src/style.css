@@ -41,6 +41,12 @@ a {
   text-decoration: none;
 }
 
+.stage::selection, .stage *::selection {
+  color:var(--poster-type);
+  background-color:color-mix(in srgb,var(--poster-accent) 26%,var(--poster-paper));
+  text-shadow:none;
+}
+
 .reading-veil {
   position:fixed;
   inset:0;
