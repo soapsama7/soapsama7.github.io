@@ -163,7 +163,8 @@ function details(book) {
   .contact-sheet button:is(:hover,:focus-visible) img {transform:scale(1.045)}
 }
 @media(max-width:579px) {
-  .album-info {float:right;text-align:right}
+  .album-info {grid-row:1/3;text-align:right;overflow-wrap:anywhere}
+  .album-info .print-action {display:inline-block}
   .album-info .album-name {margin:4px 0;font-size:16px;text-align:right}
   .contact-sheet {height:clamp(210px,min(47dvh,100dvh - 368px),440px);grid-template-columns:1.75fr 1fr 1fr}
 }

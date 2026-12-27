@@ -37,7 +37,7 @@
   @keyframes print-in {from{opacity:0;transform:translateY(8px)}}
 }
 @media(max-width:850px) {
-  .print-layout {display:block;width:83vw;}
+  .print-layout {display:block;width:83vw;min-width:0;padding-block:12px}
   .mast {margin:8px 0 22px 14px}
   .mast h1 {font-size:38px}
   .mast small {font-size:11px;padding-top:5px}
@@ -46,4 +46,23 @@
   .print-aside {margin:8px 0;max-width:none}
   .print-main {margin-top:14px}
   .print-caption {font-size:16px}
+}
+@media(max-width:579px) {
+  .print-layout>aside {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:34px}
+  .mast {grid-row:1/3;margin:8px 0 14px 14px}
+  .mast h1 {font-size:clamp(30px,9.5vw,38px)}
+  .print-tools {justify-content:flex-end;gap:0 14px;margin:0}
+  .print-tools button,.print-action {min-height:40px;overflow-wrap:anywhere}
+  .print-action,.print-aside {justify-self:end;text-align:right;font-size:14px}
+  .mast + .print-action {grid-row:1/3}
+  .print-caption {gap:6px;letter-spacing:.06em;padding-bottom:9px;flex-wrap:wrap}
+  .print-caption small {font-size:13px}
+  .print-main {margin-top:10px}
+  .pager {margin-top:4px}
+}
+@media(max-height:520px) and (min-width:580px) {
+  .print-layout {padding-block:8px}
+  .print-main {margin-top:0}
+  .mast {margin:10px 0 16px}
+  .mast h1 {font-size:34px}
 }

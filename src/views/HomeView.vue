@@ -25,7 +25,8 @@ watchEffect(() => {
 const start = sections.findIndex(s => s.path.slice(1) === route.query.section) + 1
 // 浏览器后退时恢复分区和页码；点“封面”新建的历史记录仍从头开始。
 const position = history.state?.position
-const visit = previousVisit?.position === position ? previousVisit : null
+const pathAtMount = route.fullPath
+const visit = previousVisit?.path === pathAtMount && previousVisit.position === position ? previousVisit : null
 const pages = visit?.pages || new Map()
 if (!visit && start) {
   const path = sections[start-1].path
@@ -34,7 +35,7 @@ if (!visit && start) {
 provide('homeFlow', pages)
 onBeforeUnmount(() => {
   window.removeEventListener('wheel', wheel)
-  previousVisit = { position, active:active.value, pages,
+  previousVisit = { position, path:pathAtMount, active:active.value, pages,
     offsets:Array.from(flow.value.querySelectorAll('.print-scroll'), el => el.scrollTop) }
 })
 
@@ -149,12 +150,20 @@ onMounted(() => {
   .tail {width:83vw}
 }
 @media(pointer:coarse),(max-width:579px) {
+  .flow {overscroll-behavior-y:contain}
+  .tail {margin-bottom:max(5px,env(safe-area-inset-bottom));padding-top:0;font-size:13px}
+  .chapter {padding-bottom:0}
   .rail button {height:44px;padding-inline:9px;width:clamp(26px,8vw,36px);touch-action:manipulation}
   .rail button:not(:focus-visible) span {opacity:0}
   .rail button:active span {opacity:1}
   .tail button {min-height:44px}
 }
 @media(max-width:650px),(max-height:680px){.chapter{padding-top:82px}}
+@media(max-height:520px) and (min-width:580px) {
+  .chapter {padding-top:76px}
+  .tail {margin-bottom:0}
+  .tail button {min-height:38px}
+}
 @media(min-width:580px) and (max-width:850px){
   .chapter :deep(.print-layout){display:grid;grid-template-columns:27% minmax(0,1fr);gap:7%}
   .chapter :deep(.mast){margin-left:0}

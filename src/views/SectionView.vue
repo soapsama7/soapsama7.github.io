@@ -9,6 +9,7 @@ const pages = import.meta.glob('../../data/pages/*.md', {eager:true,import:'defa
 const items = section.items || []
 const links = section.type === 'links'
 const exchange = ref(false)
+const failedAvatars = ref(new Set())
 function domain(url) {
   try { return new URL(url).hostname } catch { return url }
 }
@@ -46,7 +47,7 @@ function domain(url) {
           <a v-for="(item,i) in items.slice((page-1)*4,page*4)" :key="item.url" :href="item.url"
             target="_blank" rel="noopener noreferrer" :style="{'--stamp':item.color || 'var(--poster-accent)'}">
             <span class="stamp" aria-hidden="true">
-              <img v-if="item.avatar" :src="asset(item.avatar)" alt="">
+              <img v-if="item.avatar && !failedAvatars.has(item.avatar)" :src="asset(item.avatar)" alt="" @error="failedAvatars.add(item.avatar)">
               <svg v-else viewBox="0 0 72 82">
                 <path d="M42 12a17 17 0 1 0 16 25A19 19 0 0 1 42 12Z" fill="#ffde8d"/>
                 <path d="M14 25l1.6 5 5 1.6-5 1.6-1.6 5-1.6-5-5-1.6 5-1.6ZM56 10l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#fff7df"/>
@@ -78,7 +79,7 @@ function domain(url) {
 }
 @media(max-width:579px){
   .print-aside:has(+.exchange) {display:none}
-  .exchange {float:right;margin-top:24px}
+  .exchange {align-self:center;grid-row:1/3;gap:6px}
 }
 .airmail {display:block;width:100%;max-height:15dvh;color:var(--mint);margin-bottom:1vh}
 .stations {border-top:1px solid var(--cream);container-type:inline-size}
@@ -90,6 +91,10 @@ function domain(url) {
 .stations a:nth-child(even) .stamp {transform:rotate(4deg)}
 .stations:has(a:nth-child(3)) .stamp {width:clamp(50px,8vh,67px)}
 .stations:has(a:nth-child(3)) a {padding-block:1.4vh}
+@media(max-width:579px) {
+  .airmail {max-height:9dvh}
+  .stations:has(a:nth-child(3)) a {padding-block:clamp(7px,1.1dvh,12px)}
+}
 .stations a:after {content:"";position:absolute;inset:auto 0 -1px;height:1px;background:var(--rose);scale:0 1;transform-origin:left}
 .stations a:is(:hover,:focus-visible):after {scale:1}
 .stations a:is(:hover,:focus-visible) .stamp {transform:rotate(0) translateY(-3px)}

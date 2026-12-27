@@ -51,6 +51,9 @@ p {
   font:14px/1.7 var(--serif);color:color-mix(in srgb,var(--ink) 75%,transparent)
 }
 @container (max-width:440px) {
+  a {gap:4px 9px;padding-block:11px}
+  h2 {font-size:16px;text-wrap:pretty}
+  .number {font-size:15px}
   time {font-size:11px}
   p {font-size:13px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 }

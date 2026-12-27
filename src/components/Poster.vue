@@ -308,8 +308,8 @@ nav a:is(:hover,:focus-visible):before {scale:1}
   }
 }
 @media(max-aspect-ratio:4/5) {
-  .arc {font-size:17px;letter-spacing:4px}
-  .sky {width:min(121vw,112vh);top:49%}
+  .arc {font-size:21px;letter-spacing:4px}
+  .sky {width:min(128vw,106dvh);top:51%}
   .margin-note {display:none}
 
   nav {gap:12px}
@@ -317,15 +317,15 @@ nav a:is(:hover,:focus-visible):before {scale:1}
 }
 
 @media(max-height:520px) and (min-width:541px) {
-  .sky {width:min(95vh,96vw);top:48%}
+  .sky {width:min(108dvh,96vw);top:51%}
   .margin-note {display:none}
   nav {bottom:2%}
   .explore {left:auto;right:3%}
 
 }
 @media(max-aspect-ratio:4/5),(max-width:540px){
-  .inks {writing-mode:horizontal-tb;right:50%;top:20%;transform:translate(50%,-50%);width:auto}
-  .inks button {height:44px;width:clamp(38px,11vw,44px)}
+  .inks {writing-mode:horizontal-tb;right:50%;top:max(108px,20%);transform:translate(50%,-50%);width:auto}
+  .inks button {height:44px;width:min(11vw,44px)}
   .inks button:before {height:14px;width:100%}
   .inks button:is([aria-pressed=true],:focus-visible):before {height:20px;width:100%}
   @media(hover:hover) {
@@ -335,5 +335,19 @@ nav a:is(:hover,:focus-visible):before {scale:1}
   .inks:before,.inks:after {top:50%;bottom:auto;transform:translateY(-50%)}
   .inks:before {right:calc(100% + 12px)}
   .inks:after {left:calc(100% + 12px)}
+}
+@media(pointer:coarse) {
+  .explore {min-height:44px;bottom:max(1%,env(safe-area-inset-bottom))}
+  nav a:not(:active,:focus-visible):before {scale:0}
+  nav a:not(:active,:focus-visible) span,.inks button:not(:active,:focus-visible) span {opacity:0}
+  .inks button:active span {opacity:1}
+}
+@media(max-width:540px) {
+  nav {bottom:max(10%,55px);gap:clamp(6px,3vw,14px)}
+  .inks button:hover:not([aria-pressed=true]):before {height:14px}
+}
+@media(max-height:520px) and (min-width:541px) and (pointer:coarse) {
+  .inks button {height:clamp(30px,10dvh,42px);width:44px}
+  .inks {top:50%}
 }
 </style>
