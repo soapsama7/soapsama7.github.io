@@ -24,8 +24,6 @@ for i in range(len(a)):
 
 ### CatchPalu
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=MzNiYTM3OWNmZjEwODY4OWE0NDNmMTVhNzBkNDczMmJfa29wa05NS3VDQjJveVJDUmFkaFAwVjJoRWZqamltQTNfVG9rZW46QVhEbGJLdGZHbzJ6TEZ4NFpjemNXMkNRbnljXzE3NDc3NDY1MjU6MTc0Nzc1MDEyNV9WNA)
-
 这一段hook了messageboxa的函数地址，在这段代码之后调用的messageboxa都会变成sub\_401360
 
 动态调试看看
@@ -34,21 +32,13 @@ for i in range(len(a)):
 
 进去就可以发现真正的比对函数，这里给硬编码的v8加密，似乎是魔改rc4，但不需要编写代码，直接进函数sub\_CE1270，等函数走完看v8内存就行
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=MGZhNzVkMTU0NmZjMTI1ZDBlZTgzMzRmZWU0ZmUwOWJfcEl5cmZJZG1CeG5GWlhDUktram9McGlLblBBWDlFMzRfVG9rZW46VjRIZ2JibFlnbzhnREx4d3dGSWM3YVRQbnZmXzE3NDc3NDY1OTg6MTc0Nzc1MDE5OF9WNA)
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=YzRiMDljNmUwZWM2YzMwYzM3MDVhZDM2NGM2ODdmOGZfVzU0eEo5a3A1UENtQ1NtTGtRYU9RYk5RazNmTlFDaUlfVG9rZW46RXBGRGJYSGVPbzI4NUF4YmtDeWM0Z0R0bmRkXzE3NDc3NDY1OTg6MTc0Nzc1MDE5OF9WNA)
-
 ps：这里我做题的时候密钥被改变了，我当时手动修改回了forpalu，但这里复现写wp的时候密钥却是正确的，不知道什么情况...
 
 ### Asymmetric
 
 又是一个go，长得很丑得耐心点看
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=N2YwNDE3NDk2NWJkMzQ2YzgyMzgzMTAzNmY0YTE0MDZfRjZNY21xSlRxRGhudkZ5cVkxTnhLbHdzMnVNanZDd1BfVG9rZW46QVdTcWJKalg2b2w0cXV4VjJGT2NRVGVIbjhiXzE3NDc3NDY2MDg6MTc0Nzc1MDIwOF9WNA)
-
 动态调试慢慢分析，可以发现其实是一个rsa，数据都给了，但是要因式分解，随便找个网站分一下
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=OGU3ZDY1YWRmZDU2Y2U5ZTI4OWNhZDU1M2FjN2U5NWJfMTJjRjVWUVJIVEJLOHpHTjFlV2RxaTNUemt0dEVGSU5fVG9rZW46UW9qbWJZZXJ6b3pneGd4ZGpacGNaZjRlbko1XzE3NDc3NDY2MTE6MTc0Nzc1MDIxMV9WNA)
 
 ```
 from Crypto.Util.number import inverse
@@ -82,13 +72,9 @@ print(a.to_bytes(16,'big'))
 
 先根据字符串定位到主函数逻辑
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=Yzc1Yzg1ZjZhY2FkMDk5MTcxMGRjYjFlNmU4N2E2OWVfbkg5R0d3NEl3bDZDUElhZVVKOFU0a09vMWREaGpneEJfVG9rZW46QnA4c2I3RGZIb2tya294dUhUVWNUTkV5bmZkXzE3NDc3NDY2MjI6MTc0Nzc1MDIyMl9WNA)
-
 其实就是要让v13=1145141919810
 
 至于v13的生成逻辑，要看sub\_7FF6987E1994
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=OGRmNzM3ZGJhNTU1YTBhNjI1MzVkN2MzZGY5N2U5NjZfVVNLaUhRV1l0S3A3cXpQVmZ0V2IzUHFCMDNyNWRNQmFfVG9rZW46QUlqMGJZcHNZbzZWc3J4NzgzM2M1VkFBbm9iXzE3NDc3NDY2Mjg6MTc0Nzc1MDIyOF9WNA)
 
 简单来说，就是根据传入的v4，在off\_7FF6987E9B48里找索引值
 
@@ -104,23 +90,17 @@ for i in b:
 
 把这个输入就得到flag了
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=ODlmZTgyMjFiZDgzNDU0ZjA5ZTZkYzEyMzI1NmY0NjJfSE45enp1Z0V4WHhzZEhvbVZZT013Nm54aHlFa0YxNmZfVG9rZW46VUxLcmI1eHZ6b2FKWFV4R2dDa2NiZE9VbjNjXzE3NDc3NDY2Mzg6MTc0Nzc1MDIzOF9WNA)
-
 ### PaluFlat
 
 .com文件，用7zip解压，解压得到一个1g的文件，有点吓人。。。
 
 不过主要逻辑不难
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=MTE2Yjg3ZDE1YjUwMGNkOWQyYTZiMTY4OGFiMWJhYmRfS3dyODg2bTVDaG56VHB0V3NYdEhHYkY2Z3hTeXdVS2ZfVG9rZW46S0tYZmJ2M2lVbzQxNmN4ZHlDaWNJZUZzbmZmXzE3NDc3NDY2NDg6MTc0Nzc1MDI0OF9WNA)
-
 我们的输入经过函数401550加密，再与硬编码的密文比对即可
 
 sub\_401550被控制流平坦化混淆，有些难看
 
 但我把这个函数丢给ai它直接就分析出来了...运气还行
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=YmUzMzY2MjliNzI3YThkYmUyNDgyMTgyZjhhNGJhYzdfR21hcGNqTU9qVVR3MjBtNlAxRGZybHhZdnZBMHdRcHhfVG9rZW46TE5TMWJMOWh4b1FIUDF4S3NUSGNLQkFpbnJnXzE3NDc3NDY2NTI6MTc0Nzc1MDI1Ml9WNA)
 
 ```
 enc=[0x54,0x84,0x54,0x44,0xA4,0xB2,0x84,0x54,0x62,0x32,0x8F,0x54,0x62,0xB2,0x54,0x3,0x14,0x80,0x43]
@@ -150,11 +130,7 @@ print(decrypt(enc))
 
 这里一开始有个反调试，hook掉返回值过掉就行
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=YWZiZDM0NmU4Nzc0MTY0ZDI5YWE1NWRiZDIxY2M5OGVfT1VTSlZJc0x4aDZBQXRLcHVyM24wVFBMY2dxREl3bldfVG9rZW46SFd4aWJzVDVSbzd5Ykt4cmZlMGM5SVVrbnVkXzE3NDc3NDY2NjM6MTc0Nzc1MDI2M19WNA)
-
 具体比对逻辑在下面
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=MTQ0YmExN2I3MzI0ZGJhOTQ3NTlkOGI2Y2NhNDM5NzdfQngxNUJVOVFKSHhuVWc2V3AySUxqdXRybkRsS2RSdHFfVG9rZW46S1hmR2JLN0hLb3RHT1R4WFpYQmN2M08ybjRmXzE3NDc3NDY2NzE6MTc0Nzc1MDI3MV9WNA)
 
 输入的flag经过encrypt这个函数加密，再与硬编码的密文比对，其中value与我们输入的无关，它是程序内部自生成的密钥，直接动调拿就可以，值是0x4F
 
@@ -183,19 +159,13 @@ for i in range(len(enc)):
 
 apk逆向，但jadx无法分析，转到jeb
 
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=NmUwODFkN2RlYjExMmU4MTA4YWFjY2E3MGZkNTgxMDFfVVR1N0NDaU1oVjI2cWpjRm4wQU1zUGJqWWc5eWFQaVpfVG9rZW46V3htZWJZWUt6b096c1N4SVVEOGM5SUJzbnliXzE3NDc3NDY2OTc6MTc0Nzc1MDI5N19WNA)
-
 主要加密比对逻辑被藏在本地方法parloo里面，解压apk看一下so文件，so文件的导出表只有一个函数，就是oncreat3
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=ODZkZTI1ZDU4ZjMzOThiNzA3NzhmYmI5MWQyOTY4NGRfR3JQTW5zdkRjamQzcUYzNGE5Q2lzVkVYUHJybFdGZE9fVG9rZW46VzlVdWI2dlJwb0VocnZ4ZWlNdWNxa0gybmRkXzE3NDc3NDY3MTM6MTc0Nzc1MDMxM19WNA)
 
 函数没任何符号，动调so文件又有些麻烦，只能一个个看了，前面的没什么用，直接看else部分
 
 sub\_29390、sub\_291D0两个函数进行初始化，这部分使用rc4创建了后面加密要用的密钥，后面有很多函数都不用过多分析，大多起到混淆、分配内存或是格式化字符串作用
 
 sub\_28D30里面藏了一个tea
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=NDk3MGU2MDExNzU5MmIwNTM3NDZjNGIyZWQyNmI0ZTFfOFJkamRCdm5vclB3akl0eVVGTVpDbFFYWVJOaTluVzBfVG9rZW46TDM3M2JBd3lib3VzdkJ4RUhxdGM2Nm9tbmdkXzE3NDc3NDY3MTc6MTc0Nzc1MDMxN19WNA)
 
 大致逻辑如上，主要调用rc4生成密钥之类的，再调用tea加密原文，大多数函数都没有任何作用
 
@@ -372,8 +342,6 @@ else:
 ### Game
 
 迷宫，bfs求解最短路径
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=NTg5YzU3N2JmNzlhNTJmZjQxMDUzMzM5MmI2OTNjNjJfbnF1UnJoR3BIczJPZVE5ZGNYdE1PSWRnTzNJRzRYSW5fVG9rZW46RjZOZWJxTTJTb05JZUZ4dVJkUWNkT3J4bkhiXzE3NDc3NDY3Mjc6MTc0Nzc1MDMyN19WNA)
 
 但这道题明显多解，我最开始写的那个代码死活不对（其实也是AI给的）。。。
 
@@ -673,7 +641,5 @@ else:
 ```
 
 一个个试，试到第41个对了
-
-![](https://cdn.jsdelivr.net/gh/soapsama7/cdn_img@latest/img/?code=ZTI2YmIxMzdiNDc3Mjc0NTAwYjM0NjA3ZWQzZWY1NTlfS3Y1MGE3NkJRRzlQeTFqcmw5ZVVZVG91dTNBTWhpYzlfVG9rZW46VVkza2J1T0dob0RvTkx4VEtBeGNZTEFmblRnXzE3NDc3NDY3NTc6MTc0Nzc1MDM1N19WNA)
 
 palu{990fd7773f450f1f13bf08a367fe95ea}
