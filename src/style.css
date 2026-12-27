@@ -41,6 +41,32 @@ a {
   text-decoration: none;
 }
 
+html:has(.reader.dark) {color-scheme:dark}
+.stage {
+  --scroll-ink:var(--poster-accent);
+  --scroll-paper:var(--poster-paper);
+}
+
+@media (forced-colors:none) {
+  :is(html:has(.reader),.chapter-menu,.prose pre,.prose table,.katex-block,.print-scroll,.songs,.missing) {
+    --thumb:color-mix(in srgb,var(--scroll-ink) 72%,var(--scroll-paper));
+    --track:transparent;
+    @supports selector(::-webkit-scrollbar) {
+      &::-webkit-scrollbar {width:10px;height:10px;background:var(--track)}
+      &::-webkit-scrollbar-thumb {
+        background:var(--thumb);background-clip:padding-box;
+        border:2px solid transparent;border-radius:10px;min-height:32px;min-width:32px
+      }
+      &::-webkit-scrollbar-thumb:hover {background-color:var(--scroll-ink)}
+      &::-webkit-scrollbar-corner {background:transparent}
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width:thin;scrollbar-color:var(--thumb) var(--track)
+    }
+  }
+  html:has(.reader) {--track:var(--scroll-paper)}
+}
+
 .stage::selection, .stage *::selection {
   color:var(--poster-type);
   background-color:color-mix(in srgb,var(--poster-accent) 26%,var(--poster-paper));

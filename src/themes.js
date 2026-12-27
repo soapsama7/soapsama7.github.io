@@ -47,6 +47,9 @@ export const theme = ref(themes.find(t => t.id === initial) || defaultTheme)
 const browserColor = document.querySelector('meta[name="theme-color"]')
 watch(theme, item => {
   if (browserColor) browserColor.content = item.style['--poster-paper']
+  // 窗口滚动条在 html 上，无法继承阅读组件内的配色。
+  document.documentElement.style.setProperty('--scroll-ink', item.readerStyle['--teal'])
+  document.documentElement.style.setProperty('--scroll-paper', item.readerStyle['--surface'])
 }, {immediate:true})
 export function chooseTheme(item) {
   if (theme.value.id === item.id) return

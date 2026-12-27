@@ -233,7 +233,7 @@ label,footer {font-size:12px}
 label input {width:96px}
 input[type=search] {height:36px;background:transparent;color:inherit;border:0;border-bottom:1px solid var(--poster-accent);font:inherit}
 input::placeholder {color:color-mix(in srgb,var(--poster-type) 67%,transparent)}
-.songs {overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--poster-accent) transparent}
+.songs {overflow:auto;flex:1}
 .track {display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--poster-type) 20%,transparent)}
 .track a {color:var(--poster-accent);font-size:12px;padding:12px 4px;white-space:nowrap}
 .track a:hover {text-decoration:underline}
