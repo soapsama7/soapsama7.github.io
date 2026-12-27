@@ -1,6 +1,6 @@
 // 文章数据层：只做"收集 / 排序 / 查找"，不碰界面
 //
-// data/article/<册>/<slug>.md 在构建期被翻译成 { data, html }（见 vite.config.js），
+// data/article/<册>/<slug>.md 在构建期被翻译成 { data, html }（见 plugins/blogMarkdown.js），
 // 所以这里拿到的是成型对象，浏览器里没有 Markdown 解析器。
 //
 // 一篇文章的主册 = 它所在的文件夹。想让它同时出现在别的册，在 frontmatter 写：
