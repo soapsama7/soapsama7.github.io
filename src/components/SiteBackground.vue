@@ -1,6 +1,6 @@
 <script setup>
 import { cover, asset } from '../../data/cover'
-import { transparent } from '../background'
+import { transparent } from '../composables/background'
 </script>
 
 <template>

@@ -5,8 +5,8 @@ let visited = false
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset, socials } from '../../data/cover'
-import { themes, theme, chooseTheme } from '../themes'
-import { transparent } from '../background'
+import { themes, theme, chooseTheme } from '../composables/themes'
+import { transparent } from '../composables/background'
 import { quote, typeset } from '../utils/quotes'
 defineEmits(['explore'])
 

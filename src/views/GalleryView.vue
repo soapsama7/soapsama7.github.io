@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import PhotoViewer from '../components/PhotoViewer.vue'
 import PrintPage from '../components/PrintPage.vue'
-import { collectAlbums } from '../albums'
+import { collectAlbums } from '../utils/albums'
 
 const {section} = defineProps({section:Object})
 const emit = defineEmits(['section-title'])

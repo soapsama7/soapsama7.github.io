@@ -5,11 +5,11 @@ let previousVisit
 <script setup>
 import { onMounted, onBeforeUnmount, ref, provide, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { setPageTitle } from '../nav'
-import Poster from './Poster.vue'
-import ShelfView from '../views/ShelfView.vue'
-import GalleryView from '../views/GalleryView.vue'
-import SectionView from '../views/SectionView.vue'
+import { setPageTitle } from '../utils/pageTitle'
+import Poster from '../components/Poster.vue'
+import ShelfView from './ShelfView.vue'
+import GalleryView from './GalleryView.vue'
+import SectionView from './SectionView.vue'
 import { contents as sections } from '../../data/structure'
 
 const views = { shelf: ShelfView, gallery: GalleryView }

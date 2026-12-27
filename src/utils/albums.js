@@ -1,8 +1,8 @@
 // data/photos 下每个包含图片的一级子目录对应一个相册，album.js 可选。
-const images = import.meta.glob('../data/photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', {
+const images = import.meta.glob('../../data/photos/*/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', {
   eager: true, import: 'default'
 })
-const settings = import.meta.glob('../data/photos/*/album.js', {
+const settings = import.meta.glob('../../data/photos/*/album.js', {
   eager: true, import: 'default'
 })
 

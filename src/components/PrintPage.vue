@@ -74,4 +74,4 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
     </div>
   </section>
 </template>
-<style src="../print.css"></style>
+<style src="../styles/print.css"></style>

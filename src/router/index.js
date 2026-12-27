@@ -3,7 +3,7 @@ import { readPosition } from '../utils/reading'
 import { connectReadingViews, loadReader } from './readingTransition'
 
 import { contents } from '../../data/structure'
-import { setPageTitle } from '../nav'
+import { setPageTitle } from '../utils/pageTitle'
 import { isArchived, resolveDir } from '../../data/volumes'
 const sectionLink = path => to => ({
   name: 'cover', query: { ...to.query, section: path.slice(1), volume: to.params.volume }
@@ -22,7 +22,7 @@ const routes = [
   {
     path: "/",
     name: "cover",
-    component: () => import("../components/HomeFlow.vue"),
+    component: () => import("../views/HomeView.vue"),
     meta: { chapter: "封面" },
   },
   { path: '/shelf', name: 'shelf', redirect: sectionLink('/shelf') },

@@ -2,15 +2,15 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { readPosition, savePosition } from '../utils/reading'
 import { useRoute, useRouter } from 'vue-router'
-import { theme } from '../themes'
-import { setPageTitle } from '../nav'
+import { theme } from '../composables/themes'
+import { setPageTitle } from '../utils/pageTitle'
 import ImageViewer from '../components/ImageViewer.vue'
 import { getPost, formatDate, postsOf } from '../utils/posts'
 import SiteBackground from '../components/SiteBackground.vue'
-import { transparent } from '../background'
+import { transparent } from '../composables/background'
 import 'highlight.js/styles/github.css'
 import 'katex/dist/katex.min.css'
-import '../reader.css'
+import '../styles/reader.css'
 
 const route = useRoute()
 const router = useRouter()

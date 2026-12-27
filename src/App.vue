@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { theme } from './themes'
+import { theme } from './composables/themes'
 import Player from './components/Player.vue'
 import SiteBackground from './components/SiteBackground.vue'
 
