@@ -31,6 +31,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: node --test tests/playlist.test.js
       - uses: actions/cache/restore@v4
         with:
           path: public/music/playlist.json
@@ -39,6 +40,8 @@ jobs:
       - id: music
         run: node scripts/sync-music.mjs
         continue-on-error: true
+      - if: steps.music.outcome == 'failure'
+        run: echo "::warning::歌单同步失败，本次发布保留缓存或仓库快照"
       - uses: actions/cache/save@v4
         if: steps.music.outcome == 'success'
         with:
