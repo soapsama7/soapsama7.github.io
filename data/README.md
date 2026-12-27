@@ -9,7 +9,7 @@
 | 博客名称 | `index.html` 中的 `<title>` |
 | 浏览器图标 | `public/images/logos/sakura.svg` |
 | 首页外链、全站背景配置和备用句 | `data/cover.js` |
-| 随机句子 | `data/quotes/quotes.js` |
+| 随机句子 | `data/quotes.js` |
 | 主题和默认配色 | `src/themes.js` |
 | 全站背景图 | `public/images/backgrounds/background.jpg` |
 | 友链 | `data/friends.js`，按数组顺序展示，每页四站 |
