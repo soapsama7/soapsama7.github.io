@@ -74,8 +74,10 @@ html:has(.reader), body:has(.reader), #app:has(.reader) {height:auto}
 .byline span:nth-child(2):before {content:'·';margin-right:14px}
 .article-tag {color:var(--teal);letter-spacing:.035em}
 .byline span:nth-child(2) + .article-tag {margin-left:4px}
-.end-mark {display:flex;justify-content:center;align-items:center;gap:14px;margin:4em auto 2em;color:var(--teal)}
-.end-mark:before,.end-mark:after {content:'';width:54px;height:1px;background:var(--line)}
+.end-mark {display:flex;align-items:center;gap:22px;margin:clamp(52px,8vh,92px) auto 24px;color:var(--teal)}
+.end-mark svg {width:68px;fill:currentColor}
+.end-mark:before,.end-mark:after {content:'';flex:1;height:1px;background:var(--line)}
+.end-mark:not(:has(+ nav)) {max-width:340px}
 .chapter-menu {position:fixed;right:clamp(10px,4vw,76px);top:var(--bar);max-height:65dvh;overflow:auto;
   box-shadow:0 8px 25px #10151c25;border:1px solid var(--line);z-index:4;width:min(360px,94vw);padding:10px}
 .chapter-menu button {display:block;text-align:left;padding:.6em;overflow-wrap:anywhere}
@@ -152,13 +154,23 @@ html:has(.reader dialog[open]),body:has(.reader dialog[open]) {overflow:hidden}
 }
 .reader .prose pre.folded {max-height:calc(12lh + 26px);box-sizing:border-box;overflow-y:clip;overflow-x:clip}
 .reader footer {line-height:1.65;text-align:center}
-.reader footer nav {display:grid;grid-template-columns:1fr 1fr;gap:2rem;text-align:left}
-.reader footer nav a {display:grid;align-content:start;gap:6px;border-top:1px solid var(--line);padding:18px 0;min-width:0}
+.reader footer nav {display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,88px);text-align:left;margin-bottom:20px}
+.reader footer nav a {display:grid;align-content:start;gap:8px;padding:8px 0 16px;min-width:0}
 .reader footer .next {grid-column:2;text-align:right}
-.reader footer small,.return-list {color:var(--teal);letter-spacing:.1em}
-.reader footer time {color:var(--muted);font:12px var(--mono)}
-.reader .return-list {display:inline-block;font-size:15px;padding:12px 20px}
-.reader footer nav a:is(:hover,:focus-visible) {border-color:currentColor}
+.reader footer small,.return-list {display:flex;align-items:center;gap:10px;color:var(--teal);letter-spacing:.12em;font-size:14px}
+.reader footer .next small {flex-direction:row-reverse}
+.reader footer small svg,.return-list svg {width:30px;stroke:currentColor;fill:none}
+.reader footer .next svg {rotate:180deg}
+.reader footer nav span {font-size:clamp(17px,1.5vw,21px);letter-spacing:.035em;line-height:1.55;text-wrap:balance}
+.reader footer time {color:var(--muted);font:12px var(--mono);letter-spacing:.08em}
+.reader .return-list {display:inline-flex;padding:12px 0}
+.reader .return-list svg {width:16px}
+.reader footer a:is(:hover,:focus-visible) {color:var(--red)}
+@media (prefers-reduced-motion:no-preference) {
+  .reader footer small svg {transition:translate .24s ease-out}
+  .reader footer a:is(:hover,:focus-visible) small svg {translate:-6px}
+  .reader footer a.next:is(:hover,:focus-visible) small svg {translate:6px}
+}
 @media(max-width:560px) {
   .reader footer nav {grid-template-columns:1fr;gap:0}
   .reader footer .next {grid-column:auto;padding-right:45px}

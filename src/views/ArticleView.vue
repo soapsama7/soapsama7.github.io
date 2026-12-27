@@ -301,18 +301,30 @@ onMounted(()=>{
           <span v-for="tag in post.tags" :key="tag" class="article-tag">#{{tag}}</span>
         </div>
         <article class="prose" :style="{fontSize:size+'px'}" ref="article" v-html="post.html"/>
-        <div class="end-mark" aria-label="全文完">✦</div>
         <footer>
+          <div class="end-mark" role="separator" aria-label="全文完">
+            <svg viewBox="0 0 78 36" aria-hidden="true">
+              <path d="M5 14Q10 4 21 6L18 9L22 10Q17 16 5 14Z" opacity=".55"/>
+              <path d="M24 30Q30 12 46 12L43 17L48 16Q43 29 24 30Z"/>
+              <path d="M53 7Q65 6 72 17L67 16L68 20Q57 17 53 7Z" fill="var(--red)" opacity=".75"/>
+            </svg>
+          </div>
           <nav v-if="list.length>1" aria-label="相邻文章">
             <template v-for="(p,i) in [list[index-1],list[index+1]]" :key="i">
               <RouterLink v-if="p" :class="{next:i}" :to="{name:'article',params:{volume:p.volume,slug:p.slug}}">
-                <small>{{ i ? '下一篇 →' : '← 上一篇' }}</small>
+                <small>
+                  <svg viewBox="0 0 32 12" aria-hidden="true"><path d="M32 6H2l6-5M2 6l6 5"/></svg>
+                  {{ i ? '下一篇' : '上一篇' }}
+                </small>
                 <span>{{p.title}}</span>
                 <time>{{formatDate(p.date)}}</time>
               </RouterLink>
             </template>
           </nav>
-          <RouterLink class="return-list" :to="back">返回{{post.archived ? '归档' : '文集'}}　↩</RouterLink>
+          <RouterLink class="return-list" :to="back">
+            <svg viewBox="0 0 18 14" aria-hidden="true"><path d="M0 2h2m3 0h13M0 7h2m3 0h13M0 12h2m3 0h9"/></svg>
+            返回{{post.archived ? '归档' : '文集'}}
+          </RouterLink>
         </footer>
       </template>
     </div>
