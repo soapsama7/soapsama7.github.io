@@ -41,7 +41,7 @@ onUnmounted(() => {
         <path d="M0 9.5h6m3.5-9.5v6M15 9.5h15M9.5 15v15"/>
       </svg>
     </div>
-    <div class="margin-note" aria-hidden="true">Night Journal</div>
+    <div v-if="cover.marginNote" class="margin-note" lang="ja" aria-hidden="true">{{cover.marginNote}}</div>
     <div class="inks" role="group" aria-label="主题与背景">
       <button v-for="item in themes" :key="item.id" :aria-label="item.name"
         :aria-pressed="theme.id===item.id" :style="{'--sample':item.swatch}"
@@ -89,7 +89,9 @@ onUnmounted(() => {
           </g>
         </g>
         <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
-        <text class="arc" fill="var(--poster-accent)"><textPath href="#caption-arc" startOffset="34%">BEFORE DAWN</textPath></text>
+        <text class="arc" lang="ja" fill="var(--poster-accent)" text-anchor="middle">
+          <textPath href="#caption-arc" startOffset="50%">{{cover.arcCaption}}</textPath>
+        </text>
         <g class="stars" fill="currentColor">
           <g transform="translate(242 162)"><use href="#star"/></g>
           <g transform="translate(806 377)"><use href="#star"/></g>
@@ -144,7 +146,7 @@ onUnmounted(() => {
 
 
 .margin-note,.inks {position:absolute;top:47%;transform:translateY(-50%);display:flex;align-items:center;gap:16px;writing-mode:vertical-rl}
-.margin-note {left:4vw;font:500 10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.34em;color:var(--poster-accent)}
+.margin-note {left:4vw;font:500 13px var(--serif);letter-spacing:.5em;color:var(--poster-accent)}
 .margin-note:before,.margin-note:after {content:'';height:34px;border-left:1px solid color-mix(in srgb,var(--poster-accent) 53%,transparent)}
 .inks {right:calc(4vw - 10px);width:34px;gap:0;z-index:2}
 .inks button {position:relative;width:34px;height:28px;padding:0;display:grid;place-items:center}
@@ -169,7 +171,7 @@ onUnmounted(() => {
 .inks:before,.inks:after {content:'';position:absolute;width:18px;height:18px;background:radial-gradient(circle,transparent 4px,currentColor 4.5px 5px,transparent 5.5px),linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
 .inks:before {bottom:calc(100% + 18px)}
 .inks:after {top:calc(100% + 18px)}
-.arc {font:500 14px Arial,sans-serif;letter-spacing:5px}
+.arc {font:500 16px var(--serif);letter-spacing:6px}
 .sky {position:absolute;top:46.5%;left:50%;transform:translate(-50%,-50%);width:min(89vw,123vh,1340px);aspect-ratio:1000/540;container-type:inline-size;pointer-events:none}
 svg {width:100%;height:100%;display:block}
 h1 {margin:0;position:absolute;inset:0;display:grid;place-content:center;justify-items:start;transform:translateX(-2%) rotate(-6deg);

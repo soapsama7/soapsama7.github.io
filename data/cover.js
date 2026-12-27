@@ -4,6 +4,8 @@ export const cover = {
   position: 'center center', // 全站背景位置
   backgroundOpacity: 0.18, // 0 到 1，越大图片越明显
   readerOpacity: 0.14, // 阅读页单独调淡，方便阅读
+  marginNote: '日々の余白', // 首页左侧竖排
+  arcCaption: '花びらの軌道', // 行星上方弧形文字，建议 5～8 字
   quote: '夜が明けるまで、もう少しだけ。'
 }
 
