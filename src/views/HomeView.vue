@@ -7,6 +7,7 @@ import { onMounted, onBeforeUnmount, ref, provide, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { setPageTitle } from '../utils/pageTitle'
 import Poster from '../components/Poster.vue'
+import LabPage from '../components/LabPage.vue'
 import ShelfView from './ShelfView.vue'
 import GalleryView from './GalleryView.vue'
 import SectionView from './SectionView.vue'
@@ -15,12 +16,14 @@ import { contents as sections } from '../../data/structure'
 const views = { shelf: ShelfView, gallery: GalleryView }
 const flow = ref(null)
 const active = ref(0)
+// 附页跟在最后一个公开分区之后，不加入导航圆点。
+const labIndex = sections.length + 1
 const route = useRoute()
 const titles = ref({})
 watchEffect(() => {
   const section = sections[active.value - 1]
   const title = titles.value[section?.path] || section?.title || '封面'
-  setPageTitle(title)
+  setPageTitle(active.value === labIndex ? '实验室' : title)
 })
 const start = sections.findIndex(s => s.path.slice(1) === route.query.section) + 1
 // 浏览器后退时恢复分区和页码；点“封面”新建的历史记录仍从头开始。
@@ -41,7 +44,7 @@ onBeforeUnmount(() => {
 
 function update() {
   const el = flow.value
-  active.value = Math.min(sections.length, Math.max(0,Math.round(el.scrollTop / el.clientHeight)))
+  active.value = Math.min(labIndex, Math.max(0,Math.round(el.scrollTop / el.clientHeight)))
 }
 let lockedUntil = 0, lastWheel = 0
 function lock(ms) {
@@ -133,8 +136,11 @@ onMounted(() => {
         </button>
       </div>
     </div>
+    <div class="scene" tabindex="-1">
+      <LabPage :active="active===labIndex" @back="go(labIndex-1)"/>
+    </div>
   </div>
-  <nav v-if="active" class="rail" aria-label="分区导航">
+  <nav v-if="active && active!==labIndex" class="rail" aria-label="分区导航">
     <button v-for="(title,i) in ['封面',...sections.map(s=>s.title)]" :key="i"
       :aria-current="active===i?'location':undefined" @click="go(i)">
       <span>{{title}}</span><i/>
