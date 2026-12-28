@@ -1,4 +1,5 @@
 <script setup>
+import { theme } from '../composables/themes'
 import { inject, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({sectionPath:String, title:String, subtitle:String, resetKey:String, total:{type:Number, default:1}})
@@ -55,7 +56,13 @@ onUnmounted(()=>document.removeEventListener('keydown',keys))
         <slot name="ornament"/>
         <aside>
           <div class="mast">
-            <div class="seal" aria-hidden="true"><i/>✦</div>
+            <svg class="spray" viewBox="0 0 320 130" aria-hidden="true">
+              <g v-if="theme.id==='sky'">
+                <use href="#wind-cloud" transform="translate(22 93) scale(.74)"/>
+                <use href="#wind-bird" transform="translate(205 40) scale(.6)"/>
+              </g>
+              <use v-else :href="theme.id==='matcha'?'#wind-sprig':'#wind-scatter'" transform="translate(14 104) scale(.9)"/>
+            </svg>
             <h1>{{ title }}</h1>
             <small>{{ subtitle }}</small>
           </div>

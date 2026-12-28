@@ -5,7 +5,11 @@ export const cover = {
   backgroundOpacity: 0.18, // 0 到 1，越大图片越明显
   readerOpacity: 0.14, // 阅读页单独调淡，方便阅读
   marginNote: '日々の余白', // 首页左侧竖排
-  arcCaption: '花びらの軌道', // 行星上方弧形文字，建议 5～8 字
+  arcCaption: { // 封面随主题切换的小字
+    sakura: '花びらと春風',
+    matcha: '木漏れ日の中',
+    sky: '雲の向こうへ'
+  },
   quote: '夜が明けるまで、もう少しだけ。'
 }
 

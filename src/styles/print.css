@@ -7,12 +7,10 @@
 .print-scroll {flex:1;overflow:auto;margin:0 1vw;min-height:0;display:flex}
 .print-layout {width:min(79vw,1140px);display:grid;grid-template-columns:29% minmax(0,1fr);gap:9%;align-items:start;margin:auto;padding:2vh 0}
 .mast {position:relative;isolation:isolate;display:inline-block;margin:28px 0 50px;transform:rotate(-6deg)}
+.spray {position:absolute;width:82%;left:-14%;bottom:88%;pointer-events:none;overflow:visible;color:var(--mint)}
+@media(max-width:850px),(max-height:620px){.spray{width:52%;left:-6%;bottom:91%}}
 .mast h1 {margin:0;font-weight:400;letter-spacing:.15em;font-size:clamp(48px,5.9vw,88px);line-height:1.35}
 .mast small {display:block;font-size:13px;letter-spacing:.25em;color:var(--mint);padding-top:10px;border-top:1px solid var(--cream)}
-.seal {position:absolute;top:-10%;left:-15%;width:109%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--poster-accent) 47%,transparent);border-radius:50%;z-index:-1;transform:rotate(-15deg);color:var(--poster-moon);text-align:right;font-size:26px}
-.seal:before {content:"";position:absolute;inset:28% -31%;border:1px dashed color-mix(in srgb,var(--poster-type) 33%,transparent);border-radius:50%}
-.seal:after {content:"";position:absolute;right:-30%;top:52%;width:10px;height:10px;background:var(--mint);border-radius:50%}
-.seal i {position:absolute;left:1%;top:-7%;width:25%;aspect-ratio:1;border-radius:50%;background:var(--poster-corner)}
 .print-main {margin-top:22px;min-width:0}
 .print-caption {display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--cream);padding-bottom:16px;font-size:1.18em;letter-spacing:.14em}
 .print-caption small {font:italic 15px Georgia,serif;color:var(--mint)}
@@ -32,8 +30,6 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .print-content {animation:print-in .32s ease-out}
-  .seal:before {animation:precess 14s ease-in-out infinite alternate}
-  @keyframes precess {to{transform:rotate(16deg)}}
   @keyframes print-in {from{opacity:0;transform:translateY(8px)}}
 }
 @media(max-width:850px) {
@@ -41,7 +37,6 @@
   .mast {margin:8px 0 22px 14px}
   .mast h1 {font-size:38px}
   .mast small {font-size:11px;padding-top:5px}
-  .seal {font-size:14px}
   .print-tools {margin:5px 0}
   .print-aside {margin:8px 0;max-width:none}
   .print-main {margin-top:14px}

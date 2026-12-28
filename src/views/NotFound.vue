@@ -6,9 +6,7 @@
           <defs>
             <path id="petal" d="M0 0Q3-25 24-25L21-19L29-21Q27-2 0 0"/>
           </defs>
-          <ellipse cx="301" cy="134" rx="282" ry="61" transform="rotate(-14 301 134)"
-            fill="none" stroke="currentColor" opacity=".32" stroke-dasharray="3 4"/>
-          <circle cx="300" cy="130" r="99" fill="var(--poster-moon)" opacity=".48"/>
+          <path d="M18 190 Q168 -10 306 126 T580 62" stroke="currentColor" fill="none" opacity=".4" stroke-dasharray="3 6"/>
           <use href="#petal" transform="translate(45 95) rotate(-14)"/>
           <use href="#petal" transform="translate(86 79) rotate(52) scale(.48)"/>
           <use href="#petal" transform="translate(464 32) rotate(22) scale(.7)"/>

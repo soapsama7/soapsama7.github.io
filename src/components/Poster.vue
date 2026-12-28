@@ -5,6 +5,7 @@ let visited = false
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { cover, asset, socials } from '../../data/cover'
+import WindCover from './WindCover.vue'
 import { themes, theme, chooseTheme } from '../composables/themes'
 import { transparent } from '../composables/background'
 import { quote, typeset } from '../utils/quotes'
@@ -58,64 +59,7 @@ onUnmounted(() => {
       </button>
     </div>
     <div class="sky" ref="sky">
-      <svg viewBox="0 0 1000 540" aria-hidden="true">
-        <defs>
-          <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.15" fill="var(--poster-paper)"/>
-          </pattern>
-          <pattern id="hatch" width="6" height="6" patternTransform="rotate(36)" patternUnits="userSpaceOnUse">
-            <path d="M0 0V6" stroke="currentColor" stroke-width="2"/>
-          </pattern>
-          <path id="star" d="M0 -15Q1 -1 11 0Q1 1 0 15Q-1 1 -11 0Q-1 -1 0 -15"/>
-        </defs>
-        <circle class="rim" cx="500" cy="270" r="217" fill="none" stroke="var(--poster-accent)" stroke-opacity=".6"/>
-        <circle cx="500" cy="270" r="209" fill="none" stroke="currentColor" stroke-dasharray="1 10" opacity=".65"/>
-        <circle class="dial" cx="500" cy="270" r="226" fill="none" stroke="var(--poster-accent)" stroke-dasharray="1 38.445" stroke-width="9" opacity=".5"/>
-        <g class="moon" transform="translate(99 0)" fill="var(--poster-moon)">
-          <path id="crescent" d="M536 80a194 194 0 0 1 0 380A222 222 0 0 0 536 80"/>
-          <use href="#crescent" x="8" y="1" fill="var(--poster-planet)" opacity=".3"/>
-          <path fill="url(#dots)" opacity=".65" d="M536 80a194 194 0 0 1 0 380A208 208 0 0 0 536 80"/>
-        </g>
-        <g class="planet">
-          <g class="bob">
-            <circle cx="367" cy="113" r="40" fill="url(#hatch)"/>
-            <circle cx="349" cy="98" r="39" fill="var(--poster-planet)"/>
-            <circle cx="346" cy="96" r="39" fill="none" stroke="currentColor" stroke-opacity=".68"/>
-            <path class="surface" d="M319 73a39 39 0 0 1 54-6l-59 48a39 39 0 0 1 5-42" fill="url(#dots)" opacity=".52"/>
-            <g class="waves" fill="none" stroke="var(--poster-planet)">
-              <circle cx="349" cy="98" r="42"/>
-              <circle cx="349" cy="98" r="42"/>
-            </g>
-          </g>
-        </g>
-        <path id="caption-arc" d="M 282 270 A 218 218 0 0 1 718 270" fill="none" transform="translate(0 -37)"/>
-        <text class="arc" lang="ja" fill="var(--poster-accent)" text-anchor="middle">
-          <textPath href="#caption-arc" startOffset="50%">{{cover.arcCaption}}</textPath>
-        </text>
-        <g class="stars" fill="currentColor">
-          <g transform="translate(242 162)"><use href="#star"/></g>
-          <g transform="translate(806 377)"><use href="#star"/></g>
-          <g transform="translate(595 45)"><use href="#star" fill="var(--poster-moon)"/></g>
-          <g transform="translate(402 449)"><use href="#star" fill="var(--poster-accent)"/></g>
-        </g>
-        <g class="orbit">
-          <g transform="rotate(-17 500 270)">
-            <ellipse cx="500" cy="270" rx="455" ry="104" stroke="var(--poster-type)" fill="none" stroke-width="1" stroke-dasharray="5 7" opacity=".55"/>
-            <circle class="satellite" r="8" fill="var(--poster-accent)"/>
-            <circle class="satellite coral" r="6" fill="var(--poster-planet)"/>
-          </g>
-        </g>
-        <g class="flight">
-          <g transform="translate(809 105) rotate(-17)">
-          <g class="plane">
-            <path d="M-38 -20L52 -14L-20 0Z" fill="#fff4d1"/>
-            <path d="M-20 0L52 -14L-16 25Z" fill="#4aa9a4"/>
-            <path d="M-12 5L52 -14L9 28Z" fill="#fff4d1"/>
-            <path d="M-16 25L-12 5L-3 15Z" fill="var(--poster-corner)"/>
-          </g>
-          </g>
-        </g>
-      </svg>
+      <WindCover/>
       <h1 :lang="/[ぁ-ヿ]/.test(lines.join('')) ? 'ja' : undefined" :style="{fontSize:size}">
         <span v-for="(line,i) in lines" :key="i" :style="{'--line': Math.min(i, 3)}">{{line}}</span>
       </h1>
@@ -133,17 +77,13 @@ onUnmounted(() => {
 
 <style scoped>
 .poster {position:absolute;inset:0;color:var(--poster-type);isolation:isolate;overflow:hidden}
-.poster:before,.poster:after {content:"";position:absolute;pointer-events:none;z-index:-1}
-.poster:before {inset:0;background:linear-gradient(116deg,var(--poster-corner) 0 7%,transparent 7.1% 92.9%,var(--poster-edge) 93%)}
-.poster:after {inset:0;z-index:3;background:url('/images/cover/paper-grain.svg') repeat;opacity:.105}
+.poster:after {content:'';position:absolute;pointer-events:none;inset:0;z-index:3;background:url('/images/cover/paper-grain.svg') repeat;opacity:.058}
 .proof {position:absolute;inset:clamp(9px,1.35vmin,18px);outline:1px solid color-mix(in srgb,currentColor 38%,transparent);pointer-events:none;z-index:-1}
 .proof svg {position:absolute;width:32px;height:32px;opacity:.85}
 .proof svg:nth-child(odd) {left:-10px}
 .proof svg:nth-child(even) {right:-10px;scale:-1 1}
 .proof svg:nth-child(-n+2) {top:-10px}
 .proof svg:nth-child(n+3) {bottom:-10px;transform:scaleY(-1)}
-
-
 
 .margin-note,.inks {position:absolute;top:47%;transform:translateY(-50%);display:flex;align-items:center;gap:16px;writing-mode:vertical-rl}
 .margin-note {left:4vw;font:500 13px var(--serif);letter-spacing:.5em;color:var(--poster-accent)}
@@ -171,7 +111,6 @@ onUnmounted(() => {
 .inks:before,.inks:after {content:'';position:absolute;width:18px;height:18px;background:radial-gradient(circle,transparent 4px,currentColor 4.5px 5px,transparent 5.5px),linear-gradient(currentColor,currentColor) center/1px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;opacity:.65}
 .inks:before {bottom:calc(100% + 18px)}
 .inks:after {top:calc(100% + 18px)}
-.arc {font:500 16px var(--serif);letter-spacing:6px}
 .sky {position:absolute;top:46.5%;left:50%;transform:translate(-50%,-50%);width:min(89vw,123vh,1340px);aspect-ratio:1000/540;container-type:inline-size;pointer-events:none}
 svg {width:100%;height:100%;display:block}
 h1 {margin:0;position:absolute;inset:0;display:grid;place-content:center;justify-items:start;transform:translateX(-2%) rotate(-6deg);
@@ -212,108 +151,36 @@ nav a:is(:hover,:focus-visible):before {scale:1}
   .explore span {display:block;animation:hint 2.5s ease-in-out infinite}
   @keyframes hint {50%{transform:translateY(4px)}}
 }
-.satellite {
-  offset-path:path("M45 270a455 104 0 1 1 910 0a455 104 0 1 1 -910 0Z");
-  offset-distance:4%;
-}
-.coral {offset-distance:56%}
-.waves {display:none}
 @media(prefers-reduced-motion:no-preference){
   .sky {--dx:0px;--dy:0px}
-  .sky svg,.stars,.flight,.orbit,.planet {
-    transform:translate(calc(var(--dx) * var(--depth)),calc(var(--dy) * var(--depth)));
-    transition:transform .65s cubic-bezier(.2,.7,.25,1)
-  }
-  .sky svg {--depth:3}
-  .stars {--depth:21}
-  .flight {--depth:15}
-  .orbit {--depth:7}
-  .planet {--depth:-14}
-  .bob {animation:bob 6s ease-in-out infinite}
-  .surface {transform-origin:349px 98px;animation:turn 32s linear infinite}
-  .dial {transform-origin:500px 270px;animation:turn 96s linear infinite reverse}
-  :global(.stage:has(.music[data-playing]) .poster .waves) {display:inline}
-  .waves circle {transform-origin:349px 98px;animation:pulse 1.8s ease-out infinite}
-  .waves circle+circle {animation-delay:-.9s}
-  @keyframes pulse {from{opacity:.8}to{opacity:0;transform:scale(1.6)}}
-  @keyframes turn {to{transform:rotate(360deg)}}
-  @keyframes bob {
-    0%,100% {transform:translate(-3px,8px)}
-    50% {transform:translate(4px,-10px)}
-  }
-  .satellite {animation:revolve 84s linear -3.36s infinite}
-  .coral {animation-duration:112s;animation-delay:-62.72s}
-  .stars use {animation:glint 6s ease-in-out infinite;transform-origin:0 0}
-  .stars g:nth-child(2) use {animation-delay:-3s}
-  .stars g:nth-child(3) use {animation-delay:-1.5s}
-  .stars g:nth-child(4) use {animation-delay:-4.5s}
-  .plane {animation:float 4s ease-in-out infinite alternate}
-  .orbit ellipse {animation:drift 16s linear infinite}
-  /* 入场用独立的 scale / translate，保留 SVG 定位和指针视差。 */
   .intro {animation:paper-in .32s ease-out backwards}
-  .intro:before {animation:corners .48s ease-out backwards}
   .intro .proof {animation:frame-in .55s .05s ease-out backwards}
-  .intro .rim {animation:draw-ring .72s .14s ease-out backwards}
-  .intro .dial {animation:turn 96s linear infinite reverse, ink-in .5s .25s backwards}
-  .intro .sky svg>circle:nth-of-type(2),.intro .arc {animation:ink-in .42s .32s backwards}
-  .intro .planet,.intro .moon,.intro .stars {
-    transform-box:fill-box;transform-origin:center;
-    animation:stamp .52s .23s cubic-bezier(.2,.8,.28,1.22) backwards
-  }
-  .intro .moon {animation-delay:.32s}
-  .intro .stars {animation-delay:.48s}
-  .intro .flight>g {animation:arrive .94s .23s cubic-bezier(.24,.75,.32,1) backwards}
-  .intro .orbit {animation:trace .86s .22s ease-out backwards}
   .intro h1 span {animation:unfold .56s calc(.4s + var(--line) * .13s) ease-out backwards}
   .intro .margin-note,.intro .inks {animation:ink-in .35s .72s backwards}
   .intro .inks button {animation:stamp .32s .74s ease-out backwards}
   .intro .inks button:nth-child(2) {animation-delay:.79s}
   .intro .inks button:nth-child(3) {animation-delay:.84s}
   .intro .inks button:nth-child(4) {animation-delay:.89s}
-  .intro .inks button:nth-child(5) {animation-delay:.94s}
   :global(.stage:has(.poster.intro) > .music) {animation:rise .4s .7s ease-out backwards}
   .intro nav a {animation:rise .38s .8s ease-out backwards}
   .intro nav a:nth-child(2) {animation-delay:.88s}
   .intro nav a:nth-child(3) {animation-delay:.96s}
   .intro .explore span {animation:rise .3s 1.1s backwards,hint 2.5s 1.4s ease-in-out infinite}
   @keyframes paper-in {from{background-color:color-mix(in srgb,var(--poster-paper) 78%,var(--poster-type))}}
-  @keyframes corners {from{scale:1.35;opacity:0}}
   @keyframes frame-in {from{clip-path:inset(-12px 50%)}to{clip-path:inset(-12px)}}
-  @keyframes draw-ring {from{stroke-dasharray:0 1364}to{stroke-dasharray:1364 1364}}
   @keyframes ink-in {from{opacity:0}}
   @keyframes stamp {from{opacity:0;scale:.55}}
-  @keyframes revolve {
-    from {offset-distance:0%}
-    4%,25%,56%,76% {opacity:1}
-    9%,19%,62%,71% {opacity:.36}
-    to {offset-distance:100%}
-  }
-  @keyframes glint {
-    0%,60%,100% {opacity:.64;transform:scale(.85)}
-    72% {opacity:1;transform:scale(1.45) rotate(12deg)}
-    86% {opacity:.9;transform:scale(1)}
-  }
-  @keyframes trace {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-  @keyframes arrive {
-    0% {transform:translate(460px,220px) rotate(-26deg);opacity:0}
-    55% {transform:translate(744px,109px) rotate(-7deg);opacity:1}
-    100% {transform:translate(809px,105px) rotate(-17deg)}
-  }
   @keyframes rise {from{opacity:0;transform:translateY(8px)}}
-  @keyframes float {to{transform:translate(5px,-8px) rotate(4deg)}}
-  @keyframes drift {to{stroke-dashoffset:-240}}
   @keyframes unfold {
     from{clip-path:inset(-10% 100% -10% -5%);translate:0 .22em;opacity:0}
     to{clip-path:inset(-10% -5%);translate:0 0;opacity:1}
   }
 }
 @media(max-aspect-ratio:4/5) {
-  .arc {font-size:21px;letter-spacing:4px}
   .sky {width:min(128vw,106dvh);top:51%}
   .margin-note {display:none}
 
   nav {gap:12px}
-  .poster:before {background:linear-gradient(128deg,var(--poster-corner) 0 6%,transparent 6.1% 93.9%,var(--poster-edge) 94%)}
 }
 
 @media(max-height:520px) and (min-width:541px) {
