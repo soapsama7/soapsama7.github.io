@@ -16,7 +16,7 @@ function open(event, images, index) {
   <PrintPage :section-path="section.path" :title="section.title" subtitle="日々のこと"
     :total="Math.ceil(entries.length/3)">
     <template #default="{page}">
-      <article v-for="entry in entries.slice((page-1)*3,page*3)" :key="entry.stamp" class="moment">
+      <article v-for="entry in entries.slice((page-1)*3,page*3)" :key="entry.id" class="moment">
         <time :datetime="entry.stamp">
           <small>{{ entry.stamp.slice(0,4) }}</small>
           {{ entry.stamp.slice(5,10).replace('-', '.') }}
