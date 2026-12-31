@@ -5,11 +5,6 @@ import PhotoViewer from '../components/PhotoViewer.vue'
 import { entries } from '../utils/daily'
 
 defineProps({section:Object})
-const preview = import.meta.env.DEV && !entries.length
-const feed = preview ? [
-  {stamp:'2026-04-16T18:42', text:'今天绕了点远路回家。\n走到桥上，正好赶上天边最后一点粉色。', images:[{src:'./images/backgrounds/background.jpg'}]},
-  {stamp:'2026-04-13T09:06', text:'耳机里刚好放到喜欢的前奏，决定多坐一站。', images:[]}
-] : entries
 const viewer = shallowRef(null)
 function open(event, images, index) {
   const buttons = event.currentTarget.parentElement.children
@@ -19,10 +14,9 @@ function open(event, images, index) {
 
 <template>
   <PrintPage :section-path="section.path" :title="section.title" subtitle="日々のこと"
-    :total="Math.ceil(feed.length/3)">
-    <template v-if="preview" #tools><p class="print-aside">本地示例 · 不会发布</p></template>
+    :total="Math.ceil(entries.length/3)">
     <template #default="{page}">
-      <article v-for="entry in feed.slice((page-1)*3,page*3)" :key="entry.stamp" class="moment">
+      <article v-for="entry in entries.slice((page-1)*3,page*3)" :key="entry.stamp" class="moment">
         <time :datetime="entry.stamp">
           <small>{{ entry.stamp.slice(0,4) }}</small>
           {{ entry.stamp.slice(5,10).replace('-', '.') }}
@@ -38,7 +32,7 @@ function open(event, images, index) {
           </div>
         </div>
       </article>
-      <p v-if="!feed.length" class="print-empty">还没有写下第一条日常。</p>
+      <p v-if="!entries.length" class="print-empty">还没有写下第一条日常。</p>
     </template>
   </PrintPage>
   <PhotoViewer v-if="viewer" v-bind="viewer" @close="viewer=null"/>
