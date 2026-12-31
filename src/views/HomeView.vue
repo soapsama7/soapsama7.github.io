@@ -9,11 +9,12 @@ import { setPageTitle } from '../utils/pageTitle'
 import Poster from '../components/Poster.vue'
 import LabPage from '../components/LabPage.vue'
 import ShelfView from './ShelfView.vue'
+import DailyView from './DailyView.vue'
 import GalleryView from './GalleryView.vue'
 import SectionView from './SectionView.vue'
 import { contents as sections } from '../../data/structure'
 
-const views = { shelf: ShelfView, gallery: GalleryView }
+const views = { shelf: ShelfView, daily: DailyView, gallery: GalleryView }
 const flow = ref(null)
 const active = ref(0)
 // 附页跟在最后一个公开分区之后，不加入导航圆点。
