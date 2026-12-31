@@ -6,6 +6,7 @@ import MarkdownIt from 'markdown-it'
 import { katex } from '@mdit/plugin-katex'
 import { alert } from '@mdit/plugin-alert'
 import { volumes } from '../data/volumes.js'
+import { renderDaily } from './dailyMarkdown.js'
 
 // 正文里的 HTML 一律当普通文字处理（html: false），链接自动识别
 const md = new MarkdownIt({
@@ -155,6 +156,10 @@ export function blogMarkdown () {
     transform (code, id) {
       const [cleanId] = id.split('?')
       if (!cleanId.endsWith('.md')) return
+      if (/[\\/]data[\\/]daily[\\/][^\\/]+\.md$/.test(cleanId)) {
+        const entry = renderDaily(path.basename(cleanId), code)
+        return { code: `export default ${JSON.stringify(entry)}`, map: null }
+      }
 
       const matched = /[\\/]article[\\/]([^\\/]+)[\\/]([^\\/]+)\.md$/.exec(cleanId)
       const { data, body } = parseFrontmatter(code)

@@ -23,11 +23,11 @@ function open(event, images, index) {
           <small>{{ entry.stamp.slice(11,16) }}</small>
         </time>
         <div>
-          <p>{{ entry.text }}</p>
+          <div v-if="entry.html" class="note" v-html="entry.html"></div>
           <div v-if="entry.images.length" class="shots" :class="{single:entry.images.length===1}">
             <button v-for="(image,i) in entry.images" :key="i" :aria-label="'放大第 '+(i+1)+' 张照片'"
               @click="open($event,entry.images,i)">
-              <img :src="image.src" alt="" loading="lazy" decoding="async">
+              <img :src="image.src" :alt="image.title" loading="lazy" decoding="async">
             </button>
           </div>
         </div>
@@ -43,7 +43,12 @@ function open(event, images, index) {
 .moment:first-child {border-top:1px solid var(--cream)}
 time {font:italic 25px/1.45 Georgia,serif;color:var(--mint);text-align:right}
 time small {display:block;font:13px/1.6 Georgia,serif;letter-spacing:.1em}
-p {margin:0;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.note {line-height:1.9;overflow-wrap:anywhere}
+.note :deep(p) {margin:0 0 .6em}
+.note :deep(:last-child) {margin-bottom:0}
+.note :deep(a) {color:var(--mint);text-decoration:underline}
+.note :deep(pre) {overflow:auto}
+.shots:first-child {margin-top:0}
 .shots {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;max-width:340px}
 .shots.single {grid-template-columns:1fr;max-width:260px}
 .shots button {padding:0;overflow:hidden;border-radius:4px;cursor:zoom-in;aspect-ratio:1}
