@@ -47,7 +47,7 @@ export const posts = Object.entries(modules)
   .filter(Boolean)
   .sort((a, b) => b.time - a.time) // 新的在前
 
-// 归档保留原时间线。公开文集先排除归档，再处理分类和置顶。
+// 归档保留原时间线。文章列表先排除归档，再处理分类和置顶。
 export const published = posts.filter(p => !p.archived)
   .sort((a,b) => Number(b.pinned) - Number(a.pinned))
 

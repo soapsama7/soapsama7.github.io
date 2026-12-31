@@ -12,7 +12,7 @@ const router = useRouter()
 const directArchive = route.query.archive === '1'
 const archive = ref(home.get('archiveOpen') ?? directArchive)
 const emit = defineEmits(['section-title'])
-watch(archive, value => emit('section-title',value ? '归档' : '文集'), {immediate:true})
+watch(archive, value => emit('section-title',value ? '归档' : '文章'), {immediate:true})
 const publicFolders = [...new Set(published.flatMap(p => [p.volume,...p.also]))].filter(dir => !isArchived(dir))
 const archivedFolders = [...new Set(posts.filter(p => p.archived).map(p => p.volume))]
 const folders = computed(() => archive.value ? archivedFolders : publicFolders)
@@ -51,7 +51,7 @@ function reset() {
 
 <template>
   <PrintPage :key="archive" class="shelf" :section-path="archive ? '/archive' : '/shelf'"
-    :title="archive ? '归档' : '文集'" :subtitle="archive ? '記事の記録' : '文章の記録'"
+    :title="archive ? '归档' : '文章'" :subtitle="archive ? '記事の記録' : '文章の記録'"
     :reset-key="JSON.stringify(filters)" :total="Math.ceil(list.length/5)">
     <template #tools>
       <p v-if="!archive && shelfNote" class="print-aside">{{ shelfNote }}</p>
@@ -61,7 +61,7 @@ function reset() {
           {{getVolume(dir)?.title || dir}} <small>{{postsOf(dir).length}}</small>
         </button>
       </nav>
-      <button class="print-action" @click="switchList">{{archive ? '← 返回文集' : '归档　→'}}</button>
+      <button class="print-action" @click="switchList">{{archive ? '← 返回文章' : '归档　→'}}</button>
     </template>
     <template #default="{page}">
       <div class="print-caption" aria-live="polite">

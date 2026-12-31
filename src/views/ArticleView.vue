@@ -268,7 +268,7 @@ onMounted(()=>{
   <main class="reader" :class="{dark, transparent, wide}" :style="theme.readerStyle" @keydown.esc="expanded=false">
     <SiteBackground/>
     <header ref="toolbar" :class="{ 'bar-hidden': barHidden }">
-      <RouterLink :to="back">← {{post?.archived ? '归档' : '文集'}}</RouterLink>
+      <RouterLink :to="back">← {{post?.archived ? '归档' : '文章'}}</RouterLink>
       <RouterLink to="/">封面</RouterLink>
       <button class="width-switch" :aria-pressed="wide" @click="wide=!wide">{{wide ? '标准宽度' : '宽版'}}</button>
       <button :aria-pressed="dark" :title="dark?'切换到亮色':'切换到深色'" @click="dark=!dark">{{dark ? '☾ 深色' : '☀ 亮色'}}</button>
@@ -330,7 +330,7 @@ onMounted(()=>{
           </nav>
           <RouterLink class="return-list" :to="back">
             <svg viewBox="0 0 18 14" aria-hidden="true"><path d="M0 2h2m3 0h13M0 7h2m3 0h13M0 12h2m3 0h9"/></svg>
-            返回{{post.archived ? '归档' : '文集'}}
+            返回{{post.archived ? '归档' : '文章'}}
           </RouterLink>
         </footer>
       </template>

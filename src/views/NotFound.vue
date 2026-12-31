@@ -18,7 +18,7 @@
       <p>这一页，似乎被风吹走了。</p>
       <nav>
         <RouterLink to="/">← 返回封面</RouterLink>
-        <RouterLink to="/shelf">前往文集 →</RouterLink>
+        <RouterLink to="/shelf">前往文章 →</RouterLink>
       </nav>
     </div>
   </main>
