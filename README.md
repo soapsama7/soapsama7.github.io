@@ -4,6 +4,8 @@
 
 ## 写作与发布
 
+LifeOS 读取公开日常的方式见 [日常接口与对接约定](docs/lifeos-api.md)。
+
 日常维护从 [data/README.md](data/README.md) 开始。新文章放在 `data/article/present/`，照片按相册放在 `data/photos/` 下的一级子目录。
 
 将需要发布的文件提交并推送到 `main` 后，[部署工作流](.github/workflows/deploy.yml) 自动校验、构建并发布。只写文章时可以跳过本地构建。草稿不会出现在生产站点，但提交到公开仓库的源文件仍可被访问。
